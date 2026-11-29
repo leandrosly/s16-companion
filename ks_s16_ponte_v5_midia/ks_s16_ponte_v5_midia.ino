@@ -1,4 +1,4 @@
-// VERSAO: v6-202611010019   (aparece no Serial ao ligar e na cortina de Ajustes)
+// VERSAO: v6-202611281030   (aparece no Serial ao ligar e na cortina de Ajustes)
 /*
   Ponte BLE KingSong KS-S16 <-> ESP32-S3 (ES3C28P 2.8") <-> Celular
   v5 "MIDIA": ate 2 apps + controle de midia (botoes de musica/volume direto no celular)
@@ -128,7 +128,8 @@ extern "C" int ble_rpa_get_num_peer_dev_records(void);
 // A roda nunca manda isso; o C3 nao repassa para a roda nem para os apps.
 static const uint8_t C3_MARCA[4] = { 0xEE, 0x53, 0x31, 0x36 };
 enum { C3_HELLO = 1, C3_PISCA = 2, C3_LUZBASE = 3, C3_BUZEXT = 4, C3_FREIOAUTO = 5, C3_FREIOTESTE = 6, C3_TESTE433 = 7,
-       C3_LED_MODO = 8, C3_LED_BRILHO = 9, C3_LED_COR = 10, C3_LED_FLAGS = 11 };
+       C3_LED_MODO = 8, C3_LED_BRILHO = 9, C3_LED_COR = 10, C3_LED_FLAGS = 11,
+       C3_SOM = 12, C3_SOM_MOTOR = 13, C3_SOM_VOL = 14, C3_SOM_BUZ = 15, C3_SOM_PNEU = 16 };
 static volatile bool    c3Ok = false;          // o C3 respondeu (recebemos estado dele)
 static volatile uint32_t c3EstadoEm = 0;       // millis do ultimo estado
 static volatile uint8_t c3Luz = 0, c3Pisca = 0, c3Freio = 0, c3FreioAuto = 1, c3Teste = 0, c3Radio = 0;
@@ -136,9 +137,13 @@ static volatile uint8_t c3EvBtn = 0, c3EvSeq = 0;
 static volatile uint8_t c3Apps = 0;            // apps conectados no C3 (sem contar o display)
 // fitas de LED da roda (comandadas pelo C3): estado que ele manda
 static volatile uint8_t c3LedModo = 4, c3LedBrilho = 40, c3LedCor = 6, c3LedFlags = 3;   // flags: bit0 piscas, bit1 freio
+// som do C3 (quadro AA 55 03): ligado, motor (0 VESS 1 Harley 2 Maquina), volume, pneu, tocando, cpu%, km/h
+static volatile uint8_t c3SomLig = 0, c3SomMotor = 0, c3SomVol = 70, c3SomPneu = 1, c3SomToca = 0, c3SomCpu = 0;
+static volatile bool    c3SomOk = false;       // ja recebemos o estado do som (C3 com firmware de som)
+static uint32_t c3BuzSoltaEm = 0;              // buzina tocada pela tela: hora de "soltar"
 
 // Versao deste arquivo (data e hora em que foi gerado: AAAAMMDDHHMM). Mesma da 1a linha.
-static const char* VERSAO = "v6-202611010019";
+static const char* VERSAO = "v6-202611281030";
 
 // ================= Configuracao =================
 // Estes sao os valores PADRAO. Da para mudar pelo Serial sem regravar, por exemplo:
@@ -298,7 +303,9 @@ static uint32_t mpuUltimoToque = 0;
 static const int TELA_NORMAL = 0, TELA_AJUSTES = 1, TELA_MPU = 2, TELA_BUZEXT = 3,
                  TELA_DREAM = 4,    // mochila: aberta pelo botao "Mochila >" da cortina
                  TELA_PISCAS = 5,   // piscas: cortina de BAIXO (arrastar pra cima a partir da borda)
-                 TELA_FITAS = 6;    // fitas de LED da roda (PONTE_C3): botao "Fitas da roda >" na cortina dos piscas
+                 TELA_FITAS = 6,    // fitas de LED da roda (PONTE_C3): botao "Roda >" na cortina dos piscas
+                 TELA_SOMC3 = 7;    // som do C3 (motor, volume, buzinas, pneu): botao da cortina de Ajustes
+static int telaVoltaDream = 0;      // para onde o VOLTAR da mochila leva (piscas ou principal)
 static int modoTela = TELA_NORMAL;
 
 // Print da tela: hora marcada para salvar o BMP (0 = nenhum pedido)
@@ -796,6 +803,9 @@ static void remoteNotifyCB(NimBLERemoteCharacteristic* rc, uint8_t* data, size_t
       c3Teste = data[7]; c3EvBtn = data[8]; c3EvSeq = data[9]; c3Radio = data[10]; c3Apps = data[11];
       c3LedModo = data[12]; c3LedBrilho = data[13]; c3LedCor = data[14]; c3LedFlags = data[15];
       c3EstadoEm = millis(); c3Ok = true;
+    } else if (data[2] == 0x03) {
+      c3SomLig = data[3]; c3SomMotor = data[4]; c3SomVol = data[5]; c3SomPneu = data[6];
+      c3SomToca = data[7]; c3SomCpu = data[8]; c3SomOk = true;
     }
     return;                                       // nunca vai para a tela/apps como dado da roda
   }
@@ -2053,12 +2063,13 @@ static void tocarControles(int x, int y) {
 }
 
 // ---------- Tela 3: Piscas / Luz ----------
+static const char* FT_MODO_CURTO[5] = { "apagadas", "fixa", "respira", "arco-iris", "auto" };   // fitas da roda
 static const uint16_t LUZ_COR[4] = { 0x3186 /*cinza*/, 0xFD20 /*laranja*/, TFT_RED, TFT_MAGENTA };
 // 4 botoes de modo (2x2) e 2 botoes de pisca grandes
 static const int PM_X[2] = { 6, 124 }, PM_W = 110, PM_H = 46, PM_Y0 = 40, PM_DY = 52;
-static const int PB_Y = 176, PB_H = 92;
+static const int PB_Y = 176, PB_H = 62;
 static const int PF_Y = 144, PF_H = 26;            // botao "Luz de freio: sim/nao" (entre os modos e os piscas)
-static const int PFI_Y = 272, PFI_H = 26;          // botao "Fitas da roda >" (so com PONTE_C3)
+static const int PFI_Y = 244;                      // [Roda >] [Mochila >]: fitas da roda (C3) e mochila, altura PM_H
 
 static void drawPiscas() {
   spr.fillScreen(TFT_BLACK);
@@ -2094,12 +2105,21 @@ static void drawPiscas() {
     if (on) { spr.setFont(&fonts::Font2); spr.drawString("piscando", x + PM_W / 2, PB_Y + PB_H - 16); }
   }
   spr.setFont(&fonts::Font2);
-  if (PONTE_C3) {                                  // fitas de LED da roda (no C3)
-    spr.fillRoundRect(6, PFI_Y, 228, PFI_H, 6, 0x2124);
-    spr.drawRoundRect(6, PFI_Y, 228, PFI_H, 6, TFT_MAGENTA);
+  // as duas telas de fitas de LED lado a lado: roda (no C3) e mochila (Dream)
+  if (PONTE_C3) {
+    spr.fillRoundRect(PM_X[0], PFI_Y, PM_W, PM_H, 8, 0x2124);
+    spr.drawRoundRect(PM_X[0], PFI_Y, PM_W, PM_H, 8, TFT_MAGENTA);
     spr.setTextColor(TFT_WHITE);
-    spr.drawString("Fitas da roda >", 120, PFI_Y + PFI_H / 2);
+    spr.drawString("Roda  >", PM_X[0] + PM_W / 2, PFI_Y + PM_H / 2 - 8);
+    spr.setTextColor(c3Ok ? COL_DIM : TFT_RED);
+    spr.drawString(c3Ok ? FT_MODO_CURTO[c3LedModo % 5] : "sem o C3", PM_X[0] + PM_W / 2, PFI_Y + PM_H / 2 + 10);
   }
+  spr.fillRoundRect(PM_X[1], PFI_Y, PM_W, PM_H, 8, 0x2124);
+  spr.drawRoundRect(PM_X[1], PFI_Y, PM_W, PM_H, 8, TFT_CYAN);
+  spr.setTextColor(TFT_WHITE);
+  spr.drawString("Mochila  >", PM_X[1] + PM_W / 2, PFI_Y + PM_H / 2 - 8);
+  spr.setTextColor(dreamConectado ? TFT_GREEN : dreamQuer ? TFT_YELLOW : COL_DIM);
+  spr.drawString(dreamConectado ? "conectada" : dreamQuer ? "procurando" : "desligada", PM_X[1] + PM_W / 2, PFI_Y + PM_H / 2 + 10);
   spr.setTextColor(COL_DIM);
   spr.drawString(RADIO433_OK ? "arraste pra baixo: fecha" : (PONTE_C3 ? "sem o C3" : "433 sem RMT"), 120, 306);
   spr.pushSprite(0, 0);
@@ -2112,7 +2132,11 @@ static void tocarPiscas(int x, int y) {
   }
   for (int k = 0; k < 2; k++)
     if (x >= PM_X[k] && x < PM_X[k] + PM_W && y >= PB_Y && y < PB_Y + PB_H) { piscaToggle(k + 1); return; }
-  if (PONTE_C3 && y >= PFI_Y && y < PFI_Y + PFI_H) { modoTela = TELA_FITAS; Serial.println("Fitas"); return; }
+  if (y >= PFI_Y && y < PFI_Y + PM_H) {
+    if (x < 120) { if (PONTE_C3) { modoTela = TELA_FITAS; Serial.println("Fitas"); } }
+    else { modoTela = TELA_DREAM; telaVoltaDream = TELA_PISCAS; Serial.println("Mochila"); }
+    return;
+  }
   if (y >= PF_Y && y < PF_Y + PF_H) {             // liga/desliga a luz de freio automatica (salvo)
     comandoConfig(String("FREIO_AUTO ") + (FREIO_AUTO ? "off" : "on"));
     if (PONTE_C3) { c3Enviar(C3_FREIOAUTO, FREIO_AUTO ? 1 : 0); return; }
@@ -2275,7 +2299,11 @@ static void drawDream() {
 }
 
 static void tocarDream(int x, int y) {
-  if (y >= DVOLTAR_Y) { modoTela = TELA_NORMAL; page = 1; Serial.println("Tela 1"); return; }   // volta pra principal
+  if (y >= DVOLTAR_Y) {                            // volta para os piscas (ou para a principal, se veio dos Ajustes)
+    if (telaVoltaDream == TELA_PISCAS) { modoTela = TELA_PISCAS; Serial.println("Piscas"); }
+    else { modoTela = TELA_NORMAL; page = 1; Serial.println("Tela 1"); }
+    return;
+  }
   if (x >= DCON_X && y >= DCON_Y && y < DCON_Y + DCON_H) { dreamSetAuto(!dreamQuer); return; }
   if (y >= DON_Y && y < DON_Y + DON_H) { dreamSetLiga(x < 120); return; }
   for (int i = 0; i < 6; i++) {
@@ -2316,9 +2344,107 @@ static void dreamArrastaSlider(int which, int x) {
   if (which == 1) dreamReaplicar(); else if (dreamModo == 1) dreamEnviarEfeito();
 }
 
+
+// ---------- Som do C3 (aberta pela cortina de Ajustes) ----------
+// [ Som: ligado / desligado ]
+// [VESS] [Harley] [Maquina]          motor
+// [ - ]   volume NN%   [ + ]
+// [ Pneu cantando: sim / nao ]
+// [Ahooga][Antigo][Mustang][Mega]    buzinas (toque = toca; o C3 "solta" sozinho)
+// [Trem ][Fon-fon][Bici ][Fon 2t]
+// [ VOLTAR ]
+static const char* SC_MOTOR[3] = { "Eletrico VESS", "Harley", "A Maquina" };
+static const char* SC_MOTOR_BT[3] = { "VESS", "Harley", "Maquina" };
+static const char* SC_BUZ[8] = { "Ahooga", "Antigo", "Mustang", "Mega", "Trem", "Fon-fon", "Bici", "Fon 2t" };
+static const int SC_L_Y = 40, SC_L_H = 34;            // liga/desliga
+static const int SC_M_Y = 82, SC_M_H = 34;            // 3 motores
+static const int SC_V_Y = 124, SC_V_H = 32;           // volume - / +
+static const int SC_P_Y = 164, SC_P_H = 28;           // pneu
+static const int SC_B_Y = 200, SC_B_H = 30, SC_B_DY = 34;   // 2 linhas de 4 buzinas
+static const int SC_VOLTAR_Y = 272, SC_VOLTAR_H = 40;
+
+static void drawSomC3() {
+  spr.fillScreen(TFT_BLACK);
+  drawTopBar();
+  spr.setTextDatum(middle_center);
+  spr.setFont(&fonts::Font2);
+  spr.setTextColor(COL_DIM);
+  char b[40];
+  if (!c3Ok) snprintf(b, sizeof(b), "Som do C3 (sem o C3)");
+  else if (!c3SomOk) snprintf(b, sizeof(b), "Som do C3 (C3 sem som)");
+  else snprintf(b, sizeof(b), "Som do C3   cpu %d%%", c3SomCpu);
+  spr.drawString(b, 120, 30);
+  // liga/desliga
+  spr.fillRoundRect(6, SC_L_Y, 228, SC_L_H, 8, c3SomLig ? (uint16_t)TFT_DARKGREEN : (uint16_t)0x2124);
+  spr.drawRoundRect(6, SC_L_Y, 228, SC_L_H, 8, TFT_GREEN);
+  spr.setTextColor(TFT_WHITE);
+  spr.drawString(c3SomLig ? "Motor: LIGADO" : "Motor: desligado", 120, SC_L_Y + SC_L_H / 2);
+  // motores
+  for (int m = 0; m < 3; m++) {
+    int x = 6 + m * 78; bool sel = c3SomMotor == m;
+    spr.fillRoundRect(x, SC_M_Y, 74, SC_M_H, 6, sel ? (uint16_t)TFT_CYAN : (uint16_t)0x2124);
+    spr.drawRoundRect(x, SC_M_Y, 74, SC_M_H, 6, TFT_CYAN);
+    spr.setTextColor(sel ? TFT_BLACK : TFT_WHITE);
+    spr.drawString(SC_MOTOR_BT[m], x + 37, SC_M_Y + SC_M_H / 2);
+  }
+  // volume
+  spr.fillRoundRect(6, SC_V_Y, 60, SC_V_H, 6, 0x2124);   spr.drawRoundRect(6, SC_V_Y, 60, SC_V_H, 6, COL_FRAME);
+  spr.fillRoundRect(174, SC_V_Y, 60, SC_V_H, 6, 0x2124); spr.drawRoundRect(174, SC_V_Y, 60, SC_V_H, 6, COL_FRAME);
+  spr.setFont(&fonts::FreeSansBold12pt7b);
+  spr.setTextColor(TFT_WHITE);
+  spr.drawString("-", 36, SC_V_Y + SC_V_H / 2);
+  spr.drawString("+", 204, SC_V_Y + SC_V_H / 2);
+  snprintf(b, sizeof(b), "%d%%", c3SomVol);
+  spr.drawString(b, 120, SC_V_Y + SC_V_H / 2);
+  spr.setFont(&fonts::Font2);
+  // pneu
+  spr.fillRoundRect(6, SC_P_Y, 228, SC_P_H, 6, c3SomPneu ? (uint16_t)0x7A00 : (uint16_t)0x2124);
+  spr.drawRoundRect(6, SC_P_Y, 228, SC_P_H, 6, 0xFD20);
+  spr.setTextColor(TFT_WHITE);
+  spr.drawString(c3SomPneu ? "Pneu cantando: sim" : "Pneu cantando: nao", 120, SC_P_Y + SC_P_H / 2);
+  // buzinas
+  for (int i = 0; i < 8; i++) {
+    int x = 6 + (i % 4) * 58, y = SC_B_Y + (i / 4) * SC_B_DY;
+    spr.fillRoundRect(x, y, 54, SC_B_H, 6, 0x2124);
+    spr.drawRoundRect(x, y, 54, SC_B_H, 6, TFT_YELLOW);
+    spr.setTextColor(TFT_WHITE);
+    spr.drawString(SC_BUZ[i], x + 27, y + SC_B_H / 2);
+  }
+  spr.fillRoundRect(6, SC_VOLTAR_Y, 228, SC_VOLTAR_H, 8, TFT_NAVY);
+  spr.setTextColor(TFT_WHITE);
+  spr.drawString("VOLTAR", 120, SC_VOLTAR_Y + SC_VOLTAR_H / 2);
+  spr.pushSprite(0, 0);
+}
+
+static void tocarSomC3(int x, int y) {
+  if (y >= SC_VOLTAR_Y) { modoTela = TELA_NORMAL; page = 1; Serial.println("Tela 1"); return; }
+  if (y >= SC_L_Y && y < SC_L_Y + SC_L_H) { uint8_t v = c3SomLig ? 0 : 1; c3Enviar(C3_SOM, v); c3SomLig = v; return; }
+  if (y >= SC_M_Y && y < SC_M_Y + SC_M_H) {
+    int m = (x - 6) / 78;
+    if (m >= 0 && m < 3) { c3Enviar(C3_SOM_MOTOR, m); c3SomMotor = m; }
+    return;
+  }
+  if (y >= SC_V_Y && y < SC_V_Y + SC_V_H) {
+    int v = c3SomVol, passo = v < 10 ? 1 : v < 30 ? 2 : 5;   // passos finos embaixo
+    if (x < 80) v -= (v <= 10 ? 1 : v <= 30 ? 2 : 5); else if (x > 160) v += passo; else return;
+    v = constrain(v, 0, 100);
+    c3Enviar(C3_SOM_VOL, v); c3SomVol = v;
+    return;
+  }
+  if (y >= SC_P_Y && y < SC_P_Y + SC_P_H) { uint8_t v = c3SomPneu ? 0 : 1; c3Enviar(C3_SOM_PNEU, v); c3SomPneu = v; return; }
+  if (y >= SC_B_Y && y < SC_B_Y + 2 * SC_B_DY) {
+    int i = (x - 6) / 58 + ((y - SC_B_Y) / SC_B_DY) * 4;
+    if (i >= 0 && i < 8 && (x - 6) / 58 < 4) {
+      c3Enviar(C3_SOM_BUZ, 0x80 | i);
+      c3BuzSoltaEm = millis() + 400;                 // "solta" logo (o fon-fon 2 tons faz o 2o fon ai)
+      Serial.printf("[som c3] buzina %d (%s)\n", i, SC_BUZ[i]);
+    }
+  }
+}
+
 // ---------- Cortina de AJUSTES (arrastar de cima pra baixo a partir da barra) ----------
 // Grade 2 x 4:   [MPU >]       [Tela auto]
-//                [Som]         [Mochila >]
+//                [Som]         [Som do C3 >]   (sem PONTE_C3: [Mochila >])
 //                [Buzina ext >][Print]
 //                [Dormir]      [Acorda mexendo]
 // Embaixo: bateria, cartao, sensores, versao. Fecha arrastando pra cima.
@@ -2348,8 +2474,12 @@ static void drawAjustes() {
   drawBotaoAjuste(1, "Tela auto", TELA_AUTO ? "sim" : "nao", TELA_AUTO ? LIG : DESL, TELA_AUTO ? TFT_WHITE : COL_DIM);
   drawBotaoAjuste(2, "Som", !somOk ? "sem codec" : SOM_ON ? "sim" : "nao", SOM_ON && somOk ? LIG : DESL,
                   SOM_ON && somOk ? TFT_WHITE : COL_DIM);
-  drawBotaoAjuste(3, "Mochila  >", dreamConectado ? "conectada" : dreamQuer ? "procurando" : "desligada",
-                  TFT_NAVY, dreamConectado ? TFT_GREEN : dreamQuer ? TFT_YELLOW : COL_DIM);
+  if (PONTE_C3) {
+    const char* sub = !c3Ok ? "sem o C3" : !c3SomOk ? "C3 sem som" : c3SomLig ? SC_MOTOR[c3SomMotor % 3] : "desligado";
+    drawBotaoAjuste(3, "Som do C3  >", sub, TFT_NAVY, c3Ok && c3SomOk && c3SomLig ? TFT_GREEN : !c3Ok || !c3SomOk ? TFT_RED : COL_DIM);
+  } else
+    drawBotaoAjuste(3, "Mochila  >", dreamConectado ? "conectada" : dreamQuer ? "procurando" : "desligada",
+                    TFT_NAVY, dreamConectado ? TFT_GREEN : dreamQuer ? TFT_YELLOW : COL_DIM);
   drawBotaoAjuste(4, "Buzina ext. >", RADIO433_OK ? "som/vol/alarme" : "sem 433", 0x7800, RADIO433_OK ? COL_DIM : TFT_RED);
   char subPrint[16];
   if (!sdOk)        snprintf(subPrint, sizeof(subPrint), "sem cartao");
@@ -2390,7 +2520,9 @@ static void tocarAjustes(int x, int y) {
       case 0: modoTela = TELA_MPU; mpuCfgConfirma = 0; break;
       case 1: comandoConfig(String("TELA_AUTO ") + (TELA_AUTO ? "off" : "on")); break;
       case 2: comandoConfig(String("SOM_ON ") + (SOM_ON ? "off" : "on")); somBipe(); break;   // bipe so se ligou
-      case 3: modoTela = TELA_DREAM; break;        // a tela da mochila tem o CONECTAR e o LIGA/DESLIGA
+      case 3:                                      // som do C3 (ou a mochila, sem o C3)
+        if (PONTE_C3) modoTela = TELA_SOMC3; else { modoTela = TELA_DREAM; telaVoltaDream = TELA_NORMAL; }
+        break;
       case 4: modoTela = TELA_BUZEXT; break;
       case 5:
         // A cortina FICA aberta: em 3 s sai o print do que estiver na tela. Da tempo de
@@ -2585,6 +2717,7 @@ static void drawPage() {
   if (modoTela == TELA_DREAM)   { drawDream();   return; }
   if (modoTela == TELA_PISCAS)  { drawPiscas();  return; }
   if (modoTela == TELA_FITAS)   { drawFitas();   return; }
+  if (modoTela == TELA_SOMC3)   { drawSomC3();   return; }
   if (page == 0) drawBms();
   else if (page == 2) drawControls();
   else drawData();
@@ -2644,6 +2777,7 @@ static void handleTouch() {
   if (modoTela == TELA_DREAM)   { if (toque) tocarDream(x0, y0); return; }
   if (modoTela == TELA_PISCAS)  { if (toque) tocarPiscas(x0, y0); return; }
   if (modoTela == TELA_FITAS)   { if (toque) tocarFitas(x0, y0); return; }
+  if (modoTela == TELA_SOMC3)   { if (toque) tocarSomC3(x0, y0); return; }
 
   if (!(client && client->isConnected())) return;   // sem roda: paginas paradas (so as cortinas)
   if (abs(dx) > 60 && abs(dx) > abs(dy)) {        // deslizou na horizontal
@@ -3711,6 +3845,7 @@ void loop() {
   sonoLoop();                  // 10 min sem roda e sem USB, ou bateria no fim -> dorme (BOOT acorda)
   freioLoop();                 // luz de freio: corrente negativa -> piscas e mochila em vermelho
   c3Loop();                    // PONTE_C3: estado/eventos do C3 (piscas, freio, controle)
+  if (c3BuzSoltaEm && millis() > c3BuzSoltaEm) { c3BuzSoltaEm = 0; c3Enviar(C3_SOM_BUZ, 0); }   // solta a buzina da tela
   printLoop();                 // print da tela agendado (botao Print / comando 'print')
 
   bool wheelOk = client && client->isConnected();
