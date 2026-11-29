@@ -94,7 +94,25 @@ object Cmd {
     const val LED_BRILHO = 9
     const val LED_COR = 10
     const val LED_FLAGS = 11
+    const val SOM = 12           // 1 liga / 0 desliga o som do C3
+    const val SOM_MOTOR = 13     // 0 VESS, 1 Harley, 2 A Maquina
+    const val SOM_VOL = 14       // 0..100
+    const val SOM_BUZ = 15       // 0x80 | indice = aperta, 0 = solta
+    const val SOM_PNEU = 16      // pneu cantando 1/0
 }
+
+/** Estado do som que o C3 manda (quadro AA 55 03). */
+data class SomC3(
+    val recebido: Boolean = false,
+    val ligado: Boolean = false,
+    val motor: Int = 0,
+    val volume: Int = 70,
+    val pneu: Boolean = true,
+    val tocando: Boolean = false,
+    val cpu: Int = 0,
+)
+val MOTORES_C3 = listOf("Elétrico VESS", "Harley estúdio", "A Máquina")
+val BUZINAS_C3 = listOf("Ahooga", "Carro antigo", "Mustang", "Mega", "Trem", "Fon-fon", "Bicicleta", "Fon-fon 2 tons")
 
 /** MAC da roda de verdade: aparece na busca quando o C3 nao esta conectado nela. */
 const val MAC_RODA = "C5:39:32:38:4C:4B"
@@ -118,6 +136,7 @@ class C3Link private constructor(private val ctx: Context) {
     }
 
     val estado = MutableStateFlow(EstadoC3())
+    val som = MutableStateFlow(SomC3())
     val roda = MutableStateFlow(DadosRoda())
     private val socPack = floatArrayOf(-1f, -1f)
     val conexao = MutableStateFlow(Conexao.DESCONECTADO)
@@ -368,9 +387,13 @@ class C3Link private constructor(private val ctx: Context) {
         var canal = true
         for (i in 0..3) if (v[16 + i] != MARCA[i]) canal = false
         if (!canal) { dadosDaRoda(v); return }
+        fun u(i: Int) = v[i].toInt() and 0xFF
+        if (v[2] == 0x03.toByte()) {                             // estado do som do C3
+            som.value = SomC3(true, u(3) != 0, u(4), u(5), u(6) != 0, u(7) != 0, u(8))
+            return
+        }
         if (v[2] != 0x02.toByte()) return
         if (direto.value) direto.value = false                   // o C3 respondeu, afinal
-        fun u(i: Int) = v[i].toInt() and 0xFF
         estado.value = EstadoC3(
             recebido = true,
             luzBase = u(3), pisca = u(4), freio = u(5) != 0, freioAuto = u(6) != 0,
@@ -427,6 +450,7 @@ class C3Link private constructor(private val ctx: Context) {
             gatt?.disconnect(); gatt?.close(); gatt = null; carac = null
             fila.clear(); ocupado = false
             estado.value = EstadoC3(recebido = true, radioOk = true, apps = 1, quando = System.currentTimeMillis())
+            som.value = SomC3(recebido = true)
             conexao.value = Conexao.DEMO
             main.post(demoRoda)
         }
@@ -452,11 +476,19 @@ class C3Link private constructor(private val ctx: Context) {
     fun sairDemo() {
         if (conexao.value != Conexao.DEMO) return
         estado.value = EstadoC3()
+        som.value = SomC3()
         roda.value = DadosRoda()
         conexao.value = Conexao.DESCONECTADO
     }
 
     private fun simular(cmd: Int, arg: Int) {
+        val s = som.value
+        when (cmd) {
+            Cmd.SOM -> { som.value = s.copy(ligado = arg != 0); return }
+            Cmd.SOM_MOTOR -> { som.value = s.copy(motor = arg); return }
+            Cmd.SOM_VOL -> { som.value = s.copy(volume = arg); return }
+            Cmd.SOM_PNEU -> { som.value = s.copy(pneu = arg != 0); return }
+        }
         val e = estado.value
         estado.value = when (cmd) {
             Cmd.PISCA -> e.copy(pisca = if (e.pisca == arg) 0 else arg)

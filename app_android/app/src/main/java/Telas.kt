@@ -540,8 +540,31 @@ private fun TelaSons() {
     val alvo by Som.alvoSim.collectAsState()
     val auto by Som.autoSim.collectAsState()
     val def = MOTORES.firstOrNull { it.id == aj.motor } ?: MOTORES[0]
+    val link = remember { C3Link.obter(ctx) }
+    val con by link.conexao.collectAsState()
+    val est by link.estado.collectAsState()
+    val direto by link.direto.collectAsState()
+    val comC3 = (con == Conexao.CONECTADO || con == Conexao.DEMO) && !direto && est.recebido
+    val destino = if (comC3) aj.destino else 0
+    val noCelular = destino != 1
+    val noC3 = comC3 && destino != 0
 
-    Secao("Som do motor") {
+    if (comC3) {
+        Secao("Onde tocar") {
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                listOf("Celular" to "fone / BT", "C3" to "falante da roda", "Os dois" to "celular + roda").forEachIndexed { i, (n, s) ->
+                    Escolha(n, s, Modifier.weight(1f), destino == i) {
+                        Som.ajustar(aj.copy(destino = i))
+                        if (i == 1 && ligado) Som.desligar()            // so no C3: o celular fica quieto
+                    }
+                }
+            }
+        }
+    }
+    if (noC3) SomDoC3(link)
+    if (!noCelular) return
+
+    Secao(if (comC3) "Som do motor no celular" else "Som do motor") {
         BotaoGrande(if (ligado) "Desligar motor" else "Ligar motor", Modifier.fillMaxWidth(), selecionado = ligado) {
             Som.alternar(ctx)
         }
@@ -612,6 +635,41 @@ private fun TelaSons() {
         LinhaSwitch("Simular mesmo com a roda conectada", aj.simular) { Som.ajustar(aj.copy(simular = it)) }
         Text("O som segue tocando com a tela apagada e o celular no bolso (pela notificação).",
             color = Apagado, fontSize = 13.sp)
+    }
+}
+
+/** Som gerado no C3 e tocado no falante da roda (comandos pelo canal do C3). */
+@Composable
+private fun SomDoC3(link: C3Link) {
+    val s by link.som.collectAsState()
+    Secao("Som no falante da roda (C3)") {
+        if (!s.recebido) {
+            Text("O C3 ainda não mandou o estado do som (firmware sem som?).", color = Apagado, fontSize = 13.sp)
+            return@Secao
+        }
+        BotaoGrande(if (s.ligado) "Desligar motor no C3" else "Ligar motor no C3", Modifier.fillMaxWidth(), selecionado = s.ligado) {
+            link.enviar(Cmd.SOM, if (s.ligado) 0 else 1)
+        }
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            MOTORES_C3.forEachIndexed { i, n ->
+                Escolha(n, if (i == 1) "gravações" else "sintetizado", Modifier.weight(1f), s.motor == i) { link.enviar(Cmd.SOM_MOTOR, i) }
+            }
+        }
+        var vol by remember(s.volume) { mutableStateOf(s.volume.toFloat()) }
+        Text("Volume no C3: ${vol.roundToInt()}%", color = Texto)
+        Slider(value = vol, onValueChange = { vol = it }, valueRange = 0f..100f,
+            onValueChangeFinished = { link.enviar(Cmd.SOM_VOL, vol.roundToInt()) })
+        LinhaSwitch("Pneu cantando nas freadas fortes", s.pneu) { link.enviar(Cmd.SOM_PNEU, if (it) 1 else 0) }
+        Text("Buzinas no falante da roda", color = Texto, fontWeight = FontWeight.SemiBold)
+        BUZINAS_C3.chunked(2).forEachIndexed { linha, par ->
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                par.forEachIndexed { k, nome ->
+                    val idx = linha * 2 + k
+                    BotaoSegurar(nome, Modifier.weight(1f), { link.enviar(Cmd.SOM_BUZ, 0x80 or idx) }, { link.enviar(Cmd.SOM_BUZ, 0) })
+                }
+            }
+        }
+        Text("CPU do som no C3: ${s.cpu}%" + if (s.tocando) " · tocando" else "", color = Apagado, fontSize = 13.sp)
     }
 }
 

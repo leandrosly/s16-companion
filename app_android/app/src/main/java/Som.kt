@@ -39,6 +39,7 @@ data class AjustesSom(
     val pneu: Boolean = true,          // pneu cantando nas freadas fortes
     val simular: Boolean = false,      // usa a simulacao mesmo com a roda conectada
     val ligarJunto: Boolean = false,   // liga o motor sozinho quando conectar
+    val destino: Int = 0,              // com o C3: 0 toca no celular, 1 no C3, 2 nos dois
 )
 
 object Som {
@@ -87,6 +88,7 @@ object Som {
             pneu = p.getBoolean("pneu", padrao.pneu),
             simular = p.getBoolean("simular", padrao.simular),
             ligarJunto = p.getBoolean("ligarJunto", padrao.ligarJunto),
+            destino = p.getInt("destino", padrao.destino).coerceIn(0, 2),
         )
     }
 
@@ -96,7 +98,7 @@ object Som {
             app.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit()
                 .putString("motor", novo.motor).putFloat("volume", novo.volume).putFloat("timbre", novo.timbre)
                 .putFloat("reacao", novo.reacao).putBoolean("marchas", novo.marchas).putBoolean("estouros", novo.estouros).putBoolean("pneu", novo.pneu)
-                .putBoolean("simular", novo.simular).putBoolean("ligarJunto", novo.ligarJunto)
+                .putBoolean("simular", novo.simular).putBoolean("ligarJunto", novo.ligarJunto).putInt("destino", novo.destino)
                 .apply()
         }
         seAtivo { m -> aplica(m, novo) }                // (se o audio estiver parado, aplica ao abrir)
