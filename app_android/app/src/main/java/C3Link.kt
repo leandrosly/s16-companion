@@ -95,7 +95,7 @@ object Cmd {
     const val LED_COR = 10
     const val LED_FLAGS = 11
     const val SOM = 12           // 1 liga / 0 desliga o som do C3
-    const val SOM_MOTOR = 13     // 0 VESS, 1 Harley, 2 A Maquina
+    const val SOM_MOTOR = 13     // 0 VESS, 1 Harley, 2 A Maquina, 3 V8
     const val SOM_VOL = 14       // 0..100
     const val SOM_BUZ = 15       // 0x80 | indice = aperta, 0 = solta
     const val SOM_PNEU = 16      // pneu cantando 1/0
@@ -111,7 +111,7 @@ data class SomC3(
     val tocando: Boolean = false,
     val cpu: Int = 0,
 )
-val MOTORES_C3 = listOf("Elétrico VESS", "Harley estúdio", "A Máquina")
+val MOTORES_C3 = listOf("Elétrico VESS", "Harley estúdio", "A Máquina", "V8 americano")
 val BUZINAS_C3 = listOf("Ahooga", "Carro antigo", "Mustang", "Mega", "Trem", "Fon-fon", "Bicicleta", "Fon-fon 2 tons")
 
 /** MAC da roda de verdade: aparece na busca quando o C3 nao esta conectado nela. */

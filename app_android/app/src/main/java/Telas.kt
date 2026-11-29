@@ -650,9 +650,11 @@ private fun SomDoC3(link: C3Link) {
         BotaoGrande(if (s.ligado) "Desligar motor no C3" else "Ligar motor no C3", Modifier.fillMaxWidth(), selecionado = s.ligado) {
             link.enviar(Cmd.SOM, if (s.ligado) 0 else 1)
         }
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            MOTORES_C3.forEachIndexed { i, n ->
-                Escolha(n, if (i == 1) "gravações" else "sintetizado", Modifier.weight(1f), s.motor == i) { link.enviar(Cmd.SOM_MOTOR, i) }
+        MOTORES_C3.withIndex().chunked(2).forEach { par ->
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                par.forEach { (i, n) ->
+                    Escolha(n, if (i == 1) "gravações" else "sintetizado", Modifier.weight(1f), s.motor == i) { link.enviar(Cmd.SOM_MOTOR, i) }
+                }
             }
         }
         var vol by remember(s.volume) { mutableStateOf(s.volume.toFloat()) }

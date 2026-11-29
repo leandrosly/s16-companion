@@ -1,4 +1,4 @@
-// VERSAO: v6-202611281030   (aparece no Serial ao ligar e na cortina de Ajustes)
+// VERSAO: v6-202611282345   (aparece no Serial ao ligar e na cortina de Ajustes)
 /*
   Ponte BLE KingSong KS-S16 <-> ESP32-S3 (ES3C28P 2.8") <-> Celular
   v5 "MIDIA": ate 2 apps + controle de midia (botoes de musica/volume direto no celular)
@@ -143,7 +143,7 @@ static volatile bool    c3SomOk = false;       // ja recebemos o estado do som (
 static uint32_t c3BuzSoltaEm = 0;              // buzina tocada pela tela: hora de "soltar"
 
 // Versao deste arquivo (data e hora em que foi gerado: AAAAMMDDHHMM). Mesma da 1a linha.
-static const char* VERSAO = "v6-202611281030";
+static const char* VERSAO = "v6-202611282345";
 
 // ================= Configuracao =================
 // Estes sao os valores PADRAO. Da para mudar pelo Serial sem regravar, por exemplo:
@@ -2347,14 +2347,14 @@ static void dreamArrastaSlider(int which, int x) {
 
 // ---------- Som do C3 (aberta pela cortina de Ajustes) ----------
 // [ Som: ligado / desligado ]
-// [VESS] [Harley] [Maquina]          motor
+// [VESS] [Harley] [Maquina] [V8]     motor
 // [ - ]   volume NN%   [ + ]
 // [ Pneu cantando: sim / nao ]
 // [Ahooga][Antigo][Mustang][Mega]    buzinas (toque = toca; o C3 "solta" sozinho)
 // [Trem ][Fon-fon][Bici ][Fon 2t]
 // [ VOLTAR ]
-static const char* SC_MOTOR[3] = { "Eletrico VESS", "Harley", "A Maquina" };
-static const char* SC_MOTOR_BT[3] = { "VESS", "Harley", "Maquina" };
+static const char* SC_MOTOR[4] = { "Eletrico VESS", "Harley", "A Maquina", "V8" };
+static const char* SC_MOTOR_BT[4] = { "VESS", "Harley", "Maquina", "V8" };
 static const char* SC_BUZ[8] = { "Ahooga", "Antigo", "Mustang", "Mega", "Trem", "Fon-fon", "Bici", "Fon 2t" };
 static const int SC_L_Y = 40, SC_L_H = 34;            // liga/desliga
 static const int SC_M_Y = 82, SC_M_H = 34;            // 3 motores
@@ -2380,12 +2380,12 @@ static void drawSomC3() {
   spr.setTextColor(TFT_WHITE);
   spr.drawString(c3SomLig ? "Motor: LIGADO" : "Motor: desligado", 120, SC_L_Y + SC_L_H / 2);
   // motores
-  for (int m = 0; m < 3; m++) {
-    int x = 6 + m * 78; bool sel = c3SomMotor == m;
-    spr.fillRoundRect(x, SC_M_Y, 74, SC_M_H, 6, sel ? (uint16_t)TFT_CYAN : (uint16_t)0x2124);
-    spr.drawRoundRect(x, SC_M_Y, 74, SC_M_H, 6, TFT_CYAN);
+  for (int m = 0; m < 4; m++) {
+    int x = 6 + m * 58; bool sel = c3SomMotor == m;
+    spr.fillRoundRect(x, SC_M_Y, 54, SC_M_H, 6, sel ? (uint16_t)TFT_CYAN : (uint16_t)0x2124);
+    spr.drawRoundRect(x, SC_M_Y, 54, SC_M_H, 6, TFT_CYAN);
     spr.setTextColor(sel ? TFT_BLACK : TFT_WHITE);
-    spr.drawString(SC_MOTOR_BT[m], x + 37, SC_M_Y + SC_M_H / 2);
+    spr.drawString(SC_MOTOR_BT[m], x + 27, SC_M_Y + SC_M_H / 2);
   }
   // volume
   spr.fillRoundRect(6, SC_V_Y, 60, SC_V_H, 6, 0x2124);   spr.drawRoundRect(6, SC_V_Y, 60, SC_V_H, 6, COL_FRAME);
@@ -2420,8 +2420,8 @@ static void tocarSomC3(int x, int y) {
   if (y >= SC_VOLTAR_Y) { modoTela = TELA_NORMAL; page = 1; Serial.println("Tela 1"); return; }
   if (y >= SC_L_Y && y < SC_L_Y + SC_L_H) { uint8_t v = c3SomLig ? 0 : 1; c3Enviar(C3_SOM, v); c3SomLig = v; return; }
   if (y >= SC_M_Y && y < SC_M_Y + SC_M_H) {
-    int m = (x - 6) / 78;
-    if (m >= 0 && m < 3) { c3Enviar(C3_SOM_MOTOR, m); c3SomMotor = m; }
+    int m = (x - 6) / 58;
+    if (m >= 0 && m < 4) { c3Enviar(C3_SOM_MOTOR, m); c3SomMotor = m; }
     return;
   }
   if (y >= SC_V_Y && y < SC_V_Y + SC_V_H) {
@@ -2475,7 +2475,7 @@ static void drawAjustes() {
   drawBotaoAjuste(2, "Som", !somOk ? "sem codec" : SOM_ON ? "sim" : "nao", SOM_ON && somOk ? LIG : DESL,
                   SOM_ON && somOk ? TFT_WHITE : COL_DIM);
   if (PONTE_C3) {
-    const char* sub = !c3Ok ? "sem o C3" : !c3SomOk ? "C3 sem som" : c3SomLig ? SC_MOTOR[c3SomMotor % 3] : "desligado";
+    const char* sub = !c3Ok ? "sem o C3" : !c3SomOk ? "C3 sem som" : c3SomLig ? SC_MOTOR[c3SomMotor % 4] : "desligado";
     drawBotaoAjuste(3, "Som do C3  >", sub, TFT_NAVY, c3Ok && c3SomOk && c3SomLig ? TFT_GREEN : !c3Ok || !c3SomOk ? TFT_RED : COL_DIM);
   } else
     drawBotaoAjuste(3, "Mochila  >", dreamConectado ? "conectada" : dreamQuer ? "procurando" : "desligada",

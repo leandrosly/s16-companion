@@ -8,7 +8,7 @@
 //    (sons_c3.h, ~1,1 MB).
 //  * roda numa tarefa propria do FreeRTOS: o loop(), o BLE e o Serial nao conseguem atrasar o som.
 //
-// Motores: 0 = Eletrico VESS (sintetizado, como no app)  1 = Harley estudio (gravacoes)  2 = A Maquina (sintetizado)
+// Motores: 0 = Eletrico VESS (sintetizado)  1 = Harley estudio (gravacoes)  2 = A Maquina  3 = V8 americano (sintetizados)
 // Buzinas (indice): 0 Ahooga, 1 Carro antigo, 2 Mustang, 3 Mega, 4 Trem, 5 Fon-fon, 6 Bicicleta, 7 Fon-fon 2 tons
 // Pneu cantando nas freadas fortes (gravacoes, vale para os dois motores).
 //
@@ -132,6 +132,11 @@ struct PassaAlta {                      // x - passa-baixa(x)
 
 // ---------------- estado que os motores recebem ----------------
 struct Estado { float v = 0, a = 0, load = 0, rpm = 0, rpmN = 0; bool estouros = true; };
+
+// rotacao/marchas dos motores "a combustao" (iguais ao DefMotor do app)
+struct ParRpm { float idle, max, up, upLeve, down, loadRpm; float G[4]; };
+static const ParRpm PAR_HARLEY = { 1090, 5500, 3600, 2500, 1500, 500, {150, 80, 46, 35} };
+static const ParRpm PAR_V8     = {  750, 7000, 5800, 5800, 2200, 900, {300, 160, 100, 75} };
 
 struct Motor {
   Suave out;
@@ -314,9 +319,9 @@ struct MotorMaquina : Motor {
   }
   void update(const Estado& s) override {
     float v = s.v < 0 ? 0 : (s.v > 70 ? 70 : s.v);
-    float alvo = 105 + 10.6f * v + s.load * 25;
+    float alvo = 105 + 10.6f * v + s.load * 45;                      // a carga (corrente) sobe o tom na hora
     float dt = (float)BLOCO * CONTROLE / SR;
-    f += (alvo - f) * (dt / 0.35f > 1 ? 1 : dt / 0.35f);           // desliza
+    f += (alvo - f) * (dt / 0.2f > 1 ? 1 : dt / 0.2f);             // desliza (0,2 s)
     ajusta();
     gNz.para(KNZ * (1.4f - 0.4f * clampf((f - 105) / 415, 0, 1)), 0.1f);
   }
@@ -343,6 +348,7 @@ struct MotorBanco : Motor {
   Voz partida, desliga;
   static const int MAX_EST = 6; Voz est[MAX_EST];
   PassaBaixa lp; Suave fLp;
+  PassaAlta eq;                        // falante da roda: grave nao sai, medio sim
   int32_t tmp[BLOCO];
   float cargaAnt = 0; int rajada = 0; float idle = 1090;
   const Gravacao* gEst;
@@ -363,7 +369,7 @@ struct MotorBanco : Motor {
       l.voz.ganho.ja(i == 0 ? 1 : 0); l.rpm = rpms[i];
     }
     gEst = grav("h_estouros");
-    fLp.ja(6000); lp.freq(6000);
+    fLp.ja(6000); lp.freq(6000); eq.freq(250);
   }
 
   void update(const Estado& s) override {
@@ -419,8 +425,119 @@ struct MotorBanco : Motor {
     for (int i = 0; i < n; i++) buf[i] = lp.proc(tmp[i]);
     partida.soma(buf, n);
     for (int i = 0; i < MAX_EST; i++) est[i].soma(buf, n);
+    // EQ do falante: abaixo de ~250 Hz fica em 0,5 (-6 dB); acima vai a ~3,1 (+10 dB). Medido no PC:
+    // a Harley tinha 10-12 dB menos energia acima de 400 Hz que o VESS e a Maquina
+    for (int i = 0; i < n; i++) { int32_t h = eq.proc(buf[i]); buf[i] = (buf[i] * 512 + h * 2662) >> 10; }
   }
 };
+
+// ======================= V8 americano (explosoes sintetizadas, como o MotorPulso do app) =======================
+// 8 explosoes a cada 2 voltas (90 graus cada), com forca diferente por cilindro; saturacao (tanh),
+// ressonancia em 85 Hz (+8 dB) e passa-baixa que abre com giro e carga. Pops soltando o acelerador.
+struct Biquad {                                        // ponto fixo: coeficientes Q28, estado em amostras
+  int32_t b0 = 1 << 28, b1 = 0, b2 = 0, a1 = 0, a2 = 0, x1 = 0, x2 = 0, y1 = 0, y2 = 0;
+  void set(float B0, float B1, float B2, float A0, float A1, float A2) {
+    const float k = 268435456.0f / A0;
+    b0 = (int32_t)(B0 * k); b1 = (int32_t)(B1 * k); b2 = (int32_t)(B2 * k); a1 = (int32_t)(A1 * k); a2 = (int32_t)(A2 * k);
+  }
+  void passaBaixa(float f, float q) {                  // RBJ, q linear
+    float w = 6.2831853f * f / SR, c = cosf(w), al = sinf(w) / (2 * q);
+    set((1 - c) / 2, 1 - c, (1 - c) / 2, 1 + al, -2 * c, 1 - al);
+  }
+  void pico(float f, float q, float gDb) {             // RBJ peaking (como o PICO do app)
+    float A = powf(10, gDb / 40), w = 6.2831853f * f / SR, c = cosf(w), al = sinf(w) / (2 * q);
+    set(1 + al * A, -2 * c, 1 - al * A, 1 + al / A, -2 * c, 1 - al / A);
+  }
+  inline int32_t proc(int32_t x) {
+    int64_t acc = (int64_t)b0 * x + (int64_t)b1 * x1 + (int64_t)b2 * x2 - (int64_t)a1 * y1 - (int64_t)a2 * y2;
+    int32_t y = (int32_t)(acc >> 28);
+    x2 = x1; x1 = x; y2 = y1; y1 = y; return y;
+  }
+};
+
+struct MotorV8 : Motor {
+  static const int NPUL = 1543, NPOP = 1102;          // 0,07 s e 0,05 s a 22050 Hz
+  static int16_t* pul; static int16_t* pop;            // geradas uma vez (RAM)
+  static int16_t TANH[257];
+  struct Exp { int32_t atraso; uint32_t pos, inc; int32_t g; const int16_t* d; int n; bool ativa; };
+  static const int NV = 40; Exp v[NV];
+  Biquad res, lp; Suave fLp;
+  double t = 0, prox = 0.05; uint32_t i = 0;
+  float rpmV = 750, loadV = 0;
+  const float amps[8] = { 1, .7f, .92f, .58f, .97f, .78f, .62f, .88f };
+
+  static void gera1(int16_t* d, int n, float dur, float f0, float f1, float tau, float ru, float lpK) {
+    double fase = 0; float y = 0;
+    for (int k = 0; k < n; k++) {
+      float tt = (float)k / SR, f = f1 + (f0 - f1) * expf(-tt / (dur * 0.35f));
+      fase += 6.2831853 * f / SR;
+      y += lpK * ((rnd() * 2 - 1) - y);
+      float env = (tt / 0.0015f < 1 ? tt / 0.0015f : 1) * expf(-tt / tau);
+      float s = env * (sinf((float)fase) + ru * y * 2.2f);
+      d[k] = (int16_t)(clampf(s * 0.5f, -1, 1) * 32767);   // guardado a meia escala (a soma tem folga)
+    }
+  }
+  MotorV8() {
+    if (!pul) {
+      pul = (int16_t*)malloc(NPUL * 2); pop = (int16_t*)malloc(NPOP * 2);
+      gera1(pul, NPUL, 0.1f, 120, 55, 0.02f, 0.5f, 0.15f);
+      gera1(pop, NPOP, 0.05f, 200, 90, 0.007f, 1.4f, 0.6f);
+      const float tk = tanhf(2.0f);
+      for (int k = 0; k <= 256; k++) TANH[k] = (int16_t)(tanhf(2.0f * (k - 128) / 128.0f) / tk * 32767);
+    }
+    for (int k = 0; k < NV; k++) v[k].ativa = false;
+    res.pico(85, 1, 8); fLp.ja(2000); lp.passaBaixa(2000, 1);
+    out.ja(0); out.para(0.6f, 0.08f);
+  }
+  void dispara(double quando, const Estado& s, bool ehPop) {
+    for (int k = 0; k < NV; k++) if (!v[k].ativa) {
+      Exp& e = v[k];
+      float taxa, g;
+      if (ehPop) { taxa = 0.8f + rnd() * 0.5f; g = 0.8f + rnd() * 0.6f; e.d = pop; e.n = NPOP; }
+      else {
+        taxa = (0.85f + 0.45f * s.rpmN) * (1 + (rnd() - 0.5f) * 0.05f);
+        g = amps[i % 8] * (0.3f + 0.7f * s.load + 0.15f * s.rpmN) * (1 + (rnd() - 0.5f) * 0.25f);
+        e.d = pul; e.n = NPUL;
+      }
+      e.pos = 0; e.inc = (uint32_t)(taxa * 4096); e.g = (int32_t)(g * 4096);
+      e.atraso = (int32_t)((quando - t) * SR); if (e.atraso < 0) e.atraso = 0;
+      e.ativa = true; return;
+    }
+  }
+  void update(const Estado& s) override {
+    fLp.para(550 + (3600 - 550) * (0.35f * s.rpmN + 0.65f * s.load), 0.04f);
+    if (prox < t) prox = t + 0.01;
+    while (prox < t + 0.06) {
+      dispara(prox, s, false);
+      if (s.a < -2.5f && s.load < 0.05f && s.rpm > 750 * 1.8f && rnd() < 0.05f) dispara(prox + 0.004, s, true);
+      prox += 90.0 / ((s.rpm > 200 ? s.rpm : 200) * 6.0);
+      i++;
+    }
+  }
+  void gera(int n) override {
+    memset(buf, 0, sizeof(int32_t) * n);
+    for (int k = 0; k < NV; k++) {
+      Exp& e = v[k]; if (!e.ativa) continue;
+      for (int j = 0; j < n; j++) {
+        if (e.atraso > 0) { e.atraso--; continue; }
+        uint32_t ip = e.pos >> 12; if ((int)ip + 1 >= e.n) { e.ativa = false; break; }
+        int32_t a = e.d[ip], b = e.d[ip + 1], fr = e.pos & 4095;
+        buf[j] += ((a + (((b - a) * fr) >> 12)) * e.g) >> 12;
+        e.pos += e.inc;
+      }
+    }
+    lp.passaBaixa(fLp.avanca(), 1);
+    for (int j = 0; j < n; j++) {
+      // x = clamp(bus * 0,6) (o pulso ja esta a meia escala: *1,2), tanh por tabela, ressonancia, passa-baixa
+      int32_t x = buf[j] * 6 / 5; if (x > 32767) x = 32767; if (x < -32767) x = -32767;
+      int32_t ix = (x + 32768) >> 8, fr = (x + 32768) & 255;
+      int32_t y = TANH[ix] + (((TANH[ix + 1 > 256 ? 256 : ix + 1] - TANH[ix]) * fr) >> 8);
+      buf[j] = lp.proc(res.proc(y));
+    }
+    t += (double)n / SR;
+  }
+};
+int16_t* MotorV8::pul = nullptr; int16_t* MotorV8::pop = nullptr; int16_t MotorV8::TANH[257];
 
 // ======================= buzinas e pneu =======================
 struct Buzina { const char* grav; const char* nome; float ls, le; float soltaTaxa; };   // ls<0 = sem laco
@@ -436,6 +553,7 @@ static const Buzina BUZINAS[8] = {
 };
 
 // ======================= a mesa: simulacao + motor + buzinas + pneu + saida =======================
+static float PNEU_INI = 14, PNEU_FAIXA = 12;    // era 9 / 10 (sensivel demais na rua)
 struct Mesa {
   // ajustes
   float volume = 0.7f; bool estouros = true; bool pneuOn = true; float reacao = 1;
@@ -476,19 +594,21 @@ struct Mesa {
   Motor* cria(int id, bool ligando) {
     if (id == 1) return new MotorBanco(ligando);
     if (id == 2) return new MotorMaquina();
+    if (id == 3) return new MotorV8();
     return new MotorVess();
   }
-  bool rpmMotor() { return motorId == 1; }
+  bool rpmMotor() { return motorId == 1 || motorId == 3; }
+  const ParRpm& par() { return motorId == 3 ? PAR_V8 : PAR_HARLEY; }
 
   void ligar(bool on) {
     if (on == ligado) return;
     ligado = on;
-    if (on) { rpm = rpmMotor() ? 1090 : 0; marcha = 0; motor = cria(motorId, true); }
+    if (on) { rpm = rpmMotor() ? par().idle : 0; marcha = 0; motor = cria(motorId, true); }
     else if (motor) { motor->parar(true); if (saindo) delete saindo; saindo = motor; motor = nullptr; }
   }
   void escolher(int id) {
-    if (id < 0 || id > 2 || id == motorId) return;
-    motorId = id; rpm = rpmMotor() ? 1090 : 0; marcha = 0;
+    if (id < 0 || id > 3 || id == motorId) return;
+    motorId = id; rpm = rpmMotor() ? par().idle : 0; marcha = 0;
     if (ligado) {
       if (motor) { motor->parar(false); if (saindo) delete saindo; saindo = motor; }
       motor = cria(id, false);
@@ -552,32 +672,32 @@ struct Mesa {
     } else {
       v += (0 - v) * (dt * 2 > 1 ? 1 : dt * 2);          // sem dados: desacelera ate parar
     }
-    if (dt > 0) { float k = dt * 6; if (k > 1) k = 1; a += ((v - vAnt) / dt - a) * k; }
+    if (dt > 0) { float k = dt * 10; if (k > 1) k = 1; a += ((v - vAnt) / dt - a) * k; }   // ~0,1 s
     vAnt = v;
     float la = clampf(a / (6.0f / reacao), 0, 1);
     if (v > 2 && a > -0.5f && la < 0.18f) la = 0.18f;
     if (!isnan(corrente) && corrente > 0) { float c = clampf(corrente / 30, 0, 1); if (c > la) la = c; }
     if (corte > 0) { la = 0; corte -= dt; }
-    { float k = dt * 8; if (k > 1) k = 1; load += (la - load) * k; }
-    // rotacao (Harley estudio: 4 marchas)
+    { float k = dt * 14; if (k > 1) k = 1; load += (la - load) * k; }   // ~0,07 s
+    // rotacao (Harley estudio e V8: 4 marchas)
     if (rpmMotor()) {
-      static const float G[4] = {150, 80, 46, 35};
-      const float idle = 1090, mx = 5500, up = 3600, upLeve = 2500, down = 1500, loadRpm = 500;
+      const ParRpm& P = par(); const float* G = P.G;
+      const float idle = P.idle, mx = P.max, up = P.up, upLeve = P.upLeve, down = P.down, loadRpm = P.loadRpm;
       float r = idle + v * G[marcha];
       float u = load < 0.3f ? upLeve : up;
       if (r > u && marcha < 3) { marcha++; corte = 0.14f; }
       else if (r < down && marcha > 0) marcha--;
       float alvo = idle + v * G[marcha] + load * loadRpm * (v < 8 ? 1.6f : 1.0f);
       if (alvo > mx) alvo = mx;
-      float k = dt * (alvo > rpm ? 6 : 4); if (k > 1) k = 1;
+      float k = dt * (alvo > rpm ? 9 : 5); if (k > 1) k = 1;
       rpm += (alvo - rpm) * k;
     } else {
       float alvo = (v / 50) * 75 + load * 25; if (alvo > 100) alvo = 100;
       float k = dt * 5; if (k > 1) k = 1;
       rpm += (alvo - rpm) * k;
     }
-    // pneu: freadas fortes (acima de 9 km/h por segundo, cheio em 19), so andando
-    float forca = clampf((-a - 9) / 10, 0, 1) * clampf((v - 3) / 5, 0, 1);
+    // pneu: freadas fortes (acima de PNEU_INI km/h por segundo, cheio em PNEU_INI + PNEU_FAIXA), so andando
+    float forca = clampf((-a - PNEU_INI) / PNEU_FAIXA, 0, 1) * clampf((v - 3) / 5, 0, 1);
     float alvoP = pneuOn ? forca : 0;
     gPneu.para(alvoP, alvoP > gPneu.v ? 0.05f : 0.12f);
     tPneu += dt;
@@ -591,7 +711,7 @@ struct Mesa {
       if (fase == 0) {
         float dt = (float)BLOCO * CONTROLE / SR;
         passo(dt, vRoda, corrente, quando);
-        Estado s; s.v = v; s.a = a; s.load = load; s.rpm = rpm; s.rpmN = rpm / (rpmMotor() ? 5500.0f : 100.0f); s.estouros = estouros;
+        Estado s; s.v = v; s.a = a; s.load = load; s.rpm = rpm; s.rpmN = rpm / (rpmMotor() ? par().max : 100.0f); s.estouros = estouros;
         if (motor) motor->update(s);
         if (saindo) saindo->update(s);
         vol.para(volume, 0.03f);
@@ -647,7 +767,7 @@ static volatile uint32_t rodaT = 0;
 // estado para quem pergunta (escrito so pela tarefa)
 static volatile bool estLigado = false, estTocando = false;
 static volatile uint8_t estMotor = 0, estVol = 70, estPneu = 1;
-static volatile float estV = 0, estRpm = 0;
+static volatile float estV = 0, estRpm = 0, estIntervalo = 0;   // intervalo medio dos dados da roda (s)
 static volatile int estMarcha = 0;
 static volatile uint32_t estCarga = 0;     // % do tempo de CPU da tarefa (gerando som)
 
@@ -696,7 +816,7 @@ static void tarefa(void*) {
     size_t esc = 0;
     i2s_channel_write(tx, est, sizeof(est), &esc, portMAX_DELAY);
     estLigado = mesa.ligado; estTocando = toca; estMotor = mesa.motorId; estVol = (uint8_t)lrintf(mesa.volume * 100);
-    estPneu = mesa.pneuOn; estV = mesa.v; estRpm = mesa.rpm; estMarcha = mesa.marcha;
+    estPneu = mesa.pneuOn; estV = mesa.v; estRpm = mesa.rpm; estMarcha = mesa.marcha; estIntervalo = mesa.rodaIntervalo;
     if (millis() - tMed > 2000) { tTotal = (millis() - tMed) * 1000; estCarga = tCpu * 100 / tTotal; tCpu = 0; tMed = millis(); }
   }
 }
