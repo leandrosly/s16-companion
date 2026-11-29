@@ -1,4 +1,4 @@
-// VERSAO: v6-202611282345   (aparece no Serial ao ligar e na cortina de Ajustes)
+// VERSAO: v6-202611291230   (aparece no Serial ao ligar e na cortina de Ajustes)
 /*
   Ponte BLE KingSong KS-S16 <-> ESP32-S3 (ES3C28P 2.8") <-> Celular
   v5 "MIDIA": ate 2 apps + controle de midia (botoes de musica/volume direto no celular)
@@ -143,7 +143,7 @@ static volatile bool    c3SomOk = false;       // ja recebemos o estado do som (
 static uint32_t c3BuzSoltaEm = 0;              // buzina tocada pela tela: hora de "soltar"
 
 // Versao deste arquivo (data e hora em que foi gerado: AAAAMMDDHHMM). Mesma da 1a linha.
-static const char* VERSAO = "v6-202611282345";
+static const char* VERSAO = "v6-202611291230";
 
 // ================= Configuracao =================
 // Estes sao os valores PADRAO. Da para mudar pelo Serial sem regravar, por exemplo:
@@ -1699,7 +1699,7 @@ static void drawAlca() {
   spr.fillRoundRect(100, 315, 40, 4, 2, COL_DIM);
 }
 
-static void drawCell(int x, int y, int w, int h, const char* label, const char* value) {
+static void drawCell(int x, int y, int w, int h, const char* label, const char* value, uint16_t cor = TFT_WHITE) {
   spr.drawRoundRect(x, y, w, h, 6, COL_FRAME);
   spr.setFont(&fonts::Font2);
   spr.setTextSize(1);
@@ -1707,9 +1707,35 @@ static void drawCell(int x, int y, int w, int h, const char* label, const char* 
   spr.setTextDatum(top_left);
   spr.drawString(label, x + 6, y + 3);
   spr.setFont(&fonts::FreeSansBold12pt7b);
-  spr.setTextColor(TFT_WHITE);
+  spr.setTextColor(cor);
   spr.setTextDatum(bottom_right);
   spr.drawString(value, x + w - 6, y + h - 3);
+}
+
+// ---------- bateria da roda: % e temperatura ----------
+// % : o SoC que o proprio BMS manda (F1/F2, media dos packs com dado recente). Sem BMS, estimativa
+// pela tensao (84 V / 20S, formula usada pelos apps para KingSong 84 V) e o valor sai com "~".
+static int bateriaRodaPct(bool* doBms) {
+  float s = 0; int n = 0;
+  for (int i = 0; i < 2; i++) if (bms[i].nCells > 0 && millis() - bms[i].lastUpdate < 10000) { s += bms[i].soc; n++; }
+  if (n) { *doBms = true; return (int)lroundf(s / n); }
+  *doBms = false;
+  float v = wd.voltage;
+  if (v <= 1) return -1;
+  float p = v > 68.0f ? (v - 66.5f) / 0.17f : (v - 66.0f) * 4.4f;
+  return (int)constrain(lroundf(p), 0, 100);
+}
+// maior temperatura dos sensores dos dois packs (NAN = sem BMS)
+static float bateriaRodaTemp() {
+  float m = NAN;
+  for (int i = 0; i < 2; i++) {
+    if (bms[i].nCells == 0 || millis() - bms[i].lastUpdate > 10000) continue;
+    for (int k = 0; k < bms[i].nTemps; k++) if (!isnan(bms[i].temps[k]) && (isnan(m) || bms[i].temps[k] > m)) m = bms[i].temps[k];
+  }
+  return m;
+}
+static uint16_t corTemp(float c, float amarelo, float vermelho) {
+  return isnan(c) ? (uint16_t)COL_DIM : c >= vermelho ? (uint16_t)TFT_RED : c >= amarelo ? (uint16_t)TFT_YELLOW : (uint16_t)TFT_WHITE;
 }
 
 static void drawStatus() {
@@ -1818,12 +1844,23 @@ static void drawData() {
   if (wd.pwm >= 0) snprintf(buf, sizeof(buf), "PWM %d%%", wd.pwm); else strcpy(buf, "PWM --");
   spr.drawString(buf, 120, by + bh / 2);
 
-  // ---- grade de valores (3 linhas x 2 colunas) ----
+  // ---- grade de valores: bateria | corrente,  placa | motor | bateria (temperaturas),  trip | max ----
   const int gy = 192, cw = 114, ch = 38, gap = 4, x1 = 4, x2 = 4 + cw + gap + 4;   // termina em 314: abaixo, a alca
-  snprintf(buf, sizeof(buf), "%.1f V", wd.voltage);   drawCell(x1, gy,               cw, ch, "TENSAO", buf);
+  {
+    bool doBms; int pct = bateriaRodaPct(&doBms);
+    char lab[24]; snprintf(lab, sizeof(lab), "BATERIA %.1fV", wd.voltage);
+    if (pct < 0) strcpy(buf, "--"); else snprintf(buf, sizeof(buf), doBms ? "%d%%" : "~%d%%", pct);
+    drawCell(x1, gy, cw, ch, lab, buf, pct < 0 ? (uint16_t)COL_DIM : pct <= 15 ? (uint16_t)TFT_RED : pct <= 30 ? (uint16_t)TFT_YELLOW : (uint16_t)TFT_WHITE);
+  }
   snprintf(buf, sizeof(buf), "%.1f A", wd.current);   drawCell(x2, gy,               cw, ch, "CORRENTE", buf);
-  snprintf(buf, sizeof(buf), "%.0f C", wd.temp);      drawCell(x1, gy + ch + gap,     cw, ch, "TEMP", buf);
-  snprintf(buf, sizeof(buf), "%.0f C", wd.temp2);     drawCell(x2, gy + ch + gap,     cw, ch, "TEMP 2", buf);
+  {
+    const int tw = 74, tx[3] = { 4, 4 + tw + 4, 4 + 2 * (tw + 4) };      // 3 celulas: 4..234
+    float tb = bateriaRodaTemp();
+    snprintf(buf, sizeof(buf), "%.0f C", wd.temp);   drawCell(tx[0], gy + ch + gap, tw, ch, "PLACA", buf, corTemp(wd.temp, 65, 80));
+    snprintf(buf, sizeof(buf), "%.0f C", wd.temp2);  drawCell(tx[1], gy + ch + gap, tw, ch, "MOTOR", buf, corTemp(wd.temp2, 80, 100));
+    if (isnan(tb)) strcpy(buf, "--"); else snprintf(buf, sizeof(buf), "%.0f C", tb);
+    drawCell(tx[2], gy + ch + gap, tw, ch, "BATERIA", buf, corTemp(tb, 45, 55));
+  }
   snprintf(buf, sizeof(buf), "%.2f km", wd.tripKm);   drawCell(x1, gy + 2 * (ch + gap), cw, ch, "TRIP", buf);
   snprintf(buf, sizeof(buf), "%.1f", wd.topSpeed);    drawCell(x2, gy + 2 * (ch + gap), cw, ch, "MAX km/h", buf);
 
