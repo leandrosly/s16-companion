@@ -1,4 +1,4 @@
-// VERSAO: v6-202611291230   (aparece no Serial ao ligar e na cortina de Ajustes)
+// VERSAO: v6-202611292200   (aparece no Serial ao ligar e na cortina de Ajustes)
 /*
   Ponte BLE KingSong KS-S16 <-> ESP32-S3 (ES3C28P 2.8") <-> Celular
   v5 "MIDIA": ate 2 apps + controle de midia (botoes de musica/volume direto no celular)
@@ -143,7 +143,7 @@ static volatile bool    c3SomOk = false;       // ja recebemos o estado do som (
 static uint32_t c3BuzSoltaEm = 0;              // buzina tocada pela tela: hora de "soltar"
 
 // Versao deste arquivo (data e hora em que foi gerado: AAAAMMDDHHMM). Mesma da 1a linha.
-static const char* VERSAO = "v6-202611291230";
+static const char* VERSAO = "v6-202611292200";
 
 // ================= Configuracao =================
 // Estes sao os valores PADRAO. Da para mudar pelo Serial sem regravar, por exemplo:
@@ -746,6 +746,29 @@ static void parseBms(const uint8_t* d, size_t len) {
   b.voltage = u16(d, after + 2) / 100.0f;
   b.soc     = u16(d, after + 4) / 10.0f;
   b.lastUpdate = millis();
+}
+
+// Temperatura "confiavel" de um pack: a maior leitura entre os sensores, MAS descartando o que esta
+// muito acima da mediana do proprio pack. Motivo: no pack 2 da S16 o sensor T1 fica parado em ~46 C
+// desde a roda fria ate o fim de 3,5 h de rodada, sem reagir a carga (log EUC World 29/11), enquanto
+// T2..T4 e MOS marcam 33-36. Um sensor so, 8 C acima de todos os outros, e defeito/offset, nao calor.
+// *descartado recebe o indice do sensor ignorado (o mais alto), ou -1.
+static const float BMS_T_OUTLIER = 8.0f;
+static float bmsTempPack(const BmsPack& b, int* descartado = nullptr) {
+  float v[8]; int idx[8], n = 0;
+  for (int i = 0; i < b.nTemps && i < 8; i++)
+    if (!isnan(b.temps[i]) && b.temps[i] > -30 && b.temps[i] < 100) { v[n] = b.temps[i]; idx[n] = i; n++; }
+  if (descartado) *descartado = -1;
+  if (n == 0) return NAN;
+  float s[8]; memcpy(s, v, sizeof(float) * n);
+  for (int i = 1; i < n; i++) for (int j = i; j > 0 && s[j] < s[j - 1]; j--) { float x = s[j]; s[j] = s[j - 1]; s[j - 1] = x; }
+  float med = (n & 1) ? s[n / 2] : (s[n / 2 - 1] + s[n / 2]) / 2;
+  float m = NAN; float pior = -1000;
+  for (int i = 0; i < n; i++) {
+    if (n >= 3 && v[i] > med + BMS_T_OUTLIER) { if (descartado && v[i] > pior) { pior = v[i]; *descartado = idx[i]; } continue; }
+    if (isnan(m) || v[i] > m) m = v[i];
+  }
+  return m;
 }
 
 static void parseFrame(const uint8_t* d, size_t len) {
@@ -1730,7 +1753,8 @@ static float bateriaRodaTemp() {
   float m = NAN;
   for (int i = 0; i < 2; i++) {
     if (bms[i].nCells == 0 || millis() - bms[i].lastUpdate > 10000) continue;
-    for (int k = 0; k < bms[i].nTemps; k++) if (!isnan(bms[i].temps[k]) && (isnan(m) || bms[i].temps[k] > m)) m = bms[i].temps[k];
+    float t = bmsTempPack(bms[i]);
+    if (!isnan(t) && (isnan(m) || t > m)) m = t;
   }
   return m;
 }
@@ -1887,9 +1911,9 @@ static void drawBmsPack(int idx, int y0, uint16_t lo, uint16_t hi) {
     return;
   }
 
-  float tmax = NAN;
-  for (int i = 0; i < b.nTemps; i++) if (!isnan(b.temps[i]) && (isnan(tmax) || b.temps[i] > tmax)) tmax = b.temps[i];
-  snprintf(buf, sizeof(buf), "PACK %d  %.1fV  %.0f%%  %.0fC", idx + 1, b.voltage, b.soc, isnan(tmax) ? 0.0f : tmax);
+  int desc; float tmax = bmsTempPack(b, &desc);
+  int nb = snprintf(buf, sizeof(buf), "PACK %d  %.1fV  %.0f%%  %.0fC", idx + 1, b.voltage, b.soc, isnan(tmax) ? 0.0f : tmax);
+  if (desc >= 0 && nb > 0 && nb < (int)sizeof(buf)) snprintf(buf + nb, sizeof(buf) - nb, " T%d:%.0f?", desc + 1, b.temps[desc]);   // sensor ignorado
   spr.drawString(buf, 6, y0);
 
   int iMin = 0, iMax = 0;
