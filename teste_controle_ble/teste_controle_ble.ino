@@ -22,7 +22,7 @@
 // ============================================================================
 #include <NimBLEDevice.h>
 
-static const char* VERSAO = "ctrl-202612041600";
+static const char* VERSAO = "ctrl-202612080630";
 
 static const NimBLEUUID UUID_HID((uint16_t)0x1812), UUID_REPORT((uint16_t)0x2A4D),
   UUID_MAPA((uint16_t)0x2A4B), UUID_REF((uint16_t)0x2908),
@@ -31,7 +31,7 @@ static const NimBLEUUID UUID_HID((uint16_t)0x1812), UUID_REPORT((uint16_t)0x2A4D
 static const NimBLEAdvertisedDevice* alvo = nullptr;
 static volatile bool querConectar = false;
 static NimBLEClient* cli = nullptr;
-static uint32_t tUltimo = 0, tDesconectou = 0;
+static uint32_t tUltimo = 0, tDesconectou = 0, tAnuncio = 0;
 static String filtro = "";
 
 // handle -> report id / tipo (para imprimir junto do pacote)
@@ -64,18 +64,21 @@ class CbScan : public NimBLEScanCallbacks {
     Serial.printf("[scan] %s '%s' %s rssi %d aparencia 0x%04X\n", pareado ? "PAREADO" : "HID",
                   nome.c_str(), mac.c_str(), d->getRSSI(), d->haveAppearance() ? d->getAppearance() : 0);
     if (filtro.length() && nome.indexOf(filtro) < 0 && !mac.equalsIgnoreCase(filtro)) return;
-    if (!querConectar) { alvo = d; querConectar = true; NimBLEDevice::getScan()->stop(); }
+    if (!querConectar) { alvo = d; querConectar = true; tAnuncio = millis(); NimBLEDevice::getScan()->stop(); }
   }
 } cbScan;
 
 class CbCliente : public NimBLEClientCallbacks {
   void onConnect(NimBLEClient* c) override {
-    if (tDesconectou) Serial.printf("[ble] conectado (%.1f s depois de cair)\n", (millis() - tDesconectou) / 1000.0f);
-    else Serial.println("[ble] conectado");
+    uint32_t t = millis();
+    if (tDesconectou) Serial.printf("%8lu  [ble] conectado (%.1f s depois de cair, %lu ms depois de ver o anuncio)\n",
+                                    (unsigned long)t, (t - tDesconectou) / 1000.0f, (unsigned long)(t - tAnuncio));
+    else Serial.printf("%8lu  [ble] conectado (%lu ms depois de ver o anuncio)\n", (unsigned long)t, (unsigned long)(t - tAnuncio));
   }
   void onDisconnect(NimBLEClient* c, int motivo) override {
-    Serial.printf("[ble] desconectou (motivo 0x%X) — o controle provavelmente dormiu; aperte um botao para acordar\n", motivo);
     tDesconectou = millis();
+    Serial.printf("%8lu  [ble] desconectou (motivo 0x%X) %.1f min depois do ultimo botao — aperte um botao para acordar\n",
+                  (unsigned long)tDesconectou, motivo, (tDesconectou - tUltimo) / 60000.0f);
   }
   void onAuthenticationComplete(NimBLEConnInfo& ci) override {
     Serial.printf("[ble] seguranca: criptografado %d, pareado %d\n", ci.isEncrypted(), ci.isBonded());
@@ -120,7 +123,7 @@ static void conecta(const NimBLEAdvertisedDevice* d) {
       Serial.printf("[report] id %u (%s) %s\n", id, nomeTipo(tipo), ok ? "assinado" : "");
     }
   }
-  Serial.println("[ble] pronto. Aperte os botoes: clique, clique longo, clique duplo — um de cada vez, com calma.");
+  Serial.printf("%8lu  [ble] pronto (%lu ms depois de ver o anuncio). Aperte os botoes.\n", (unsigned long)millis(), (unsigned long)(millis() - tAnuncio));
   tUltimo = millis();
 }
 
