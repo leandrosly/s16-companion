@@ -133,7 +133,7 @@
 // #define CONFIG_BT_NIMBLE_ROLE_BROADCASTER 0
 
 /** @brief Un-comment to change the number of devices allowed to store/bond with */
-// #define CONFIG_BT_NIMBLE_MAX_BONDS 3
+#define CONFIG_BT_NIMBLE_MAX_BONDS 8   /* PATCH S16: controles BLE de dedo (ate 4) + celulares; com 3 o mais antigo era apagado */
 
 /** @brief Un-comment to change the maximum number of CCCD subscriptions to store */
 // #define CONFIG_BT_NIMBLE_MAX_CCCDS 8
