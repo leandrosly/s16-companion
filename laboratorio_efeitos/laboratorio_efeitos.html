@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Laboratório de efeitos das fitas</title>
+<meta name="claude:search" content="Simulador das fitas de LED de um monociclo elétrico visto de cima: o U do topo, as duas traseiras e os dois anéis dos faróis acendem como na roda. Escolhe-se o efeito (fixa, respira, arco-íris, tracejado ou automático), a velocidade em km/h, freio e piscas, e ajustam-se cor, tamanho dos blocos, fade da borda da frente e de trás e velocidade do tracejado, com os números prontos para copiar.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600&family=Barlow:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* VOICE: bancada de oficina à noite, preciso e direto
+   IDEA: o próprio mono visto de cima, com as fitas acesas como na rua
+   PICTURE: o U do topo, traseiras e anéis dos faróis brilhando num fundo escuro
+   COLOUR and TYPE: asfalto #0c0f14, violeta da roda #7a3cff, laranja de pisca #ff8c1a; Chakra Petch + Barlow
+   LAYOUT: simulador grande em cima à esquerda, controles numa coluna ao lado; empilha no celular */
+:root{color-scheme:dark;--bg:#0c0f14;--pn:#151a22;--ln:#262e3b;--ink:#e8ecf3;--mut:#93a0b4;--ac:#7a3cff;--or:#ff8c1a}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:"Chakra Petch",system-ui,sans-serif;font-weight:600;margin:0;line-height:1.1}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.top{padding:20px max(4vw,16px) 8px;display:flex;flex-wrap:wrap;gap:8px 20px;align-items:baseline}
+.top h1{font-size:clamp(26px,4vw,40px)}.top p{margin:0;color:var(--mut)}
+.wrap{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:16px;padding:8px max(4vw,16px) 32px;max-width:1300px}
+@media(max-width:860px){.wrap{grid-template-columns:minmax(0,1fr)}}
+.fig{position:relative;min-height:520px;background:#06080b;border:1px solid var(--ln);border-radius:14px;overflow:hidden}
+.fig canvas{position:absolute;inset:0;width:100%;height:100%}
+.hud{position:absolute;left:14px;top:12px;font:600 15px "Chakra Petch";color:var(--mut)}
+.hud b{font-size:34px;color:var(--ink)}
+.pn{background:var(--pn);border:1px solid var(--ln);border-radius:14px;padding:14px 16px;margin-bottom:12px}
+.pn h2{font-size:18px;margin-bottom:10px}
+.row{display:grid;grid-template-columns:9.5em minmax(0,1fr) 3.6em;gap:8px;align-items:center;margin:6px 0}
+.row span:last-child{text-align:right;color:var(--mut);font-variant-numeric:tabular-nums;white-space:nowrap}
+input[type=range]{width:100%;accent-color:var(--ac);height:28px}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+.seg button,.btn{font:500 15px Barlow;color:var(--ink);background:#1d2430;border:1px solid var(--ln);border-radius:9px;min-height:40px;padding:0 12px;cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--ac);border-color:var(--ac)}
+.btn.on{background:var(--or);border-color:var(--or);color:#1a0d00}
+.btn:focus-visible,.seg button:focus-visible{outline:2px solid #fff;outline-offset:2px}
+.acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+label.ck{display:flex;gap:8px;align-items:center;margin:6px 0}
+input[type=color]{width:52px;height:34px;border:0;background:none}
+textarea{width:100%;height:132px;background:#0b0e13;color:#cfe0ff;border:1px solid var(--ln);border-radius:9px;font:13px/1.4 ui-monospace,monospace;padding:8px}
+.note{font-size:13px;color:var(--mut);margin:6px 0 0}
+</style>
+<header class="top"><h1>Laboratório de efeitos das fitas</h1><p>S16 visto de cima: frente para cima. 64 + 23 + 23 + 16 + 16 LEDs, como no C3.</p></header>
+<main class="wrap">
+<section>
+  <div class="fig" id="fig"><canvas id="cv"></canvas><div class="hud"><b id="kmh">0</b> km/h · <span id="mlab">tracejado</span></div></div>
+  <div class="pn" style="margin-top:12px">
+    <h2>Roda</h2>
+    <div class="row"><span>Velocidade</span><input type="range" id="v" min="0" max="45" step="0.5"><span id="v_o"></span></div>
+    <div class="acts">
+      <button class="btn" id="passeio">Simular passeio</button>
+      <button class="btn" id="freio">Freio (segure)</button>
+      <button class="btn" id="pe">Pisca esq.</button>
+      <button class="btn" id="pd">Pisca dir.</button>
+    </div>
+    <div class="row" style="margin-top:10px"><span>Brilho</span><input type="range" id="br" min="5" max="80"><span id="br_o"></span></div>
+  </div>
+</section>
+<section>
+  <div class="pn"><h2>Modo</h2>
+    <div class="seg" id="modos"></div>
+    <p class="note">No automático: parado respira; andando (acima de 3 km/h) usa o efeito escolhido abaixo.</p>
+    <div class="seg" id="autoAnd" style="margin-top:8px"></div>
+  </div>
+  <div class="pn"><h2>Tracejado</h2>
+    <label class="ck">Cor <input type="color" id="cor"> <input type="checkbox" id="arco"> blocos em arco-íris</label>
+    <div class="row"><span>Bloco parado</span><input type="range" id="lmin" min="1" max="16" step="0.5"><span id="lmin_o"></span></div>
+    <div class="row"><span>Bloco rápido</span><input type="range" id="lmax" min="1" max="24" step="0.5"><span id="lmax_o"></span></div>
+    <div class="row"><span>Espaço parado</span><input type="range" id="gmin" min="0" max="16" step="0.5"><span id="gmin_o"></span></div>
+    <div class="row"><span>Espaço rápido</span><input type="range" id="gmax" min="0" max="24" step="0.5"><span id="gmax_o"></span></div>
+    <div class="row"><span>Fade borda da frente</span><input type="range" id="fadeF" min="0" max="100"><span id="fadeF_o"></span></div>
+    <div class="row"><span>Fade borda de trás (rastro)</span><input type="range" id="fadeT" min="0" max="100"><span id="fadeT_o"></span></div>
+    <div class="row"><span>Fundo aceso</span><input type="range" id="fundo" min="0" max="40"><span id="fundo_o"></span></div>
+    <div class="row"><span>Andar parado</span><input type="range" id="s0" min="0" max="20" step="0.5"><span id="s0_o"></span></div>
+    <div class="row"><span>Andar por km/h</span><input type="range" id="sk" min="0" max="4" step="0.05"><span id="sk_o"></span></div>
+    <div class="row"><span>"Rápido" em</span><input type="range" id="vref" min="10" max="45"><span id="vref_o"></span></div>
+    <label class="ck"><input type="checkbox" id="rev"> correr de trás para a frente</label>
+    <div class="acts"><button class="btn" id="padrao">Voltar ao padrão</button></div>
+  </div>
+  <div class="pn"><h2>Números para o C3</h2>
+    <textarea id="out" readonly></textarea>
+    <div class="acts"><button class="btn" id="copiar">Copiar</button><span class="note" id="cop"></span></div>
+    <p class="note">Ajuste até gostar e me mande esses números: eles vão do jeito que estão para o firmware.</p>
+  </div>
+</section>
+</main>
+<script>
+{
+const N={topo:64,te:23,td:23,fe:16,fd:16};
+const PAD={modo:'tracejado',autoAnd:'tracejado',v:18,br:40,cor:'#7a3cff',arco:false,lmin:3,lmax:9,gmin:4,gmax:7,fadeF:15,fadeT:85,fundo:6,s0:4,sk:1.2,vref:35,rev:false};
+let P={...PAD};
+try{Object.assign(P,JSON.parse(localStorage.getItem('s16-lab-fitas-v1')||'{}'))}catch(e){}
+const $=id=>document.getElementById(id);
+const salvar=()=>{try{localStorage.setItem('s16-lab-fitas-v1',JSON.stringify(P))}catch(e){}};
+const MODOS=[['fixa','Fixa'],['respira','Respira'],['arcoiris','Arco-íris'],['tracejado','Tracejado'],['auto','Automático']];
+const seg=(el,lista,chave)=>{el.innerHTML=lista.map(([k,t])=>`<button data-k="${k}" aria-pressed="${P[chave]===k}">${t}</button>`).join('');
+  el.onclick=e=>{const b=e.target.closest('button');if(!b)return;P[chave]=b.dataset.k;salvar();seg(el,lista,chave);}};
+seg($('modos'),MODOS,'modo');seg($('autoAnd'),[['arcoiris','Andando: arco-íris'],['tracejado','Andando: tracejado']],'autoAnd');
+const FMT={v:x=>x+' km/h',br:x=>x+'%',lmin:x=>x+' px',lmax:x=>x+' px',gmin:x=>x+' px',gmax:x=>x+' px',fadeF:x=>x+'%',fadeT:x=>x+'%',fundo:x=>x+'%',s0:x=>x+' px/s',sk:x=>(+x).toFixed(2),vref:x=>x+' km/h'};
+const ligar=()=>{for(const k in FMT){const el=$(k);el.value=P[k];$(k+'_o').textContent=FMT[k](P[k]);
+  el.oninput=()=>{P[k]=+el.value;$(k+'_o').textContent=FMT[k](P[k]);if(k==='v')passeio=false,$('passeio').classList.remove('on');salvar();}}
+  $('cor').value=P.cor;$('cor').oninput=e=>{P.cor=e.target.value;salvar()};
+  $('arco').checked=P.arco;$('arco').onchange=e=>{P.arco=e.target.checked;salvar()};
+  $('rev').checked=P.rev;$('rev').onchange=e=>{P.rev=e.target.checked;salvar()};};
+ligar();
+$('padrao').onclick=()=>{const keep={modo:P.modo,v:P.v};P={...PAD,...keep};salvar();ligar();};
+let passeio=false,freio=false,pisca=0,freioAuto=false;
+$('passeio').onclick=e=>{passeio=!passeio;e.target.classList.toggle('on',passeio)};
+const fb=$('freio');const fOn=e=>{e.preventDefault();freio=true;fb.classList.add('on')},fOff=()=>{freio=false;fb.classList.remove('on')};
+fb.addEventListener('pointerdown',fOn);['pointerup','pointerleave','pointercancel'].forEach(t=>fb.addEventListener(t,fOff));
+const pis=l=>{pisca=pisca===l?0:l;$('pe').classList.toggle('on',pisca===1);$('pd').classList.toggle('on',pisca===2)};
+$('pe').onclick=()=>pis(1);$('pd').onclick=()=>pis(2);
+$('copiar').onclick=async()=>{try{await navigator.clipboard.writeText($('out').value);$('cop').textContent='copiado'}catch(e){$('out').select();$('cop').textContent='selecionado: Ctrl+C'}};
+// ---- cores ----
+const hex=h=>[1,3,5].map(i=>parseInt(h.substr(i,2),16));
+const roda=p=>{p&=255;if(p<85)return[255-p*3,p*3,0];if(p<170){p-=85;return[0,255-p*3,p*3]}p-=170;return[p*3,0,255-p*3]};
+const px={};for(const f in N)px[f]=Array.from({length:N[f]},()=>[0,0,0]);
+let fase=0,tAnt=performance.now(),vSim=P.v,vAnt=P.v,desac=0;   // fase em periodos (nao em pixels): mudar o tamanho nao faz o desenho pular
+const sm=k=>k<=0?0:k>=1?1:k*k*(3-2*k);
+function perTrac(v){const f=Math.min(v/P.vref,1),L=P.lmin+(P.lmax-P.lmin)*f,G=P.gmin+(P.gmax-P.gmin)*f;return{L,Pd:Math.max(L+G,1)}}
+function trac(x,v,c){
+  const {L,Pd}=perTrac(v);
+  const q=x/Pd-fase,blk=Math.floor(q),ph=(q-blk)*Pd;
+  // borda da frente = lado para onde o bloco anda; a de tras e o rastro. Cada fade e % do bloco; se somarem mais de 100% encolhem juntos
+  let k=0;if(ph<L){let eF=P.fadeF/100*L,eT=P.fadeT/100*L;const sc=eF+eT>L?L/(eF+eT):1;eF=Math.max(eF*sc,0.001);eT=Math.max(eT*sc,0.001);
+    const dA=L-ph-0.5,dB=ph+0.5;                       // dA: distancia ate a borda de x maior; dB: ate a de x menor
+    const paraFrente=P.rev;                            // sem rev o desenho anda para x maior (frente->tras)
+    const [dF,dT]=paraFrente?[dB,dA]:[dA,dB];
+    k=sm(Math.min(1,dF/eF,dT/eT));}
+  const base=P.arco?roda(blk*37):c,fu=P.fundo/100;
+  return base.map(b=>Math.round(b*(fu+(1-fu)*k)));
+}
+function quadro(t,v){
+  const c=hex(P.cor);let modo=P.modo;
+  if(modo==='auto')modo=v>3?P.autoAnd:'respira';
+  $('mlab').textContent=(P.modo==='auto'?'auto · ':'')+({fixa:'fixa',respira:'respira',arcoiris:'arco-íris',tracejado:'tracejado'})[modo];
+  const fls=['topo','te','td','fe','fd'];
+  const PAR={topo:0,te:1,td:1,fe:3,fd:3};             // pares esq/dir com a mesma cor (simetricos)
+  fls.forEach(f=>{const fi=PAR[f];for(let j=0;j<N[f];j++){let o=[0,0,0];
+    const i=f==='fd'?(16-j)%16:j;                      // farol direito espelhado: gira ao contrario do esquerdo
+    if(modo==='fixa')o=c;
+    else if(modo==='respira'){const k=(1-Math.cos(t*0.0025))/2;o=c.map(b=>b*k)}
+    else if(modo==='arcoiris')o=roda(Math.floor(i*10+t/8+fi*40));
+    else{let x;if(f==='topo')x=i<32?i:63-i;else if(f==='te'||f==='td')x=32+i;else x=i;o=trac(x,v,c)}
+    px[f][j]=o}});
+  if(freio||freioAuto){const r=Math.floor(t/120)%2===0?255:0;
+    for(let i=0;i<23;i++){px.te[i]=[r,0,0];px.td[i]=[r,0,0]}for(let i=25;i<=38;i++)px.topo[i]=[r,0,0]}
+  if(pisca){const esq=pisca===1,fa=t%700,ac=fa<500,fl=esq?'te':'td',n=ac?Math.floor(fa*24/500):0,nt=ac?Math.floor(fa*33/500):0,OR=[255,90,0];
+    for(let i=0;i<23;i++)px[fl][i]=i<n?OR:[0,0,0];
+    for(let k=0;k<32;k++)px.topo[esq?k:63-k]=k<nt?OR:[0,0,0];
+    const fr=esq?'fe':'fd';for(let i=0;i<16;i++)px[fr][i]=ac?OR:[0,0,0]}
+}
+// ---- desenho ----
+const cv=$('cv'),cx=cv.getContext('2d');let pos={},esc=1;
+function geo(){const W=cv.clientWidth,H=cv.clientHeight,d=devicePixelRatio||1;cv.width=W*d;cv.height=H*d;cx.setTransform(d,0,0,d,0,0);
+  const s=Math.min(W/420,H/600);esc=s;const ox=W/2,w=78*s,y0=(H-570*s)/2+78*s,y1=y0+230*s,r=w;
+  pos.topo=[];for(let i=0;i<25;i++)pos.topo.push([ox-w,y0+(y1-y0)*i/24]);
+  for(let k=1;k<=14;k++){const a=Math.PI-Math.PI*k/15;pos.topo.push([ox+r*Math.cos(a),y1+r*Math.sin(a)])}
+  for(let i=0;i<25;i++)pos.topo.push([ox+w,y1-(y1-y0)*i/24]);
+  pos.te=[];pos.td=[];for(let i=0;i<23;i++){const y=y1+r+18*s+i*7*s;pos.te.push([ox-w*0.62,y]);pos.td.push([ox+w*0.62,y])}
+  pos.fe=[];pos.fd=[];for(let i=0;i<16;i++){const a=-Math.PI/2+i*Math.PI*2/16;pos.fe.push([ox-w*0.55+19*s*Math.cos(a),y0-44*s+19*s*Math.sin(a)]);pos.fd.push([ox+w*0.55+19*s*Math.cos(a),y0-44*s+19*s*Math.sin(a)])}
+}
+const ro=new ResizeObserver(geo);ro.observe(cv);
+function desenha(){const W=cv.clientWidth,H=cv.clientHeight;cx.globalCompositeOperation='source-over';cx.fillStyle='#06080b';cx.fillRect(0,0,W,H);
+  const s=esc;cx.strokeStyle='#1d2430';cx.lineWidth=14*s;cx.lineCap='round';cx.beginPath();
+  const tp=pos.topo;if(!tp)return;cx.moveTo(...tp[0]);for(const p of tp)cx.lineTo(...p);cx.stroke();
+  cx.fillStyle='#10141b';cx.font=`${Math.max(11,12*s)}px Barlow`;cx.textAlign='center';cx.fillStyle='#5d6a7e';
+  cx.fillText('frente',W/2,tp[0][1]-72*s);cx.fillText('trás',W/2,pos.te[22][1]+16*s);
+  const bri=P.br/80,scale=freio||freioAuto?1:bri;
+  cx.globalCompositeOperation='lighter';
+  for(const f in pos)pos[f].forEach(([x,y],i)=>{const [r,g,b]=px[f][i];const k=(f==='te'||f==='td'||(f==='topo'&&i>=25&&i<=38))&&(freio||freioAuto)?1:bri;
+    const a=Math.max(r,g,b)/255*k;if(a<0.02){cx.fillStyle='#141922';cx.beginPath();cx.arc(x,y,2.6*s,0,7);cx.fill();return}
+    const gr=cx.createRadialGradient(x,y,0,x,y,11*s);gr.addColorStop(0,`rgba(${r},${g},${b},${Math.min(1,a*1.1)})`);gr.addColorStop(1,'rgba(0,0,0,0)');
+    cx.fillStyle=gr;cx.beginPath();cx.arc(x,y,11*s,0,7);cx.fill();cx.fillStyle=`rgba(${Math.min(255,r*k+60*a)},${Math.min(255,g*k+60*a)},${Math.min(255,b*k+60*a)},1)`;cx.beginPath();cx.arc(x,y,3.2*s,0,7);cx.fill()});
+}
+let txtAnt='';function texto(){const s=JSON.stringify({modo:P.modo,auto_andando:P.autoAnd,cor:P.cor,blocos_arcoiris:P.arco,bloco_px:[P.lmin,P.lmax],espaco_px:[P.gmin,P.gmax],fade_frente_pct:P.fadeF,fade_tras_pct:P.fadeT,fundo_pct:P.fundo,anda_px_s:P.s0,anda_por_kmh:P.sk,rapido_kmh:P.vref,tras_para_frente:P.rev,brilho_pct:P.br},null,1);if(s!==txtAnt){txtAnt=s;$('out').value=s}}
+function loop(t){const dt=Math.min(0.1,(t-tAnt)/1000);tAnt=t;
+  if(passeio){const ph=t/1000;vSim=Math.max(0,20+12*Math.sin(ph*0.35)+6*Math.sin(ph*1.1)-(Math.sin(ph*0.13)>0.85?22:0));P.v=Math.round(vSim*2)/2;$('v').value=P.v;$('v_o').textContent=P.v+' km/h'}
+  const v=P.v,vc=passeio?vSim:v;
+  if(dt>0){desac+=(((vAnt-vc)/dt)-desac)*Math.min(1,dt*4);vAnt=vc}   // desaceleracao filtrada (km/h por s)
+  freioAuto=passeio&&desac>6;
+  fase+=(P.s0+P.sk*v)*dt/perTrac(v).Pd*(P.rev?-1:1);fase-=Math.floor(fase/1e6)*1e6;
+  $('kmh').textContent=Math.round(v);quadro(t,v);desenha();texto();requestAnimationFrame(loop)}
+requestAnimationFrame(loop);
+}
+</script>
+</body>
+</html>
