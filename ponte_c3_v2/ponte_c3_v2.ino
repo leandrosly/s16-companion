@@ -1,4 +1,4 @@
-// VERSAO: c3v2-202611282345
+// VERSAO: c3v2-202612082300
 /*
   =====================================================================
    PONTE C3 v2 - S16 Companion: ponte BLE + radio 433 + luz de freio + fitas + SOM
@@ -18,11 +18,16 @@
     SOM (som_c3.h + sons_c3.h): tarefa propria do FreeRTOS, nada atrasa o audio.
       Motores: 0 Eletrico VESS | 1 Harley estudio | 2 A Maquina | 3 V8 americano. Buzinas gravadas (0..7). Pneu cantando nas freadas.
       Segue a velocidade da roda (quadro A9). Serial: som | som on/off | som motor 0-3 | som vol 0-100
-      | som buz 0-7 | som pneu on/off | som estouros on/off | som sim <km/h> | som sim off
+      | som buz 0-8 | som pneu on/off | som estouros on/off | som sim <km/h> | som sim off
       Canal (app/display): C3_SOM 12 (0/1) | C3_SOM_MOTOR 13 | C3_SOM_VOL 14 (0-100)
       | C3_SOM_BUZ 15 (0x80|indice = aperta, 0 = solta) | C3_SOM_PNEU 16 (0/1)
       Estado do som: quadro AA 55 03 [ligado] [motor] [vol] [pneu] [tocando] [cpu%] [km/h] ... EE 53 31 36
   =====================================================================
+
+  CONTROLE BLE DE DEDO (08/12/2026) - configuravel pelo Serial (depois pelo app):
+    ctrl parear -> liga o controle (fora do celular) -> ctrl aprende pisca_esq -> aperta o botao.
+    'ctrl' mostra a tabela e as acoes. Com controle configurado, os apps ficam limitados a 2
+    (roda + 2 apps + controle + anuncio cabem no radio).
 
   O QUE FAZ (igual a ponte da v5 2APPS do display, sem tela e sem cartao):
   - Procura a RODA pelo MAC (TARGET_MAC) e conecta.
@@ -92,7 +97,7 @@
 #include "soc/gpio_sig_map.h"
 #include "som_c3.h"           // som: motores, buzinas e pneu no PCM5102A (v2)
 
-static const char* VERSAO = "c3v2-202611282345";
+static const char* VERSAO = "c3v2-202612082300";
 
 // ================= Configuracao (muda pelo Serial: "NOME = valor"; salva na flash) =================
 static String NAME_FILTER = "KS";
@@ -166,6 +171,7 @@ static std::vector<NimBLEUUID> wheelAdvUuids;
 // Orcamento do radio (patch: MAX_CONNECTIONS 6 -> conexoes + anuncios <= 5):
 // roda + 3 apps + o anuncio. O anuncio para quando os 3 entram.
 static const int MAX_APPS = 3;
+static int appsMax();        // 2 quando ha controle BLE configurado (orcamento do radio)
 static const uint8_t ADV_RODA = 0;
 static NimBLEServer* server = nullptr;
 static bool serverStarted = false;
@@ -488,7 +494,7 @@ static void updateAdvertising() {
   advDirty = false;
   last = millis();
   NimBLEExtAdvertising* adv = NimBLEDevice::getAdvertising();
-  bool quero = mainRemote && appConns < MAX_APPS;
+  bool quero = mainRemote && appConns < appsMax();
   if (quero == adv->isActive(ADV_RODA)) return;
   if (!quero) { adv->stop(ADV_RODA); Serial.println("[anuncio] parado"); return; }
   if (adv->start(ADV_RODA)) Serial.println("[anuncio] ligado");
@@ -496,8 +502,10 @@ static void updateAdvertising() {
 }
 
 // ================= Cliente (lado roda) =================
+static void ctrlVisto(const NimBLEAdvertisedDevice* d);
 class ScanCB : public NimBLEScanCallbacks {
   void onResult(const NimBLEAdvertisedDevice* dev) override {
+    ctrlVisto(dev);                            // controle BLE de dedo (se configurado)
     if (target) return;
     std::string name = dev->getName();
     bool porMac = TARGET_MAC.length() && TARGET_MAC != "-";
@@ -577,6 +585,8 @@ static bool connectToWheel() {
 
 static void startScan() {
   NimBLEScan* scan = NimBLEDevice::getScan();
+  if (scan->isScanning()) scan->stop();
+  scan->setInterval(100); scan->setWindow(99);
   scan->clearResults();
   target = nullptr;
   scan->start(0, false, true);
@@ -1061,7 +1071,7 @@ static void somComando(String a) {
   else if (a.startsWith("vol")) { somVol = constrain(a.substring(3).toInt(), 0, 100); som::volume(somVol); somGuardar(); }
   else if (a.startsWith("buz")) {
     int i = a.substring(3).toInt();
-    if (i >= 0 && i <= 7) { som::buzina(i, true); somSoltaEm = millis() + 400;
+    if (i >= 0 && i <= 8) { som::buzina(i, true); somSoltaEm = millis() + 400;
       Serial.printf("[som] buzina %d: %s\n", i, som::BUZINAS[i].nome); }
     return;
   }
@@ -1074,9 +1084,9 @@ static void somComando(String a) {
     return;
   }
   else if (a.length()) {
-    Serial.println("use: som | som on/off | som motor 0/1/2/3 (vess/harley/maquina/v8) | som vol 0-100 | som buz 0-7 | som pneu on/off");
+    Serial.println("use: som | som on/off | som motor 0/1/2/3 (vess/harley/maquina/v8) | som vol 0-100 | som buz 0-8 | som pneu on/off");
     Serial.println("     som estouros on/off | som sim <km/h> | som sim off");
-    Serial.println("     buzinas: 0 Ahooga 1 Carro antigo 2 Mustang 3 Mega 4 Trem 5 Fon-fon 6 Bicicleta 7 Fon-fon 2 tons");
+    Serial.println("     buzinas: 0 Ahooga 1 Carro antigo 2 Mustang 3 Mega 4 Trem 5 Fon-fon 6 Bicicleta 7 Fon-fon 2 tons 8 Cachorro");
     return;
   }
   delay(30);                                    // da tempo da tarefa do som aplicar antes de mostrar
@@ -1086,6 +1096,287 @@ static void somComando(String a) {
                 (float)som::estRpm, (som::estMotor == 1 || som::estMotor == 3) ? "rpm" : "%", (unsigned long)som::estCarga);
   Serial.printf("[som] dados da roda chegando a cada %.0f ms (media)\n", som::estIntervalo * 1000.0f);
 }
+
+// =====================================================================
+// CONTROLE BLE DE DEDO (anel HID: J6, lilas, JX-11pro, S29...) - configuravel
+// O C3 conecta no controle como "celular", recebe os pacotes HID e transforma cada
+// gesto num EVENTO: a assinatura (hash) do primeiro pacote da rajada. Cada controle
+// manda codigos diferentes para clique e longo, entao assinatura diferente = comando
+// diferente. Uma tabela evento -> acao fica na memoria (prefs "c3ctrl").
+//   ctrl                  estado, tabela e lista de acoes
+//   ctrl parear           aceita o PROXIMO controle HID que aparecer (tire ele do celular)
+//   ctrl aprende <acao>   aperte o botao no controle em ate 20 s -> grava
+//   ctrl apaga <acao> | ctrl limpa | ctrl esquecer | ctrl eventos on/off
+// Rajada = pacotes com menos de 400 ms entre si. A acao sai NO PRIMEIRO pacote.
+// "Segura" = a rajada continua ou o mesmo evento repete em ate 1 s; solta quando para.
+// =====================================================================
+enum { A_NADA = 0, A_PISCA_ESQ, A_PISCA_DIR, A_BUZ_RODA, A_BUZ_EXT,
+       A_BUZ0, A_BUZ1, A_BUZ2, A_BUZ3, A_BUZ4, A_BUZ5, A_BUZ6, A_BUZ7, A_BUZ8,
+       A_SOM, A_VOL_MAIS, A_VOL_MENOS, A_MOTOR_PROX, A_MOTOR_ANT,
+       A_FAROL, A_LUZ_BASE, A_FITAS, A_FITAS_MODO, A_QTD };
+static const char* ACAO_NOME[A_QTD] = { "nada", "pisca_esq", "pisca_dir", "buz_roda", "buz_ext",
+  "buz0", "buz1", "buz2", "buz3", "buz4", "buz5", "buz6", "buz7", "buz8",
+  "som", "vol+", "vol-", "motor+", "motor-", "farol", "luz_base", "fitas", "fitas_modo" };
+static const char* ACAO_DESC[A_QTD] = { "", "pisca esquerdo", "pisca direito", "buzina da roda (Bluetooth)",
+  "buzina externa (433)", "Ahooga", "Carro antigo", "Mustang 1985", "Mega buzina", "Trem", "Fon-fon",
+  "Bicicleta", "Fon-fon 2 tons", "Cachorro brabo", "liga/desliga o som do motor", "volume do C3 +5",
+  "volume do C3 -5", "proximo som de motor", "som de motor anterior", "farol da roda liga/desliga (experimental)",
+  "lanternas: proximo modo base", "fitas liga/desliga", "fitas: proximo efeito" };
+
+static const int CTRL_MAX_MAPA = 32;
+struct CtrlPar { uint32_t ev; uint8_t acao; };
+static CtrlPar ctrlMapa[CTRL_MAX_MAPA]; static int ctrlNMapa = 0;
+static String ctrlMac = "", ctrlNome = "";
+static bool ctrlParear = false, ctrlLog = true;
+static NimBLEClient* ctrlCli = nullptr;
+static NimBLEAddress ctrlAlvo;
+static volatile bool ctrlPendente = false;
+static int ctrlBat = -1;
+static uint8_t ctrlAprende = A_NADA; static uint32_t ctrlAprendeAte = 0;
+struct CtrlPkt { uint8_t id, n; uint8_t d[14]; uint32_t t; };
+static QueueHandle_t ctrlQ;
+struct CtrlRep { uint16_t h; uint8_t id; };
+static CtrlRep ctrlReps[16]; static int ctrlNReps = 0;
+
+static void ctrlGuardar() {
+  prefs.begin("c3ctrl", false);
+  prefs.putString("mac", ctrlMac); prefs.putString("nome", ctrlNome);
+  prefs.putBytes("mapa", ctrlMapa, sizeof(CtrlPar) * ctrlNMapa); prefs.putInt("n", ctrlNMapa);
+  prefs.end();
+}
+static void ctrlCarregar() {
+  prefs.begin("c3ctrl", true);
+  ctrlMac = prefs.getString("mac", ""); ctrlNome = prefs.getString("nome", "");
+  ctrlNMapa = constrain(prefs.getInt("n", 0), 0, CTRL_MAX_MAPA);
+  if (ctrlNMapa) prefs.getBytes("mapa", ctrlMapa, sizeof(CtrlPar) * ctrlNMapa);
+  prefs.end();
+}
+static bool ctrlLigado() { return ctrlMac.length() > 0 || ctrlParear; }
+static bool ctrlConectado() { return ctrlCli && ctrlCli->isConnected(); }
+
+static void ctrlNotifyCB(NimBLERemoteCharacteristic* c, uint8_t* d, size_t n, bool) {   // tarefa do BLE: so enfileira
+  CtrlPkt p; p.t = millis(); p.id = 0; p.n = n > sizeof(p.d) ? sizeof(p.d) : n;
+  for (int i = 0; i < ctrlNReps; i++) if (ctrlReps[i].h == c->getHandle()) p.id = ctrlReps[i].id;
+  memcpy(p.d, d, p.n);
+  xQueueSend(ctrlQ, &p, 0);
+}
+static void ctrlBatCB(NimBLERemoteCharacteristic*, uint8_t* d, size_t n, bool) { if (n) ctrlBat = d[0]; }
+
+class CtrlCB : public NimBLEClientCallbacks {
+  void onDisconnect(NimBLEClient*, int motivo) override {
+    Serial.printf("[ctrl] controle desconectou (0x%X) - ligue/aperte um botao nele\n", motivo);
+    estadoMudou = true;
+  }
+  void onPassKeyEntry(NimBLEConnInfo& ci) override { NimBLEDevice::injectPassKey(ci, 0); }
+  void onConfirmPasskey(NimBLEConnInfo& ci, uint32_t) override { NimBLEDevice::injectConfirmPasskey(ci, true); }
+} ctrlCB;
+
+// chamado pelo scan (o mesmo da roda) para cada anuncio
+static void ctrlVisto(const NimBLEAdvertisedDevice* d) {
+  if (ctrlPendente || ctrlConectado() || !ctrlLigado()) return;
+  bool meu = ctrlMac.length() && d->getAddress().toString() == std::string(ctrlMac.c_str());
+  bool hid = d->isAdvertisingService(NimBLEUUID((uint16_t)0x1812)) || (d->haveAppearance() && (d->getAppearance() >> 6) == 0x0F);
+  if (!meu && !(ctrlParear && hid)) return;
+  ctrlAlvo = d->getAddress();
+  if (ctrlParear && d->getName().length()) ctrlNome = d->getName().c_str();
+  ctrlPendente = true;
+}
+
+static bool ctrlConecta() {
+  NimBLEScan* sc = NimBLEDevice::getScan();
+  if (sc->isScanning()) sc->stop();
+  if (!ctrlCli) {
+    ctrlCli = NimBLEDevice::createClient();
+    ctrlCli->setClientCallbacks(&ctrlCB, false);
+    ctrlCli->setConnectionParams(6, 12, 0, 300);
+    ctrlCli->setConnectTimeout(4000);
+  }
+  Serial.printf("[ctrl] conectando no controle %s ...\n", ctrlAlvo.toString().c_str());
+  if (!ctrlCli->connect(ctrlAlvo)) { Serial.println("[ctrl] falhou ao conectar"); return false; }
+  if (!ctrlCli->secureConnection()) Serial.println("[ctrl] aviso: pareamento falhou (sigo assim mesmo)");
+  NimBLERemoteService* bat = ctrlCli->getService(NimBLEUUID((uint16_t)0x180F));
+  if (bat) {
+    NimBLERemoteCharacteristic* c = bat->getCharacteristic(NimBLEUUID((uint16_t)0x2A19));
+    if (c && c->canRead()) { NimBLEAttValue v = c->readValue(); if (v.size()) ctrlBat = v[0]; }
+    if (c && c->canNotify()) c->subscribe(true, ctrlBatCB);
+  }
+  NimBLERemoteService* hid = ctrlCli->getService(NimBLEUUID((uint16_t)0x1812));
+  if (!hid) { Serial.println("[ctrl] nao e um controle HID - desconectando"); ctrlCli->disconnect(); return false; }
+  ctrlNReps = 0; int assinados = 0;
+  for (NimBLERemoteCharacteristic* c : hid->getCharacteristics(true)) {
+    if (c->getUUID() != NimBLEUUID((uint16_t)0x2A4D) || !c->canNotify()) continue;
+    uint8_t id = 0;
+    NimBLERemoteDescriptor* r = c->getDescriptor(NimBLEUUID((uint16_t)0x2908));
+    if (r) { NimBLEAttValue v = r->readValue(); if (v.size() >= 1) id = v[0]; }
+    if (ctrlNReps < 16) ctrlReps[ctrlNReps++] = { c->getHandle(), id };
+    if (c->subscribe(true, ctrlNotifyCB)) assinados++;
+  }
+  if (ctrlParear || ctrlMac != ctrlAlvo.toString().c_str()) {
+    ctrlParear = false; ctrlMac = ctrlAlvo.toString().c_str(); ctrlGuardar();
+    Serial.printf("[ctrl] controle guardado: %s \"%s\"\n", ctrlMac.c_str(), ctrlNome.c_str());
+  }
+  Serial.printf("[ctrl] pronto: %s, %d reports, bateria %d%%\n", ctrlNome.c_str(), assinados, ctrlBat);
+  estadoMudou = true;
+  return true;
+}
+
+static int ctrlAcaoDe(uint32_t ev) {
+  for (int i = 0; i < ctrlNMapa; i++) if (ctrlMapa[i].ev == ev) return ctrlMapa[i].acao;
+  return A_NADA;
+}
+static void ctrlGrava(uint32_t ev, uint8_t acao) {
+  for (int i = 0; i < ctrlNMapa; i++) if (ctrlMapa[i].ev == ev) { ctrlMapa[i].acao = acao; ctrlGuardar(); return; }
+  if (ctrlNMapa >= CTRL_MAX_MAPA) { Serial.println("[ctrl] tabela cheia (32) - use ctrl apaga"); return; }
+  ctrlMapa[ctrlNMapa++] = { ev, acao }; ctrlGuardar();
+}
+
+// ---- as acoes ----
+static bool farolLigado = false;
+static int  ledModoAntes = LED_AUTO;
+static void ctrlSomTroca(int d) { somMotor = (somMotor + 4 + d) % 4; som::motor(somMotor); somGuardar();
+                                  Serial.printf("[ctrl] motor: %s\n", SOM_MOTOR_NOME[somMotor]); }
+static void ctrlVol(int d) { somVol = constrain(somVol + d, 0, 100); som::volume(somVol); somGuardar();
+                             Serial.printf("[ctrl] volume do C3: %d\n", somVol); }
+static void ctrlAperta(uint8_t a) {
+  switch (a) {
+    case A_PISCA_ESQ: piscaToggle(1); break;
+    case A_PISCA_DIR: piscaToggle(2); break;
+    case A_BUZ_RODA:  sendKs(0x88, 0, 0, 0, 0); break;
+    case A_BUZ_EXT:   buzExtEnviar(0xAA); break;
+    case A_SOM:       somLigado = !somLigado; som::ligar(somLigado); somGuardar();
+                      Serial.printf("[ctrl] som do motor %s\n", somLigado ? "LIGADO" : "desligado"); break;
+    case A_VOL_MAIS:  ctrlVol(+5); break;
+    case A_VOL_MENOS: ctrlVol(-5); break;
+    case A_MOTOR_PROX: ctrlSomTroca(+1); break;
+    case A_MOTOR_ANT:  ctrlSomTroca(-1); break;
+    case A_FAROL:     farolLigado = !farolLigado; sendKs(0x73, farolLigado ? 0x12 : 0x13, 0x01, 0, 0);
+                      Serial.printf("[ctrl] farol %s (experimental)\n", farolLigado ? "liga" : "desliga"); break;
+    case A_LUZ_BASE:  luzSetBase((luzBase + 1) % 4); break;
+    case A_FITAS:     if (ledModo == LED_OFF) ledModo = ledModoAntes == LED_OFF ? LED_AUTO : ledModoAntes;
+                      else { ledModoAntes = ledModo; ledModo = LED_OFF; }
+                      fitaGuardar(); Serial.printf("[ctrl] fitas modo %d\n", ledModo); break;
+    case A_FITAS_MODO: ledModo = ledModo >= 4 ? 1 : ledModo + 1; fitaGuardar();
+                      Serial.printf("[ctrl] fitas modo %d\n", ledModo); break;
+    default:
+      if (a >= A_BUZ0 && a <= A_BUZ8) som::buzina(a - A_BUZ0, true);
+  }
+  estadoMudou = true;
+}
+static void ctrlRepete(uint8_t a) { if (a == A_VOL_MAIS) ctrlVol(+5); else if (a == A_VOL_MENOS) ctrlVol(-5); }
+static void ctrlSolta(uint8_t a) { if (a >= A_BUZ0 && a <= A_BUZ8) som::buzina(0, false); }
+
+// ---- gestos -> eventos -> acoes ----
+static uint32_t ctrlHash(const CtrlPkt& p) {
+  uint32_t h = 2166136261u; h = (h ^ p.id) * 16777619u;
+  for (int i = 0; i < p.n; i++) h = (h ^ p.d[i]) * 16777619u;
+  return h ? h : 1;
+}
+static void ctrlLoop() {
+  static uint32_t ultPkt = 0, ativoEv = 0, ultRep = 0, scanDesde = 0;
+  static uint8_t ativoAcao = A_NADA, primeiro[14], primN = 0;
+  static int rajLen = 0;
+  static bool ativo = false;
+  // conexao
+  if (ctrlPendente) {
+    ctrlPendente = false;
+    ctrlConecta();
+    if (!mainRemote && !doConnect) needScan = true;     // a busca da roda tinha parado
+  }
+  if (ctrlLigado() && !ctrlConectado() && mainRemote) {  // roda ok: procura o controle (busca leve)
+    NimBLEScan* sc = NimBLEDevice::getScan();
+    if (!sc->isScanning() && millis() - scanDesde > 1000) {
+      scanDesde = millis();
+      sc->clearResults(); target = nullptr;
+      sc->setInterval(160); sc->setWindow(48);
+      sc->start(0, false, true);
+    }
+  } else if (mainRemote && ctrlConectado() && NimBLEDevice::getScan()->isScanning()) NimBLEDevice::getScan()->stop();
+  // pacotes
+  CtrlPkt p;
+  while (xQueueReceive(ctrlQ, &p, 0) == pdTRUE) {
+    bool zero = true; for (int i = 0; i < p.n; i++) if (p.d[i]) zero = false;
+    bool novaRaj = p.t - ultPkt > 400;
+    ultPkt = p.t;
+    if (!novaRaj) {
+      rajLen++;
+      bool repete = !zero && p.n == primN && memcmp(p.d, primeiro, primN) == 0;    // volume em pulsos rapidos
+      bool arrasto = rajLen > 2 && p.t - ultRep > 250;                             // arraste continuo
+      if (ativo && (repete || arrasto)) { ultRep = p.t; ctrlRepete(ativoAcao); }
+      continue;
+    }
+    if (zero) continue;                                  // "soltou" perdido: nao abre rajada
+    rajLen = 1; primN = p.n; memcpy(primeiro, p.d, p.n); ultRep = p.t;
+    uint32_t ev = ctrlHash(p);
+    bool seguravel = ativoAcao == A_VOL_MAIS || ativoAcao == A_VOL_MENOS || (ativoAcao >= A_BUZ0 && ativoAcao <= A_BUZ8);
+    if (ativo && ev == ativoEv && seguravel) { ctrlRepete(ativoAcao); continue; }   // mesmo evento em pulsos = segurando
+    if (ativo) { ctrlSolta(ativoAcao); ativo = false; }
+    if (ctrlAprende && millis() < ctrlAprendeAte) {
+      ctrlGrava(ev, ctrlAprende);
+      Serial.printf("[ctrl] GRAVADO: evento %08lX -> %s (%s)\n", (unsigned long)ev, ACAO_NOME[ctrlAprende], ACAO_DESC[ctrlAprende]);
+      ctrlAprende = A_NADA;
+      continue;
+    }
+    uint8_t a = ctrlAcaoDe(ev);
+    if (ctrlLog) {
+      Serial.printf("[ctrl] evento %08lX (id%u:", (unsigned long)ev, p.id);
+      for (int i = 0; i < p.n; i++) Serial.printf(" %02X", p.d[i]);
+      Serial.printf(") -> %s\n", a ? ACAO_NOME[a] : "sem acao");
+    }
+    if (a) { ctrlAperta(a); ativo = true; ativoEv = ev; ativoAcao = a; }
+  }
+  if (ctrlAprende && millis() > ctrlAprendeAte) { ctrlAprende = A_NADA; Serial.println("[ctrl] aprender: tempo esgotado"); }
+  if (ativo && millis() - ultPkt > (uint32_t)(rajLen <= 2 ? 900 : 400)) { ctrlSolta(ativoAcao); ativo = false; }
+}
+
+static int ctrlAcaoPorNome(String s) {
+  for (int i = 1; i < A_QTD; i++) if (s == ACAO_NOME[i]) return i;
+  return -1;
+}
+static void ctrlComando(String a) {
+  a.trim(); a.toLowerCase();
+  if (a == "parear") {
+    ctrlParear = true;
+    if (ctrlConectado()) ctrlCli->disconnect();
+    Serial.println("[ctrl] pareando: ligue o controle (tirado do celular). O primeiro controle HID que aparecer fica guardado.");
+    return;
+  }
+  if (a == "esquecer") {
+    if (ctrlConectado()) ctrlCli->disconnect();
+    if (ctrlMac.length()) NimBLEDevice::deleteBond(NimBLEAddress(std::string(ctrlMac.c_str()), BLE_ADDR_PUBLIC));
+    ctrlMac = ""; ctrlNome = ""; ctrlParear = false; ctrlGuardar();
+    Serial.println("[ctrl] controle esquecido (a tabela continua; ctrl limpa para apagar)");
+    return;
+  }
+  if (a == "limpa") { ctrlNMapa = 0; ctrlGuardar(); Serial.println("[ctrl] tabela apagada"); return; }
+  if (a == "eventos on" || a == "eventos off") { ctrlLog = a.endsWith("on"); return; }
+  if (a.startsWith("aprende") || a.startsWith("apaga")) {
+    bool ap = a.startsWith("aprende");
+    String nome = a.substring(ap ? 7 : 5); nome.trim();
+    int id = ctrlAcaoPorNome(nome);
+    if (id < 0) { Serial.printf("[ctrl] acao desconhecida: '%s' (veja a lista com: ctrl)\n", nome.c_str()); return; }
+    if (ap) {
+      if (!ctrlConectado()) { Serial.println("[ctrl] nenhum controle conectado"); return; }
+      ctrlAprende = id; ctrlAprendeAte = millis() + 20000;
+      Serial.printf("[ctrl] aperte AGORA o botao para '%s' (%s)...\n", ACAO_NOME[id], ACAO_DESC[id]);
+    } else {
+      int k = 0;
+      for (int i = 0; i < ctrlNMapa; i++) if (ctrlMapa[i].acao != id) ctrlMapa[k++] = ctrlMapa[i];
+      Serial.printf("[ctrl] %d evento(s) de '%s' apagado(s)\n", ctrlNMapa - k, ACAO_NOME[id]);
+      ctrlNMapa = k; ctrlGuardar();
+    }
+    return;
+  }
+  Serial.printf("[ctrl] controle: %s \"%s\" | %s | bateria %d%%%s\n", ctrlMac.length() ? ctrlMac.c_str() : "(nenhum)",
+                ctrlNome.c_str(), ctrlConectado() ? "CONECTADO" : "desconectado", ctrlBat, ctrlParear ? " | PAREANDO" : "");
+  Serial.printf("[ctrl] tabela (%d):\n", ctrlNMapa);
+  for (int i = 0; i < ctrlNMapa; i++)
+    Serial.printf("   %08lX -> %-10s %s\n", (unsigned long)ctrlMapa[i].ev, ACAO_NOME[ctrlMapa[i].acao], ACAO_DESC[ctrlMapa[i].acao]);
+  Serial.print("[ctrl] acoes:");
+  for (int i = 1; i < A_QTD; i++) Serial.printf(" %s", ACAO_NOME[i]);
+  Serial.println("\n[ctrl] use: ctrl parear | ctrl aprende <acao> | ctrl apaga <acao> | ctrl limpa | ctrl esquecer | ctrl eventos on/off");
+}
+
+static int appsMax() { return ctrlLigado() ? 2 : MAX_APPS; }
 
 // ---- canal com o display: executa os comandos e manda o estado ----
 static void canalLoop() {
@@ -1250,6 +1541,7 @@ static void handleSerialConsole() {
     }
     if (orig == "led" || orig.startsWith("led ")) { ledComando(orig.substring(3)); continue; }
     if (orig == "som" || orig.startsWith("som ")) { somComando(orig.substring(3)); continue; }
+    if (orig == "ctrl" || orig.startsWith("ctrl ")) { ctrlComando(orig.substring(4)); continue; }
     if (orig.startsWith("buz")) {                // buz AA (buzina externa), buz 33 (desliga alarme)...
       String a = palavra2(orig);
       if (a.length()) buzExtEnviar((uint8_t)strtoul(a.c_str(), nullptr, 16));
@@ -1261,7 +1553,7 @@ static void handleSerialConsole() {
                     NimBLEDevice::getAddress().toString().c_str(),
                     displayHandle != BLE_HS_CONN_HANDLE_NONE ? "conectado" : "nao", canalQtd());
       Serial.printf("%s | roda: %s | apps: %d/%d | dados: %s | %.1f km/h %.2f A %.1f V pwm %d\n", VERSAO,
-                    mainRemote ? "conectada" : "nao", appConns, MAX_APPS,
+                    mainRemote ? "conectada" : "nao", appConns, appsMax(),
                     msSemDados() < 2000 ? "chegando" : "parados", wd.speed, wd.current, wd.voltage, wd.pwm);
       continue;
     }
@@ -1281,7 +1573,7 @@ static void handleSerialConsole() {
       Serial.println("comandos: status | config | config padrao | NOME = valor (ex.: DUMP_HEX = true, FREIO_AUTO = off)");
       Serial.println("          433 e|d (piscas) | 433 x|l|v|p (luz base) | 433 teste | 433 raw <hexa> | buz <cmd> | freio");
       Serial.println("          led | led modo 0-4 | led cor R G B | led brilho 0-60 | led off | led piscas on/off | led freio on/off | led teste");
-      Serial.println("          som | som on/off | som motor 0-3 | som vol 0-100 | som buz 0-7 | som pneu on/off | som sim <km/h>|off");
+      Serial.println("          som | som on/off | som motor 0-3 | som vol 0-100 | som buz 0-8 | som pneu on/off | som sim <km/h>|off");
       Serial.println("          t <cmd> <pos 2-15> <valor> (hexa, ex.: t 88 2 0 = buzina) | raw <20 bytes hexa>");
       continue;
     }
@@ -1314,6 +1606,11 @@ void setup() {
   NimBLEDevice::init("");
   Serial.printf("MAC deste C3: %s  (no display: TARGET_MAC = este MAC)\n", NimBLEDevice::getAddress().toString().c_str());
   NimBLEDevice::setMTU(247);
+  NimBLEDevice::setSecurityAuth(true, false, true);          // controle BLE: pareamento "just works"
+  NimBLEDevice::setSecurityIOCap(BLE_HS_IO_NO_INPUT_OUTPUT);
+  ctrlQ = xQueueCreate(24, sizeof(CtrlPkt));
+  ctrlCarregar();
+  if (ctrlMac.length()) Serial.printf("Controle BLE: %s \"%s\", %d comandos\n", ctrlMac.c_str(), ctrlNome.c_str(), ctrlNMapa);
   server = NimBLEDevice::createServer();
   server->setCallbacks(&serverCB, false);
   NimBLEScan* scan = NimBLEDevice::getScan();
@@ -1346,6 +1643,7 @@ void loop() {
   canalLoop();                 // comandos do display / estado para ele
   fitasLoop();                 // fitas de LED da roda (uma por vez, sem travar)
   somLoop();                   // (o som roda na tarefa dele; aqui so o "som buz" do Serial)
+  ctrlLoop();                  // controle BLE de dedo
   ledLoop();
   delay(1);
 }

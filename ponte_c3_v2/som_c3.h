@@ -541,7 +541,7 @@ int16_t* MotorV8::pul = nullptr; int16_t* MotorV8::pop = nullptr; int16_t MotorV
 
 // ======================= buzinas e pneu =======================
 struct Buzina { const char* grav; const char* nome; float ls, le; float soltaTaxa; };   // ls<0 = sem laco
-static const Buzina BUZINAS[8] = {
+static const Buzina BUZINAS[9] = {
   {"b_ahooga",  "Ahooga",        0.48104f, 1.11233f, 0},
   {"b_vintage", "Carro antigo",  0.21792f, 0.90462f, 0},
   {"b_mustang", "Mustang 1985",  0.17371f, 0.48267f, 0},
@@ -550,6 +550,7 @@ static const Buzina BUZINAS[8] = {
   {"b_bulb",    "Fon-fon",       -1, -1, 0},
   {"b_bici",    "Bicicleta",     -1, -1, 0},
   {"b_bulb",    "Fon-fon 2 tons", -1, -1, 1.19f},
+  {"b_latido",  "Cachorro brabo", -1, -1, 0},
 };
 
 // ======================= a mesa: simulacao + motor + buzinas + pneu + saida =======================
@@ -616,7 +617,7 @@ struct Mesa {
   }
 
   void apertaBuzina(int idx) {
-    if (idx < 0 || idx > 7) return;
+    if (idx < 0 || idx > 8) return;
     const Buzina& b = BUZINAS[idx];
     const Gravacao* g = grav(b.grav); if (!g) return;
     soltaBuzina();
