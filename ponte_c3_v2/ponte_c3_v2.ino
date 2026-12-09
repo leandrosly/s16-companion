@@ -1,4 +1,4 @@
-// VERSAO: c3v2-202612082300
+// VERSAO: c3v2-202612092055
 /*
   =====================================================================
    PONTE C3 v2 - S16 Companion: ponte BLE + radio 433 + luz de freio + fitas + SOM
@@ -74,7 +74,7 @@
     Efeitos: apagado | cor fixa | respirando | arco-iris | AUTO (como a roda:
     parado = respirando, andando = arco-iris). Por cima: PISCAS sequenciais
     (laranja) e LUZ DE FREIO (vermelho atras), junto com as lanternas 433.
-    Serial: led | led modo 0-4 | led cor R G B | led brilho 0-100 | led piscas on/off
+    Serial: led | led modo 0-5 (5 tracejado) | led blocos arco/cor | led sim N/off | led auto tracejado/arcoiris | led cor R G B | led brilho 0-80 | led piscas on/off
             led freio on/off | led teste (acende o pixel 0 de cada fita, uma por vez)
 
   PROXIMAS ETAPAS (ver README, secao "C3 na roda"):
@@ -98,7 +98,7 @@
 #include "som_c3.h"           // som: motores, buzinas e pneu no PCM5102A (v2)
 struct CtrlPkt { uint8_t id, n; uint8_t d[14]; uint32_t t; };   // pacote do controle BLE - antes de qualquer funcao (o Arduino poe os prototipos ali)
 
-static const char* VERSAO = "c3v2-202612082300";
+static const char* VERSAO = "c3v2-202612092055";
 
 // ================= Configuracao (muda pelo Serial: "NOME = valor"; salva na flash) =================
 static String NAME_FILTER = "KS";
@@ -190,6 +190,8 @@ static QueueHandle_t writeQ;
 //   display -> C3: AA 55 01 [cmd] [arg] ... EE 53 31 36   (o C3 executa e NAO repassa a roda)
 //   C3 -> display: AA 55 02 [luz] [pisca] [freio] [freioAuto] [teste] [botao] [seq] [radio] [apps]
 //                  [ledModo] [ledBrilho] [ledCor] [ledFlags] EE 53 31 36
+//   ledModo: 0 apagado 1 fixa 2 respira 3 arco-iris 4 auto 5 tracejado
+//   ledFlags: bit0 piscas, bit1 freio, bit2 tracejado com blocos arco-iris, bit3 auto andando = tracejado
 //                  para cada conexao que entrou no canal (display e o app Android).
 //   HELLO arg 0 = "sou o display" (marca o displayHandle); arg 1 = "sou o app" (so recebe o estado).
 static const uint8_t C3_MARCA[4] = { 0xEE, 0x53, 0x31, 0x36 };
@@ -848,15 +850,26 @@ static const int   FITA_PINO[N_FITAS] = { 1, 21, 3, 0, 2 };    // placa v2: J5, 
 static const int   FITA_NPX[N_FITAS]  = { 64, 23, 23, 16, 16 };
 static const char* FITA_NOME[N_FITAS] = { "topo", "traseira esq", "traseira dir", "farol esq", "farol dir" };
 static const int   FITA_MAXPX = 64;
-enum { LED_OFF = 0, LED_FIXA = 1, LED_RESPIRA = 2, LED_ARCOIRIS = 3, LED_AUTO = 4 };
-static const char* LED_NOME[5] = { "apagado", "cor fixa", "respirando", "arco-iris", "auto (parado respira, andando arco-iris)" };
+enum { LED_OFF = 0, LED_FIXA = 1, LED_RESPIRA = 2, LED_ARCOIRIS = 3, LED_AUTO = 4, LED_TRACEJADO = 5, LED_NMODOS = 6 };
+static const char* LED_NOME[LED_NMODOS] = { "apagado", "cor fixa", "respirando", "arco-iris", "auto", "tracejado" };
+// tracejado: blocos andando de frente para tras, maiores e mais rapidos com a velocidade.
+// Numeros ajustados no laboratorio_efeitos (09/12). ledTracArco: blocos coloridos (arco-iris) ou na cor escolhida.
+// ledAutoTrac: no modo auto, andando = tracejado (senao arco-iris). Parado continua respirando.
+static bool    ledTracArco = false, ledAutoTrac = true;
+static const float TR_BLOCO_MIN = 5.5f, TR_BLOCO_MAX = 24.0f;   // px (parado .. a partir de TR_RAPIDO)
+static const float TR_ESPACO_MIN = 4.0f, TR_ESPACO_MAX = 6.5f;  // px
+static const float TR_FADE_FRENTE = 0.10f, TR_FADE_TRAS = 0.90f; // fracao do bloco (borda que vai na frente / rastro)
+static const float TR_FUNDO = 0.05f;                            // brilho entre os blocos
+static const float TR_ANDA = 1.0f, TR_ANDA_KMH = 1.2f;          // px/s parado + px/s por km/h
+static const float TR_RAPIDO = 35.0f;                           // km/h em que bloco/espaco chegam ao maximo
+static const bool  TR_TRAS_PARA_FRENTE = false;
 static int     ledModo = LED_AUTO;
 static uint8_t ledCor[3] = { 0x4E, 0x00, 0x8F };     // R G B (o violeta da roda)
 static int     ledBrilho = 40;                        // % (maximo 60)
 static bool    ledPiscas = true, ledFreio = true;
 // paleta da tela do display: 0 vermelho 1 laranja 2 amarelo 3 verde 4 ciano 5 azul 6 violeta 7 branco
 static const uint8_t LED_PAL[8][3] = { {255,0,0}, {255,90,0}, {255,200,0}, {0,255,0}, {0,255,200}, {0,0,255}, {0x4E,0,0x8F}, {200,200,200} };
-static const int LED_BRILHO_MAX = 60;
+static const int LED_BRILHO_MAX = 80;                // era 60; o limite de corrente abaixo continua valendo
 static const int LED_MA_MAX = 2500;                   // limite de corrente estimada (mA) no 5 V da roda
 static const uint32_t FREIO_PISCA_MS = 120;           // freio nas fitas: 120 ms aceso / 120 ms apagado
 static const int FREIO_TOPO_DE = 25, FREIO_TOPO_ATE = 38;   // trecho de tras do "U" do topo (ajustado no mono, 01/11)
@@ -872,6 +885,7 @@ static void fitaGuardar() {
   prefs.putInt("led_modo", ledModo); prefs.putInt("led_brilho", ledBrilho);
   prefs.putBytes("led_cor", ledCor, 3);
   prefs.putBool("led_piscas", ledPiscas); prefs.putBool("led_freio", ledFreio);
+  prefs.putBool("led_trarco", ledTracArco); prefs.putBool("led_autotr", ledAutoTrac);
   prefs.end();
 }
 
@@ -899,8 +913,10 @@ static void fitasSetup() {
   if (prefs.getBytesLength("led_cor") == 3) prefs.getBytes("led_cor", ledCor, 3);
   ledPiscas = prefs.getBool("led_piscas", true);
   ledFreio = prefs.getBool("led_freio", true);
+  ledTracArco = prefs.getBool("led_trarco", false);
+  ledAutoTrac = prefs.getBool("led_autotr", true);
   prefs.end();
-  if (ledModo < 0 || ledModo > 4) ledModo = LED_AUTO;
+  if (ledModo < 0 || ledModo >= LED_NMODOS) ledModo = LED_AUTO;
   if (ledBrilho < 0 || ledBrilho > LED_BRILHO_MAX) ledBrilho = 40;
 }
 
@@ -914,15 +930,57 @@ static void pxSet(int f, int i, uint8_t r, uint8_t g, uint8_t b) {
   fitaPx[f][i][0] = r; fitaPx[f][i][1] = g; fitaPx[f][i][2] = b;
 }
 
+// ---- tracejado ----
+// A posicao e guardada em "blocos andados" (trFase), nao em pixels: quando a velocidade muda o
+// tamanho dos blocos, eles so esticam/encolhem, sem pular de lugar.
+static float fitaSimAlvo = NAN, fitaSimV = 0;         // "som sim N" / "led sim N": velocidade de teste (NAN = da roda)
+static float trFase = 0, trL = 6, trP = 10;            // fase (blocos), bloco e periodo (px) do quadro atual
+static float suave(float k) { return k <= 0 ? 0 : k >= 1 ? 1 : k * k * (3 - 2 * k); }
+static void tracPreparar(float v, float dt) {
+  float f = min(v / TR_RAPIDO, 1.0f);
+  trL = TR_BLOCO_MIN + (TR_BLOCO_MAX - TR_BLOCO_MIN) * f;
+  trP = max(trL + TR_ESPACO_MIN + (TR_ESPACO_MAX - TR_ESPACO_MIN) * f, 1.0f);
+  trFase += (TR_ANDA + TR_ANDA_KMH * v) * dt / trP * (TR_TRAS_PARA_FRENTE ? -1 : 1);
+  trFase -= floorf(trFase / 256.0f) * 256.0f;          // a cada 256 blocos a cor do arco-iris repete (37*256)
+}
+static void tracCor(float x, uint8_t* c) {             // x = posicao ao longo do mono (0 = frente)
+  float q = x / trP - trFase, blk = floorf(q), ph = (q - blk) * trP;
+  float k = 0;
+  if (ph < trL) {
+    float eF = TR_FADE_FRENTE * trL, eT = TR_FADE_TRAS * trL;
+    float sc = (eF + eT > trL) ? trL / (eF + eT) : 1;
+    eF = max(eF * sc, 0.001f); eT = max(eT * sc, 0.001f);
+    float dA = trL - ph - 0.5f, dB = ph + 0.5f;        // ate a borda de x maior / de x menor
+    float dF = TR_TRAS_PARA_FRENTE ? dB : dA, dT = TR_TRAS_PARA_FRENTE ? dA : dB;
+    k = suave(min(1.0f, min(dF / eF, dT / eT)));
+  }
+  uint8_t base[3];
+  if (ledTracArco) corRoda((uint8_t)((int)blk * 37), base); else memcpy(base, ledCor, 3);
+  float m = TR_FUNDO + (1 - TR_FUNDO) * k;
+  for (int j = 0; j < 3; j++) c[j] = (uint8_t)(base[j] * m + 0.5f);
+}
+
 // Monta o quadro de todas as fitas: efeito base + freio + piscas por cima
 static void fitasDesenhar() {
   uint32_t t = millis();
+  static uint32_t tAnt = 0;
+  float dt = min((t - tAnt) / 1000.0f, 0.1f); tAnt = t;
+  float v = msSemDados() < 2000 ? fabsf(wd.speed) : 0;
+  if (!isnan(fitaSimAlvo)) {                            // simulacao: sobe/desce como o som (7 km/h/s acelerando, 18 freando)
+    float d = fitaSimAlvo - fitaSimV, passo = (d > 0 ? 7.0f : 18.0f) * dt;
+    fitaSimV = fabsf(d) <= passo ? fitaSimAlvo : fitaSimV + (d > 0 ? passo : -passo);
+    v = fitaSimV;
+  } else fitaSimV = v;
   int modo = ledModo;
-  if (modo == LED_AUTO) modo = (msSemDados() < 2000 && wd.speed > 3) ? LED_ARCOIRIS : LED_RESPIRA;
+  if (modo == LED_AUTO) modo = v > 3 ? (ledAutoTrac ? LED_TRACEJADO : LED_ARCOIRIS) : LED_RESPIRA;
+  if (modo == LED_TRACEJADO) tracPreparar(v, dt);
   // posicao "continua" ao longo do mono, para o arco-iris passar de uma fita a outra
   for (int f = 0; f < N_FITAS; f++)
-    for (int i = 0; i < FITA_NPX[f]; i++) {
+    for (int j = 0; j < FITA_NPX[f]; j++) {
       uint8_t c[3] = {0, 0, 0};
+      // simetria: o farol direito gira ao contrario do esquerdo, e cada par esq/dir usa a mesma cor
+      int i = (f == FITA_FAROL_D) ? (FITA_NPX[f] - j) % FITA_NPX[f] : j;
+      int fc = (f == FITA_TRAS_D) ? FITA_TRAS_E : (f == FITA_FAROL_D) ? FITA_FAROL_E : f;
       switch (modo) {
         case LED_FIXA: memcpy(c, ledCor, 3); break;
         case LED_RESPIRA: {
@@ -930,10 +988,14 @@ static void fitasDesenhar() {
           for (int j = 0; j < 3; j++) c[j] = (uint8_t)(ledCor[j] * k);
           break;
         }
-        case LED_ARCOIRIS: corRoda((uint8_t)(i * 10 + t / 8 + f * 40), c); break;
+        case LED_ARCOIRIS: corRoda((uint8_t)(i * 10 + t / 8 + fc * 40), c); break;
+        case LED_TRACEJADO: {                          // topo: as duas metades do U andam de frente para tras
+          float x = (f == FITA_TOPO) ? (i < 32 ? i : 63 - i) : (f == FITA_TRAS_E || f == FITA_TRAS_D) ? 32 + i : i;
+          tracCor(x, c); break;
+        }
         default: break;
       }
-      pxSet(f, i, c[0], c[1], c[2]);
+      pxSet(f, j, c[0], c[1], c[2]);
     }
   // ---- luz de freio: traseiras inteiras + o trecho de tras do "U" do topo ----
   // PISCANDO (FREIO_PISCA_MS aceso / apagado) para chamar mais atencao que o vermelho parado.
@@ -1019,7 +1081,15 @@ static void fitasLoop() {
 
 static void ledComando(const String& resto) {          // "modo 3", "cor 255 0 0", "brilho 30", ...
   String a = resto; a.trim();
-  if (a.startsWith("modo")) { int m = a.substring(4).toInt(); if (m >= 0 && m <= 4) ledModo = m; }
+  if (a.startsWith("modo")) { int m = a.substring(4).toInt(); if (m >= 0 && m < LED_NMODOS) ledModo = m; }
+  else if (a == "blocos arco" || a == "blocos cor") ledTracArco = a.endsWith("arco");
+  else if (a.startsWith("sim")) {                       // so as fitas (o som continua na roda)
+    String v = a.substring(3); v.trim();
+    if (v == "off" || v == "") { fitaSimAlvo = NAN; Serial.println("[led] velocidade: da roda"); }
+    else { fitaSimAlvo = v.toFloat(); Serial.printf("[led] simulando %.0f km/h nas fitas (led sim off = volta para a roda)\n", fitaSimAlvo); }
+    return;
+  }
+  else if (a == "auto tracejado" || a == "auto arcoiris") ledAutoTrac = a.endsWith("tracejado");
   else if (a.startsWith("cor")) {
     int r = 0, g = 0, b = 0;
     if (sscanf(a.c_str() + 3, "%d %d %d", &r, &g, &b) == 3) { ledCor[0] = r; ledCor[1] = g; ledCor[2] = b; if (ledModo == LED_OFF) ledModo = LED_FIXA; }
@@ -1029,10 +1099,11 @@ static void ledComando(const String& resto) {          // "modo 3", "cor 255 0 0
   else if (a == "piscas on" || a == "piscas off") ledPiscas = a.endsWith("on");
   else if (a == "freio on" || a == "freio off") ledFreio = a.endsWith("on");
   else if (a == "teste") { ledTeste = ledTeste < 0 ? 0 : -1; Serial.printf("[led teste] %s\n", ledTeste < 0 ? "fim" : "pixel 0 de cada fita, uma por vez"); return; }
-  else if (a.length()) { Serial.println("use: led modo 0-4 | led cor R G B | led brilho 0-60 | led off | led piscas on/off | led freio on/off | led teste"); return; }
+  else if (a.length()) { Serial.println("use: led modo 0-5 (5 = tracejado) | led blocos arco/cor | led sim N/off | led auto tracejado/arcoiris | led cor R G B | led brilho 0-80 | led off | led piscas on/off | led freio on/off | led teste"); return; }
   if (a.length()) fitaGuardar();
-  Serial.printf("[led] modo %d (%s) | cor %d %d %d | brilho %d%% | piscas %s | freio %s | %s\n", ledModo, LED_NOME[ledModo],
-                ledCor[0], ledCor[1], ledCor[2], ledBrilho, ledPiscas ? "on" : "off", ledFreio ? "on" : "off",
+  Serial.printf("[led] modo %d (%s) | cor %d %d %d | brilho %d%% | piscas %s | freio %s | blocos %s | auto andando: %s | %s\n",
+                ledModo, LED_NOME[ledModo], ledCor[0], ledCor[1], ledCor[2], ledBrilho, ledPiscas ? "on" : "off",
+                ledFreio ? "on" : "off", ledTracArco ? "arco-iris" : "na cor", ledAutoTrac ? "tracejado" : "arco-iris",
                 fitasOk ? "ok" : "sem RMT");
 }
 
@@ -1080,8 +1151,8 @@ static void somComando(String a) {
   else if (a == "estouros on" || a == "estouros off") { somEstouros = a.endsWith("on"); som::estouros(somEstouros); somGuardar(); }
   else if (a.startsWith("sim")) {
     String v = a.substring(3); v.trim();
-    if (v == "off" || v == "") { som::simular(NAN); Serial.println("[som] velocidade: da roda"); }
-    else { som::simular(v.toFloat()); Serial.printf("[som] simulando %.0f km/h (som sim off = volta para a roda)\n", v.toFloat()); }
+    if (v == "off" || v == "") { som::simular(NAN); fitaSimAlvo = NAN; Serial.println("[som] velocidade: da roda (som e fitas)"); }
+    else { som::simular(v.toFloat()); fitaSimAlvo = v.toFloat(); Serial.printf("[som] simulando %.0f km/h no som e nas fitas (som sim off = volta para a roda)\n", v.toFloat()); }
     return;
   }
   else if (a.length()) {
@@ -1114,15 +1185,18 @@ static void somComando(String a) {
 enum { A_NADA = 0, A_PISCA_ESQ, A_PISCA_DIR, A_BUZ_RODA, A_BUZ_EXT,
        A_BUZ0, A_BUZ1, A_BUZ2, A_BUZ3, A_BUZ4, A_BUZ5, A_BUZ6, A_BUZ7, A_BUZ8,
        A_SOM, A_VOL_MAIS, A_VOL_MENOS, A_MOTOR_PROX, A_MOTOR_ANT,
-       A_FAROL, A_LUZ_BASE, A_FITAS, A_FITAS_MODO, A_QTD };
+       A_FAROL, A_LUZ_BASE, A_FITAS, A_FITAS_MODO,
+       A_RODA_VOL_MAIS, A_RODA_VOL_MENOS, A_RODA_LEDS, A_QTD };   // novos sempre no fim (a tabela guarda o numero)
 static const char* ACAO_NOME[A_QTD] = { "nada", "pisca_esq", "pisca_dir", "buz_roda", "buz_ext",
   "buz0", "buz1", "buz2", "buz3", "buz4", "buz5", "buz6", "buz7", "buz8",
-  "som", "vol+", "vol-", "motor+", "motor-", "farol", "luz_base", "fitas", "fitas_modo" };
+  "som", "vol+", "vol-", "motor+", "motor-", "farol", "luz_base", "fitas", "fitas_modo",
+  "roda_vol+", "roda_vol-", "roda_leds" };
 static const char* ACAO_DESC[A_QTD] = { "", "pisca esquerdo", "pisca direito", "buzina da roda (Bluetooth)",
   "buzina externa (433)", "Ahooga", "Carro antigo", "Mustang 1985", "Mega buzina", "Trem", "Fon-fon",
   "Bicicleta", "Fon-fon 2 tons", "Cachorro brabo", "liga/desliga o som do motor", "volume do C3 +5",
   "volume do C3 -5", "proximo som de motor", "som de motor anterior", "farol da roda: liga -> desliga -> auto",
-  "lanternas: proximo modo base", "fitas liga/desliga", "fitas: proximo efeito" };
+  "lanternas: proximo modo base", "fitas liga/desliga", "fitas: proximo efeito",
+  "volume dos falantes da roda +", "volume dos falantes da roda -", "LEDs da propria roda liga/desliga" };
 
 static const int CTRL_MAX_MAPA = 32;
 struct CtrlPar { uint32_t ev; uint8_t acao; };
@@ -1255,6 +1329,13 @@ static void ctrlGrava(uint32_t ev, uint8_t acao) {
 
 // ---- as acoes ----
 static int farolCtrl = -1;                       // igual ao display: liga -> desliga -> auto
+static bool rodaLeds = true;
+static void rodaVol(int d) { if (d > 0) sendKs(0x95, 0xFF, 0, 0, 0); else sendKs(0x95, 0, 0xFF, 0, 0);   // igual ao display (comando 95)
+                             Serial.printf("[roda] volume %s\n", d > 0 ? "+" : "-"); }
+static void rodaLedsTroca() { rodaLeds = !rodaLeds; sendKs(0x6C, rodaLeds ? 0x00 : 0x01, 0, 0, 0);
+                              Serial.printf("[roda] LEDs da roda %s\n", rodaLeds ? "ligados" : "desligados"); }
+static void rodaFarol() { farolCtrl = (farolCtrl + 1) % 3; sendKs(0x73, 0x12 + farolCtrl, 0, 0, 0);
+                          Serial.printf("[roda] farol %s\n", farolCtrl == 0 ? "liga" : farolCtrl == 1 ? "desliga" : "auto"); }
 static int  ledModoAntes = LED_AUTO;
 static void ctrlSomTroca(int d) { somMotor = (somMotor + 4 + d) % 4; som::motor(somMotor); somGuardar();
                                   Serial.printf("[ctrl] motor: %s\n", SOM_MOTOR_NOME[somMotor]); }
@@ -1272,20 +1353,23 @@ static void ctrlAperta(uint8_t a) {
     case A_VOL_MENOS: ctrlVol(-5); break;
     case A_MOTOR_PROX: ctrlSomTroca(+1); break;
     case A_MOTOR_ANT:  ctrlSomTroca(-1); break;
-    case A_FAROL:     farolCtrl = (farolCtrl + 1) % 3; sendKs(0x73, 0x12 + farolCtrl, 0, 0, 0);
-                      Serial.printf("[ctrl] farol %s\n", farolCtrl == 0 ? "liga" : farolCtrl == 1 ? "desliga" : "auto"); break;
+    case A_FAROL:     rodaFarol(); break;
+    case A_RODA_VOL_MAIS:  rodaVol(+1); break;
+    case A_RODA_VOL_MENOS: rodaVol(-1); break;
+    case A_RODA_LEDS: rodaLedsTroca(); break;
     case A_LUZ_BASE:  luzSetBase((luzBase + 1) % 4); break;
     case A_FITAS:     if (ledModo == LED_OFF) ledModo = ledModoAntes == LED_OFF ? LED_AUTO : ledModoAntes;
                       else { ledModoAntes = ledModo; ledModo = LED_OFF; }
                       fitaGuardar(); Serial.printf("[ctrl] fitas modo %d\n", ledModo); break;
-    case A_FITAS_MODO: ledModo = ledModo >= 4 ? 1 : ledModo + 1; fitaGuardar();
+    case A_FITAS_MODO: ledModo = ledModo >= LED_NMODOS - 1 ? 1 : ledModo + 1; fitaGuardar();
                       Serial.printf("[ctrl] fitas modo %d\n", ledModo); break;
     default:
       if (a >= A_BUZ0 && a <= A_BUZ8) som::buzina(a - A_BUZ0, true);
   }
   estadoMudou = true;
 }
-static void ctrlRepete(uint8_t a) { if (a == A_VOL_MAIS) ctrlVol(+5); else if (a == A_VOL_MENOS) ctrlVol(-5); }
+static void ctrlRepete(uint8_t a) { if (a == A_VOL_MAIS) ctrlVol(+5); else if (a == A_VOL_MENOS) ctrlVol(-5);
+                                    else if (a == A_RODA_VOL_MAIS) rodaVol(+1); else if (a == A_RODA_VOL_MENOS) rodaVol(-1); }
 static void ctrlSolta(uint8_t a) { if (a >= A_BUZ0 && a <= A_BUZ8) som::buzina(0, false); }
 
 // ---- gestos -> eventos -> acoes ----
@@ -1330,7 +1414,8 @@ static void ctrlLoop() {
     if (zero) continue;                                  // "soltou" perdido: nao abre rajada
     rajLen = 1; primN = p.n; memcpy(primeiro, p.d, p.n); ultRep = p.t;
     uint32_t ev = ctrlHash(p.id, p.d, p.n);
-    bool seguravel = ativoAcao == A_VOL_MAIS || ativoAcao == A_VOL_MENOS || (ativoAcao >= A_BUZ0 && ativoAcao <= A_BUZ8);
+    bool seguravel = ativoAcao == A_VOL_MAIS || ativoAcao == A_VOL_MENOS || ativoAcao == A_RODA_VOL_MAIS ||
+                     ativoAcao == A_RODA_VOL_MENOS || (ativoAcao >= A_BUZ0 && ativoAcao <= A_BUZ8);
     if (ativo && ev == ativoEv && seguravel) { ctrlRepete(ativoAcao); continue; }   // mesmo evento em pulsos = segurando
     if (ativo) { ctrlSolta(ativoAcao); ativo = false; }
     if (ctrlAprende && millis() < ctrlAprendeAte) {
@@ -1423,12 +1508,13 @@ static void canalLoop() {
                           break;
       case C3_FREIOTESTE: freioTesteAte = millis() + 2500; break;
       case C3_TESTE433:   tx433Teste = !tx433Teste; break;
-      case C3_LED_MODO:   if (cc.arg <= 4) { ledModo = cc.arg; fitaGuardar(); } break;
+      case C3_LED_MODO:   if (cc.arg < LED_NMODOS) { ledModo = cc.arg; fitaGuardar(); } break;
       case C3_LED_BRILHO: ledBrilho = min((int)cc.arg, LED_BRILHO_MAX); fitaGuardar(); break;
       case C3_LED_COR:                                    // indice da LED_PAL
         if (cc.arg < 8) { memcpy(ledCor, LED_PAL[cc.arg], 3); if (ledModo == LED_OFF) ledModo = LED_FIXA; fitaGuardar(); }
         break;
-      case C3_LED_FLAGS:  ledPiscas = cc.arg & 1; ledFreio = cc.arg & 2; fitaGuardar(); break;
+      case C3_LED_FLAGS:  ledPiscas = cc.arg & 1; ledFreio = cc.arg & 2;     // bit2 blocos arco-iris, bit3 auto andando = tracejado
+                          ledTracArco = cc.arg & 4; ledAutoTrac = cc.arg & 8; fitaGuardar(); break;
       case C3_SOM:        somLigado = cc.arg != 0; som::ligar(somLigado); somGuardar(); break;
       case C3_SOM_MOTOR:  if (cc.arg <= 3) { somMotor = cc.arg; som::motor(somMotor); somGuardar(); } break;
       case C3_SOM_VOL:    somVol = min((int)cc.arg, 100); som::volume(somVol); somGuardar(); break;
@@ -1444,7 +1530,7 @@ static void canalLoop() {
   for (int c = 0; c < 8; c++) if (memcmp(ledCor, LED_PAL[c], 3) == 0) corIdx = c;
   uint8_t e[13] = { (uint8_t)luzBase, (uint8_t)piscaAtivo, (uint8_t)freioAtivo, (uint8_t)FREIO_AUTO,
                     (uint8_t)tx433Teste, evBotao, evSeq, (uint8_t)tx433Ok, (uint8_t)(apps > 0 ? apps : 0),
-                    (uint8_t)ledModo, (uint8_t)ledBrilho, corIdx, (uint8_t)((ledPiscas ? 1 : 0) | (ledFreio ? 2 : 0)) };
+                    (uint8_t)ledModo, (uint8_t)ledBrilho, corIdx, (uint8_t)((ledPiscas ? 1 : 0) | (ledFreio ? 2 : 0) | (ledTracArco ? 4 : 0) | (ledAutoTrac ? 8 : 0)) };
   if (memcmp(e, ultimo, 13) != 0) estadoMudou = true;
   static uint8_t somUlt[4] = {0xFF};
   uint8_t somAgora[4] = { (uint8_t)som::estLigado, som::estMotor, som::estVol, som::estPneu };
@@ -1572,6 +1658,14 @@ static void handleSerialConsole() {
     if (orig == "led" || orig.startsWith("led ")) { ledComando(orig.substring(3)); continue; }
     if (orig == "som" || orig.startsWith("som ")) { somComando(orig.substring(3)); continue; }
     if (orig == "ctrl" || orig.startsWith("ctrl ")) { ctrlComando(orig.substring(4)); continue; }
+    if (orig.startsWith("roda ")) {                       // comandos para a propria roda (iguais aos do display)
+      String a = orig.substring(5); a.trim();
+      if (a == "vol+") rodaVol(+1); else if (a == "vol-") rodaVol(-1);
+      else if (a == "farol") rodaFarol(); else if (a == "leds") rodaLedsTroca();
+      else if (a == "buz") sendKs(0x88, 0, 0, 0, 0);
+      else Serial.println("use: roda vol+ | roda vol- | roda farol (liga>desliga>auto) | roda leds | roda buz");
+      continue;
+    }
     if (orig.startsWith("buz")) {                // buz AA (buzina externa), buz 33 (desliga alarme)...
       String a = palavra2(orig);
       if (a.length()) buzExtEnviar((uint8_t)strtoul(a.c_str(), nullptr, 16));
@@ -1602,8 +1696,10 @@ static void handleSerialConsole() {
     } else {
       Serial.println("comandos: status | config | config padrao | NOME = valor (ex.: DUMP_HEX = true, FREIO_AUTO = off)");
       Serial.println("          433 e|d (piscas) | 433 x|l|v|p (luz base) | 433 teste | 433 raw <hexa> | buz <cmd> | freio");
-      Serial.println("          led | led modo 0-4 | led cor R G B | led brilho 0-60 | led off | led piscas on/off | led freio on/off | led teste");
+      Serial.println("          led | led modo 0-5 (5 tracejado) | led blocos arco/cor | led sim N/off | led auto tracejado/arcoiris | led cor R G B | led brilho 0-80 | led off | led piscas on/off | led freio on/off | led teste");
       Serial.println("          som | som on/off | som motor 0-3 | som vol 0-100 | som buz 0-8 | som pneu on/off | som sim <km/h>|off");
+      Serial.println("          roda vol+ | roda vol- | roda farol | roda leds | roda buz   (volume/luzes da propria roda)");
+      Serial.println("          ctrl (controle BLE de dedo: parear, aprende, apaga, limpa, esquecer)");
       Serial.println("          t <cmd> <pos 2-15> <valor> (hexa, ex.: t 88 2 0 = buzina) | raw <20 bytes hexa>");
       continue;
     }

@@ -1,4 +1,4 @@
-// VERSAO: v6-202611292200   (aparece no Serial ao ligar e na cortina de Ajustes)
+// VERSAO: v6-202612092055   (aparece no Serial ao ligar e na cortina de Ajustes)
 /*
   Ponte BLE KingSong KS-S16 <-> ESP32-S3 (ES3C28P 2.8") <-> Celular
   v5 "MIDIA": ate 2 apps + controle de midia (botoes de musica/volume direto no celular)
@@ -143,7 +143,7 @@ static volatile bool    c3SomOk = false;       // ja recebemos o estado do som (
 static uint32_t c3BuzSoltaEm = 0;              // buzina tocada pela tela: hora de "soltar"
 
 // Versao deste arquivo (data e hora em que foi gerado: AAAAMMDDHHMM). Mesma da 1a linha.
-static const char* VERSAO = "v6-202611292200";
+static const char* VERSAO = "v6-202612092055";
 
 // ================= Configuracao =================
 // Estes sao os valores PADRAO. Da para mudar pelo Serial sem regravar, por exemplo:
@@ -2278,7 +2278,7 @@ static void tocarFitas(int x, int y) {
   if (y >= FT_B_Y && y < FT_B_Y + FT_B_H) {
     int v = c3LedBrilho;
     if (x < 80) v -= 5; else if (x > 160) v += 5; else return;
-    v = constrain(v, 0, 60);
+    v = constrain(v, 0, 80);                 // C3 c3v2-202612092055+: maximo 80%
     c3Enviar(C3_LED_BRILHO, v); c3LedBrilho = v;
     return;
   }
