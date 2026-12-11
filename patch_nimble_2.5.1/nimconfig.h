@@ -20,7 +20,7 @@
  **********************************************/
 
 /** @brief Un-comment to change the number of simultaneous connections (esp controller max is 9) */
-#define CONFIG_BT_NIMBLE_MAX_CONNECTIONS 6   /* PATCH S16: o controlador do ESP32-S3 recebe MAX+2 "atividades"; com anuncio estendido, conexoes + anuncios precisam caber em MAX-1. 6 = roda + 2 apps + controle + anuncios (provou-se que cabe ate o cliente do Dream em 6) */
+#define CONFIG_BT_NIMBLE_MAX_CONNECTIONS 8   /* PATCH S16: o controlador do ESP32 recebe MAX+2 "atividades"; com anuncio estendido, conexoes + anuncios precisam caber em MAX-1 = 7. 8 = roda + controle + radar + 4 apps (celular, display, capacete, livre); o anuncio para quando os 4 entram. Era 6 ate 10/12/2026 */
 
 /** PATCH S16 (PAREAMENTO_V2): privacidade/resolucao de endereco feita no HOST
  *  (software da NimBLE), nao no controlador. Deixa o display reconhecer o

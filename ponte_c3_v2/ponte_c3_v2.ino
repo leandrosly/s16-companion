@@ -1,4 +1,4 @@
-// VERSAO: c3v2-202612092055
+// VERSAO: c3v2-202612101220
 /*
   =====================================================================
    PONTE C3 v2 - S16 Companion: ponte BLE + radio 433 + luz de freio + fitas + SOM
@@ -98,7 +98,7 @@
 #include "som_c3.h"           // som: motores, buzinas e pneu no PCM5102A (v2)
 struct CtrlPkt { uint8_t id, n; uint8_t d[14]; uint32_t t; };   // pacote do controle BLE - antes de qualquer funcao (o Arduino poe os prototipos ali)
 
-static const char* VERSAO = "c3v2-202612092055";
+static const char* VERSAO = "c3v2-202612101220";
 
 // ================= Configuracao (muda pelo Serial: "NOME = valor"; salva na flash) =================
 static String NAME_FILTER = "KS";
@@ -169,10 +169,19 @@ static std::string wheelMfgData;
 static std::vector<NimBLEUUID> wheelAdvUuids;
 
 // ---- lado apps ----
-// Orcamento do radio (patch: MAX_CONNECTIONS 6 -> conexoes + anuncios <= 5):
-// roda + 3 apps + o anuncio. O anuncio para quando os 3 entram.
+// Orcamento do radio (patch: MAX_CONNECTIONS 8 -> conexoes + anuncios <= 7):
+// roda + controle + (radar, no futuro) + 4 apps; o anuncio para quando os 4 entram.
+// (com o patch antigo, MAX_CONNECTIONS 6, use "apps max 3")
+#if CONFIG_BT_NIMBLE_MAX_CONNECTIONS >= 8
+static const int MAX_APPS = 4;
+#else
+#warning "NimBLE com menos de 8 conexoes: copie patch_nimble_2.5.1/nimconfig.h para a biblioteca (ficando com 3 apps)"
 static const int MAX_APPS = 3;
-static int appsMax();        // 2 quando ha controle BLE configurado (orcamento do radio)
+#endif
+static int appsMax();        // com controle BLE configurado: appsMaxCtrl (orcamento do radio)
+// Antes era 2, e o display + o celular ja lotavam: o anuncio parava e os apps que PROCURAM a roda
+// (Mono Riders, app KingSong) nao achavam nada. "apps max 1-4" no Serial (fica guardado).
+static int appsMaxCtrl = MAX_APPS;
 static const uint8_t ADV_RODA = 0;
 static NimBLEServer* server = nullptr;
 static bool serverStarted = false;
@@ -1491,7 +1500,7 @@ static void ctrlComando(String a) {
   Serial.println("\n[ctrl] use: ctrl parear | ctrl aprende <acao> | ctrl apaga <acao> | ctrl limpa | ctrl esquecer | ctrl eventos on/off");
 }
 
-static int appsMax() { return ctrlLigado() ? 2 : MAX_APPS; }
+static int appsMax() { return ctrlLigado() ? appsMaxCtrl : MAX_APPS; }
 
 // ---- canal com o display: executa os comandos e manda o estado ----
 static void canalLoop() {
@@ -1575,6 +1584,7 @@ static void carregarConfig() {
   prefs.begin("c3cfg", true);
   for (auto& o : OPCOES_BOOL)  *o.valor = prefs.getBool(o.nome, o.padrao);
   for (auto& o : OPCOES_TEXTO) *o.valor = prefs.getString(o.nome, o.padrao);
+  appsMaxCtrl = constrain(prefs.getInt("apps_ctrl", MAX_APPS), 1, MAX_APPS);
   prefs.end();
 }
 static void mostrarConfig() {
@@ -1655,6 +1665,15 @@ static void handleSerialConsole() {
                          tx433Ok ? "ok" : "sem RMT", LUZ_NOME[luzBase], piscaAtivo, freioAtivo ? "SIM" : "nao");
       continue;
     }
+    if (orig.startsWith("apps max")) {                    // vagas de app quando ha controle BLE (1 a MAX_APPS)
+      int n = orig.substring(8).toInt();
+      if (n >= 1 && n <= MAX_APPS) {
+        appsMaxCtrl = n; advDirty = true;
+        prefs.begin("c3cfg", false); prefs.putInt("apps_ctrl", n); prefs.end();
+      }
+      Serial.printf("[apps] com controle BLE: ate %d apps (o display conta como app) | agora: %d/%d\n", appsMaxCtrl, appConns, appsMax());
+      continue;
+    }
     if (orig == "led" || orig.startsWith("led ")) { ledComando(orig.substring(3)); continue; }
     if (orig == "som" || orig.startsWith("som ")) { somComando(orig.substring(3)); continue; }
     if (orig == "ctrl" || orig.startsWith("ctrl ")) { ctrlComando(orig.substring(4)); continue; }
@@ -1700,6 +1719,7 @@ static void handleSerialConsole() {
       Serial.println("          som | som on/off | som motor 0-3 | som vol 0-100 | som buz 0-8 | som pneu on/off | som sim <km/h>|off");
       Serial.println("          roda vol+ | roda vol- | roda farol | roda leds | roda buz   (volume/luzes da propria roda)");
       Serial.println("          ctrl (controle BLE de dedo: parear, aprende, apaga, limpa, esquecer)");
+      Serial.println("          apps max 1-4 (vagas de app com controle BLE; o display conta como app; 4 precisa do patch com 8 conexoes)");
       Serial.println("          t <cmd> <pos 2-15> <valor> (hexa, ex.: t 88 2 0 = buzina) | raw <20 bytes hexa>");
       continue;
     }
