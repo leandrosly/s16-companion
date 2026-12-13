@@ -9,6 +9,9 @@ package systems.leandro.s16
 //   app -> C3:  AA 55 01 [cmd] [arg] 00 ... 00 EE 53 31 36          (20 bytes)
 //   C3 -> app:  AA 55 02 [luz] [pisca] [freio] [freioAuto] [teste433] [botao] [seq]
 //               [radioOk] [apps] [ledModo] [ledBrilho] [ledCor] [ledFlags] EE 53 31 36
+//               AA 55 03 ... estado do som;  AA 55 04 [ctrl] [bateria] [radar] [controles] ... controle BLE
+//   terminal:   app -> C3  AA 55 05 [n] [ate 12 bytes de texto] ... EE 53 31 36   (n = FF: fecha)
+//               C3 -> app  AA 55 06 [n] [ate 12 bytes de texto] ... EE 53 31 36   (o Serial do C3)
 //
 // O primeiro comando e um HELLO com arg 1 ("sou o app"); a partir dai o C3 manda o estado
 // sempre que algo muda e a cada 2 s.
@@ -31,6 +34,8 @@ import android.bluetooth.le.ScanCallback
 import android.bluetooth.le.ScanResult
 import android.bluetooth.le.ScanSettings
 import android.content.Context
+import android.media.AudioManager
+import android.media.ToneGenerator
 import android.os.Build
 import android.os.Handler
 import android.os.Looper
@@ -50,12 +55,34 @@ data class EstadoC3(
     val evSeq: Int = 0,                 // contador de apertos (muda a cada botao)
     val radioOk: Boolean = false,       // transmissor 433 funcionando
     val apps: Int = 0,                  // conexoes de apps no C3 (sem contar o display)
-    val ledModo: Int = 4,               // fitas: 0 apagadas, 1 fixa, 2 respira, 3 arco-iris, 4 auto
-    val ledBrilho: Int = 40,            // 0..60 (%)
+    val ledModo: Int = 4,               // fitas: 0 apagadas, 1 fixa, 2 respira, 3 arco-iris, 4 auto, 5 tracejado
+    val ledBrilho: Int = 40,            // 0..80 (%)
     val ledCor: Int = 6,                // indice da paleta (255 = cor fora da paleta)
     val ledPiscas: Boolean = true,      // piscas aparecem nas fitas
     val ledFreio: Boolean = true,       // freio aparece nas fitas
+    val ledTracArco: Boolean = false,   // tracejado: blocos arco-iris (senao na cor escolhida)
+    val ledAutoTrac: Boolean = true,    // automatico andando: tracejado (senao arco-iris)
     val quando: Long = 0,               // hora em que chegou (ms)
+) {
+    /** byte de flags das fitas, para mandar mudando so um bit */
+    val ledFlags: Int get() = (if (ledPiscas) 1 else 0) or (if (ledFreio) 2 else 0) or
+        (if (ledTracArco) 4 else 0) or (if (ledAutoTrac) 8 else 0)
+}
+
+/** Um veiculo atras, visto pelo radar (quadro AA 55 08 do C3). vel = velocidade de APROXIMACAO. */
+data class VeiculoRadar(val id: Int, val dist: Int, val vel: Int) {
+    /** segundos para chegar em voce (null = nao esta se aproximando) */
+    val segundos: Float? get() = if (vel >= 5) dist / (vel / 3.6f) else null
+}
+
+/** Controle BLE de dedo (quadro AA 55 04 do C3). */
+data class ControleC3(
+    val recebido: Boolean = false,
+    val estado: Int = 0,                // 0 nenhum configurado, 1 configurado e desligado, 2 conectado, 3 pareando
+    val bateria: Int = -1,              // % (-1 = sem leitura)
+    val radar: Int = 0,                 // radar Varia: mesmos codigos do estado acima
+    val lembrados: Int = 0,             // controles guardados no C3
+    val radarBat: Int = -1,             // % (-1 = sem leitura)
 )
 
 /** Dados da roda, tirados dos mesmos quadros que o EUC World recebe (repassados pelo C3). */
@@ -112,7 +139,9 @@ data class SomC3(
     val cpu: Int = 0,
 )
 val MOTORES_C3 = listOf("Elétrico VESS", "Harley estúdio", "A Máquina", "V8 americano")
-val BUZINAS_C3 = listOf("Ahooga", "Carro antigo", "Mustang", "Mega", "Trem", "Fon-fon", "Bicicleta", "Fon-fon 2 tons")
+/** Buzinas do C3 na tela: (nome, indice no C3). O "Carro antigo" (1) saiu para dar lugar ao cachorro (8). */
+val BUZINAS_C3 = listOf("Ahooga" to 0, "Cachorro brabo" to 8, "Mustang" to 2, "Mega" to 3,
+    "Trem" to 4, "Fon-fon" to 5, "Bicicleta" to 6, "Fon-fon 2 tons" to 7)
 
 /** MAC da roda de verdade: aparece na busca quando o C3 nao esta conectado nela. */
 const val MAC_RODA = "C5:39:32:38:4C:4B"
@@ -137,6 +166,16 @@ class C3Link private constructor(private val ctx: Context) {
 
     val estado = MutableStateFlow(EstadoC3())
     val som = MutableStateFlow(SomC3())
+    val controle = MutableStateFlow(ControleC3())
+    /** veiculos atras (mais perto primeiro) e quando chegou o ultimo quadro do radar */
+    val radar = MutableStateFlow<List<VeiculoRadar>>(emptyList())
+    val radarTotal = MutableStateFlow(0)
+    private val avisados = mutableSetOf<Int>()
+    private var bip: ToneGenerator? = null
+    /** Terminal do C3: as linhas que ele escreveu no Serial desde que o terminal abriu. */
+    val terminal = MutableStateFlow<List<String>>(emptyList())
+    val terminalAberto = MutableStateFlow(false)
+    private val termParcial = StringBuilder()
     val roda = MutableStateFlow(DadosRoda())
     private val socPack = floatArrayOf(-1f, -1f)
     val conexao = MutableStateFlow(Conexao.DESCONECTADO)
@@ -324,8 +363,11 @@ class C3Link private constructor(private val ctx: Context) {
         quandoPronto = System.currentTimeMillis()
         direto.value = false
         estado.value = EstadoC3()                                // (o de uma conexao anterior nao vale)
+        controle.value = ControleC3()
+        radar.value = emptyList()
         conexao.value = Conexao.CONECTADO
         enviar(Cmd.HELLO, 1)                                     // "sou o app": o C3 manda o estado
+        if (terminalAberto.value) terminalEnviar("")             // terminal estava aberto: avisa o C3 de novo
         enviarRoda(0x9B)                                         // pede o nome da roda (como os outros apps):
                                                                  // conectado direto na roda, faz ela comecar a mandar
     }
@@ -392,6 +434,22 @@ class C3Link private constructor(private val ctx: Context) {
             som.value = SomC3(true, u(3) != 0, u(4), u(5), u(6) != 0, u(7) != 0, u(8))
             return
         }
+        if (v[2] == 0x08.toByte()) {                             // veiculos do radar (com id)
+            val n = u(3)
+            val lista = (0 until minOf(n, 4)).map { VeiculoRadar(u(4 + it * 3), u(5 + it * 3), u(6 + it * 3)) }
+            main.post { radar.value = lista; radarTotal.value = n; radarAviso(lista) }
+            return
+        }
+        if (v[2] == 0x04.toByte()) {                             // controle BLE de dedo
+            controle.value = ControleC3(true, u(3), if (u(4) == 255) -1 else u(4), u(5), u(6), if (u(7) == 255) -1 else u(7))
+            return
+        }
+        if (v[2] == 0x06.toByte()) {                             // texto do terminal
+            val n = u(3).coerceAtMost(12)
+            val txt = String(v, 4, n, Charsets.ISO_8859_1)
+            main.post { terminalRecebe(txt) }
+            return
+        }
         if (v[2] != 0x02.toByte()) return
         if (direto.value) direto.value = false                   // o C3 respondeu, afinal
         estado.value = EstadoC3(
@@ -400,6 +458,7 @@ class C3Link private constructor(private val ctx: Context) {
             teste433 = u(7) != 0, evBotao = u(8), evSeq = u(9), radioOk = u(10) != 0, apps = u(11),
             ledModo = u(12), ledBrilho = u(13), ledCor = u(14),
             ledPiscas = (u(15) and 1) != 0, ledFreio = (u(15) and 2) != 0,
+            ledTracArco = (u(15) and 4) != 0, ledAutoTrac = (u(15) and 8) != 0,
             quando = System.currentTimeMillis(),
         )
     }
@@ -440,6 +499,85 @@ class C3Link private constructor(private val ctx: Context) {
         }
     }
 
+    // ---------------- bipe do radar ----------------
+    // Um bipe no celular (sai no comunicador do capacete) quando um veiculo fica a menos de X segundos
+    // de chegar em voce (distancia / velocidade de aproximacao). Uma vez por veiculo; 2 bipes se vier rapido.
+    object RadarPrefs {
+        const val PREF_BIPE = "radar_bipe"          // liga/desliga
+        const val PREF_BIPE_S = "radar_bipe_s"      // segundos (padrao 5)
+        const val PREF_BIPE_VOL = "radar_bipe_vol"  // volume 10..100 (padrao 60)
+    }
+
+    private fun radarAviso(lista: List<VeiculoRadar>) {
+        avisados.retainAll(lista.map { it.id }.toSet())          // quem passou pode avisar de novo depois
+        val p = prefs()
+        if (!p.getBoolean(RadarPrefs.PREF_BIPE, true)) return
+        val limite = p.getInt(RadarPrefs.PREF_BIPE_S, 5)
+        val novo = lista.firstOrNull { v -> v.id !in avisados && (v.segundos ?: 99f) <= limite } ?: return
+        lista.filter { (it.segundos ?: 99f) <= limite }.forEach { avisados += it.id }
+        bipe(if (novo.vel >= 40) 2 else 1)
+    }
+
+    /** toca o bipe (1 = um, 2 = dois, para veiculo rapido). Publico para o botao "testar". */
+    fun bipe(quantos: Int = 1) {
+        try {
+            val vol = prefs().getInt(RadarPrefs.PREF_BIPE_VOL, 60).coerceIn(10, 100)
+            bip?.release()
+            bip = ToneGenerator(AudioManager.STREAM_MUSIC, vol)
+            bip?.startTone(if (quantos >= 2) ToneGenerator.TONE_PROP_BEEP2 else ToneGenerator.TONE_PROP_BEEP, 400)
+        } catch (e: Exception) { Log.w("C3Link", "bipe: ${e.message}") }
+    }
+
+    // ---------------- terminal ----------------
+    /** Abre o terminal: o C3 passa a mandar o que escreve no Serial para este app. */
+    fun terminalAbrir() {
+        terminalAberto.value = true
+        terminalEnviar("")                                       // so avisa o C3 (linha vazia nao faz nada la)
+    }
+
+    fun terminalFechar() {
+        terminalAberto.value = false
+        if (conexao.value != Conexao.CONECTADO) return
+        val p = ByteArray(20)
+        p[0] = 0xAA.toByte(); p[1] = 0x55; p[2] = 0x05; p[3] = 0xFF.toByte()
+        for (i in 0..3) p[16 + i] = MARCA[i]
+        main.post { fila.addLast(p); proximo() }
+    }
+
+    /** Manda uma linha como se fosse digitada no Serial do C3 (em pedacos de 12 bytes). */
+    fun terminalEnviar(linha: String) {
+        if (linha.isNotEmpty()) main.post { terminalRecebe("> $linha\n") }
+        if (conexao.value == Conexao.DEMO) {
+            if (linha.isNotEmpty()) main.post { terminalRecebe("(demonstração: nada vai para o C3)\n") }
+            return
+        }
+        val b = (linha + "\n").toByteArray(Charsets.ISO_8859_1)
+        var i = 0
+        while (i < b.size) {
+            val n = minOf(12, b.size - i)
+            val p = ByteArray(20)
+            p[0] = 0xAA.toByte(); p[1] = 0x55; p[2] = 0x05; p[3] = n.toByte()
+            System.arraycopy(b, i, p, 4, n)
+            for (k in 0..3) p[16 + k] = MARCA[k]
+            main.post { fila.addLast(p); proximo() }
+            i += n
+        }
+    }
+
+    fun terminalLimpar() { terminal.value = emptyList() }
+
+    private fun terminalRecebe(txt: String) {
+        val novas = mutableListOf<String>()
+        for (c in txt) {
+            when (c) {
+                '\r' -> {}
+                '\n' -> { novas += termParcial.toString(); termParcial.clear() }
+                else -> termParcial.append(c)
+            }
+        }
+        if (novas.isNotEmpty()) terminal.value = (terminal.value + novas).takeLast(3000)
+    }
+
     // ---------------- demonstracao (sem C3) ----------------
     /** Finge um C3 conectado: os comandos mudam um estado local, como o C3 faria. */
     fun entrarDemo() {
@@ -451,6 +589,7 @@ class C3Link private constructor(private val ctx: Context) {
             fila.clear(); ocupado = false
             estado.value = EstadoC3(recebido = true, radioOk = true, apps = 1, quando = System.currentTimeMillis())
             som.value = SomC3(recebido = true)
+            controle.value = ControleC3(true, 2, 87, 0, 1)
             conexao.value = Conexao.DEMO
             main.post(demoRoda)
         }
@@ -477,6 +616,8 @@ class C3Link private constructor(private val ctx: Context) {
         if (conexao.value != Conexao.DEMO) return
         estado.value = EstadoC3()
         som.value = SomC3()
+        controle.value = ControleC3()
+        radar.value = emptyList()
         roda.value = DadosRoda()
         conexao.value = Conexao.DESCONECTADO
     }
@@ -499,9 +640,10 @@ class C3Link private constructor(private val ctx: Context) {
                 e.copy(freio = true)
             }
             Cmd.LED_MODO -> e.copy(ledModo = arg)
-            Cmd.LED_BRILHO -> e.copy(ledBrilho = arg.coerceAtMost(60))
+            Cmd.LED_BRILHO -> e.copy(ledBrilho = arg.coerceAtMost(80))
             Cmd.LED_COR -> e.copy(ledCor = arg, ledModo = if (e.ledModo == 0) 1 else e.ledModo)
-            Cmd.LED_FLAGS -> e.copy(ledPiscas = (arg and 1) != 0, ledFreio = (arg and 2) != 0)
+            Cmd.LED_FLAGS -> e.copy(ledPiscas = (arg and 1) != 0, ledFreio = (arg and 2) != 0,
+                ledTracArco = (arg and 4) != 0, ledAutoTrac = (arg and 8) != 0)
             else -> e                                            // buzina etc.: nada para mostrar
         }.copy(quando = System.currentTimeMillis())
     }

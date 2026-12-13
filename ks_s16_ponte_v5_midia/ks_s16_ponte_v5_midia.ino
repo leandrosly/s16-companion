@@ -1,4 +1,4 @@
-// VERSAO: v6-202612092055   (aparece no Serial ao ligar e na cortina de Ajustes)
+// VERSAO: v6-202612121405   (aparece no Serial ao ligar e na cortina de Ajustes)
 /*
   Ponte BLE KingSong KS-S16 <-> ESP32-S3 (ES3C28P 2.8") <-> Celular
   v5 "MIDIA": ate 2 apps + controle de midia (botoes de musica/volume direto no celular)
@@ -136,14 +136,21 @@ static volatile uint8_t c3Luz = 0, c3Pisca = 0, c3Freio = 0, c3FreioAuto = 1, c3
 static volatile uint8_t c3EvBtn = 0, c3EvSeq = 0;
 static volatile uint8_t c3Apps = 0;            // apps conectados no C3 (sem contar o display)
 // fitas de LED da roda (comandadas pelo C3): estado que ele manda
-static volatile uint8_t c3LedModo = 4, c3LedBrilho = 40, c3LedCor = 6, c3LedFlags = 3;   // flags: bit0 piscas, bit1 freio
+static volatile uint8_t c3LedModo = 4, c3LedBrilho = 40, c3LedCor = 6, c3LedFlags = 3;   // flags: bit0 piscas, bit1 freio, bit2 blocos arco-iris, bit3 auto andando = tracejado
+// controle BLE de dedo e radar, pelo quadro AA 55 04 do C3 (c3v2-202612102300+)
+//   c3Ctrl: 0 nenhum configurado, 1 configurado mas desligado, 2 conectado, 3 pareando; c3CtrlBat 255 = sem leitura
+//   c3Radar: igual ao c3Ctrl (radar Garmin Varia); c3RadarBat 255 = sem leitura
+static volatile uint8_t c3Ctrl = 0, c3CtrlBat = 255, c3Radar = 0, c3RadarBat = 255;
+// veiculos do radar (quadro AA 55 07): n total e ate 6 (distancia m, velocidade km/h), mais perto primeiro
+static volatile uint8_t radarN = 0, radarD[6], radarV[6];
+static volatile uint32_t radarT = 0;            // quando chegou o ultimo quadro do radar
 // som do C3 (quadro AA 55 03): ligado, motor (0 VESS 1 Harley 2 Maquina), volume, pneu, tocando, cpu%, km/h
 static volatile uint8_t c3SomLig = 0, c3SomMotor = 0, c3SomVol = 70, c3SomPneu = 1, c3SomToca = 0, c3SomCpu = 0;
 static volatile bool    c3SomOk = false;       // ja recebemos o estado do som (C3 com firmware de som)
 static uint32_t c3BuzSoltaEm = 0;              // buzina tocada pela tela: hora de "soltar"
 
 // Versao deste arquivo (data e hora em que foi gerado: AAAAMMDDHHMM). Mesma da 1a linha.
-static const char* VERSAO = "v6-202612092055";
+static const char* VERSAO = "v6-202612121405";
 
 // ================= Configuracao =================
 // Estes sao os valores PADRAO. Da para mudar pelo Serial sem regravar, por exemplo:
@@ -829,6 +836,12 @@ static void remoteNotifyCB(NimBLERemoteCharacteristic* rc, uint8_t* data, size_t
     } else if (data[2] == 0x03) {
       c3SomLig = data[3]; c3SomMotor = data[4]; c3SomVol = data[5]; c3SomPneu = data[6];
       c3SomToca = data[7]; c3SomCpu = data[8]; c3SomOk = true;
+    } else if (data[2] == 0x04) {
+      c3Ctrl = data[3]; c3CtrlBat = data[4]; c3Radar = data[5]; c3RadarBat = data[7];
+    } else if (data[2] == 0x07) {
+      uint8_t n = data[3], m = n > 6 ? 6 : n;
+      for (int i = 0; i < m; i++) { radarD[i] = data[4 + i * 2]; radarV[i] = data[5 + i * 2]; }
+      radarN = n; radarT = millis();
     }
     return;                                       // nunca vai para a tela/apps como dado da roda
   }
@@ -1641,7 +1654,39 @@ static uint32_t hornFlashUntil = 0;     // mostra "BUZINA" na barra por um insta
 
 // Barra superior: so icones (todos sempre visiveis; cinza escuro = desligado/inativo)
 //   roda | app | nota (controle de midia) | buzina | mochila | ventoinha | gravacao
-//   | bolinhas das telas | bateria | hora
+//   | controle BLE de dedo | radar | bateria | hora
+// (as bolinhas das telas sairam em 10/12/2026: deu lugar ao controle e ao radar)
+// tem veiculo atras agora? (quadro do radar recente e com alguem)
+static bool radarAtivo() { return c3Ok && c3Radar == 2 && radarN > 0 && millis() - radarT < 1500; }
+
+// Barra do radar na borda ESQUERDA (andamos na direita da pista: os carros passam pela esquerda),
+// por cima de qualquer tela, so quando tem veiculo atras
+// (como nos Garmin Edge): voce no topo, 140 m embaixo; cada veiculo e um ponto que sobe
+// conforme chega perto. Cor do ponto pela velocidade de aproximacao.
+static const int RB_X = 0, RB_W = 14, RB_Y0 = 28, RB_Y1 = 316, RB_ALCANCE = 140;
+static void radarBarra() {
+  if (!radarAtivo()) return;
+  uint8_t m = radarN > 6 ? 6 : radarN;
+  bool perigo = false;
+  for (int i = 0; i < m; i++) if (radarD[i] < 40 && radarV[i] >= 30) perigo = true;
+  uint16_t fundo = perigo ? (uint16_t)0x6000 : (uint16_t)0x4200;          // vermelho escuro / laranja escuro
+  spr.fillRoundRect(RB_X, RB_Y0, RB_W, RB_Y1 - RB_Y0, 5, fundo);
+  spr.drawRoundRect(RB_X, RB_Y0, RB_W, RB_Y1 - RB_Y0, 5, perigo ? TFT_RED : TFT_ORANGE);
+  spr.fillTriangle(RB_X + 2, RB_Y0 + 9, RB_X + RB_W - 3, RB_Y0 + 9, RB_X + RB_W / 2, RB_Y0 + 3, TFT_WHITE);   // voce
+  for (int i = m - 1; i >= 0; i--) {                  // o mais perto por ultimo (fica por cima)
+    int d = radarD[i] > RB_ALCANCE ? RB_ALCANCE : radarD[i];
+    int y = RB_Y0 + 16 + (RB_Y1 - RB_Y0 - 24) * d / RB_ALCANCE;
+    uint16_t c = radarV[i] >= 40 ? (uint16_t)TFT_RED : radarV[i] >= 20 ? (uint16_t)TFT_ORANGE : (uint16_t)TFT_YELLOW;
+    spr.fillCircle(RB_X + RB_W / 2, y, 6, c);
+    spr.drawCircle(RB_X + RB_W / 2, y, 6, TFT_BLACK);
+  }
+}
+// manda o quadro para a tela (com a barra do radar por cima, se tiver veiculo)
+static void telaEnvia() {
+  radarBarra();
+  spr.pushSprite(0, 0);
+}
+
 static void drawTopBar() {
   bool wheelOk = client && client->isConnected();
   spr.fillRect(0, 0, 240, 22, 0x18E3);
@@ -1687,11 +1732,29 @@ static void drawTopBar() {
   // contorno = sem cartao
   if (sdOk) spr.fillCircle(102, 11, 4, rideLogging ? TFT_RED : GRAVAR_VIAGEM ? TFT_ORANGE : COL_FRAME);
   else      spr.drawCircle(102, 11, 4, COL_FRAME);
-  // bolinhas das telas (na cortina de Ajustes / tela do MPU nenhuma fica marcada)
-  for (int i = 0; i < NUM_PAGES; i++) {
-    int x = 114 + i * 8;
-    if (i == page && modoTela == TELA_NORMAL) spr.fillCircle(x, 11, 3, TFT_WHITE);
-    else spr.drawCircle(x, 11, 3, COL_DIM);
+  // controle BLE de dedo: um anel com o botao em cima.
+  //   verde = conectado (amarelo com bateria <= 20%) · vermelho = configurado e desligado/longe
+  //   piscando = pareando · cinza = nenhum configurado (ou sem o C3)
+  {
+    uint8_t est = c3Ok ? c3Ctrl : 0;
+    bool piscaOn = (millis() / 400) % 2;
+    uint16_t cc = est == 2 ? (c3CtrlBat <= 20 ? (uint16_t)TFT_YELLOW : (uint16_t)TFT_GREEN)
+                : est == 1 ? (uint16_t)0xA000
+                : est == 3 ? (piscaOn ? (uint16_t)TFT_CYAN : (uint16_t)0x18E3) : (uint16_t)COL_FRAME;
+    spr.drawCircle(117, 13, 5, cc); spr.drawCircle(117, 13, 4, cc);
+    spr.fillRoundRect(114, 2, 7, 5, 1, cc);
+  }
+  // radar traseiro: ponto + 2 arcos. Verde = conectado (amarelo com bateria <= 20%, laranja com veiculo atras)
+  //   vermelho escuro = guardado e desligado/longe · piscando = pareando · cinza = nenhum
+  {
+    uint8_t est = c3Ok ? c3Radar : 0;
+    bool piscaOn = (millis() / 400) % 2;
+    uint16_t cr = est == 2 ? (radarAtivo() ? (uint16_t)TFT_ORANGE : c3RadarBat <= 20 ? (uint16_t)TFT_YELLOW : (uint16_t)TFT_GREEN)
+                : est == 1 ? (uint16_t)0xA000
+                : est == 3 ? (piscaOn ? (uint16_t)TFT_CYAN : (uint16_t)0x18E3) : (uint16_t)COL_FRAME;
+    spr.fillCircle(134, 16, 2, cr);
+    spr.drawArc(134, 16, 7, 6, 225, 315, cr);
+    spr.drawArc(134, 16, 12, 11, 225, 315, cr);
   }
   // bateria do display: verde > 40%, amarela > 15%, vermelha abaixo. Contorno so = sem leitura
   {
@@ -1772,7 +1835,7 @@ static void drawStatus() {
   spr.setFont(&fonts::FreeSans9pt7b);
   spr.setTextColor(COL_DIM);
   spr.drawString(statusL2, 120, 175);
-  spr.pushSprite(0, 0);
+  telaEnvia();
 }
 
 // Pico que aparece agora: o marcado, parado por PWM_PICO_SEGURA, depois descendo
@@ -1889,7 +1952,7 @@ static void drawData() {
   snprintf(buf, sizeof(buf), "%.1f", wd.topSpeed);    drawCell(x2, gy + 2 * (ch + gap), cw, ch, "MAX km/h", buf);
 
   drawAlca();
-  spr.pushSprite(0, 0);
+  telaEnvia();
 }
 
 // ---------- Tela BMS (tensoes das celulas) ----------
@@ -1949,7 +2012,7 @@ static void drawBms() {
   drawBmsPack(0, 28, lo, hi);
   drawBmsPack(1, 176, lo, hi);
   drawAlca();
-  spr.pushSprite(0, 0);
+  telaEnvia();
 }
 
 // ---------- Tela de controles (icones desenhados com formas simples) ----------
@@ -2076,7 +2139,7 @@ static void drawControls() {
     drawIcone(layout[i], x + BT_W / 2, y + BT_H / 2, TFT_WHITE);
   }
   drawAlca();
-  spr.pushSprite(0, 0);
+  telaEnvia();
 }
 
 
@@ -2124,7 +2187,7 @@ static void tocarControles(int x, int y) {
 }
 
 // ---------- Tela 3: Piscas / Luz ----------
-static const char* FT_MODO_CURTO[5] = { "apagadas", "fixa", "respira", "arco-iris", "auto" };   // fitas da roda
+static const char* FT_MODO_CURTO[6] = { "apagadas", "fixa", "respira", "arco-iris", "auto", "tracejado" };   // fitas da roda
 static const uint16_t LUZ_COR[4] = { 0x3186 /*cinza*/, 0xFD20 /*laranja*/, TFT_RED, TFT_MAGENTA };
 // 4 botoes de modo (2x2) e 2 botoes de pisca grandes
 static const int PM_X[2] = { 6, 124 }, PM_W = 110, PM_H = 46, PM_Y0 = 40, PM_DY = 52;
@@ -2173,7 +2236,7 @@ static void drawPiscas() {
     spr.setTextColor(TFT_WHITE);
     spr.drawString("Roda  >", PM_X[0] + PM_W / 2, PFI_Y + PM_H / 2 - 8);
     spr.setTextColor(c3Ok ? COL_DIM : TFT_RED);
-    spr.drawString(c3Ok ? FT_MODO_CURTO[c3LedModo % 5] : "sem o C3", PM_X[0] + PM_W / 2, PFI_Y + PM_H / 2 + 10);
+    spr.drawString(c3Ok ? FT_MODO_CURTO[c3LedModo % 6] : "sem o C3", PM_X[0] + PM_W / 2, PFI_Y + PM_H / 2 + 10);
   }
   spr.fillRoundRect(PM_X[1], PFI_Y, PM_W, PM_H, 8, 0x2124);
   spr.drawRoundRect(PM_X[1], PFI_Y, PM_W, PM_H, 8, TFT_CYAN);
@@ -2183,7 +2246,7 @@ static void drawPiscas() {
   spr.drawString(dreamConectado ? "conectada" : dreamQuer ? "procurando" : "desligada", PM_X[1] + PM_W / 2, PFI_Y + PM_H / 2 + 10);
   spr.setTextColor(COL_DIM);
   spr.drawString(RADIO433_OK ? "arraste pra baixo: fecha" : (PONTE_C3 ? "sem o C3" : "433 sem RMT"), 120, 306);
-  spr.pushSprite(0, 0);
+  telaEnvia();
 }
 
 static void tocarPiscas(int x, int y) {
@@ -2207,16 +2270,18 @@ static void tocarPiscas(int x, int y) {
 
 // ---------- Fitas de LED da roda (comandadas pelo C3) ----------
 // Tudo aqui vira comando para o C3; a tela mostra o estado que ele devolve.
-static const char*    FT_MODO[5] = { "Apagado", "Fixa", "Respira", "Arco-iris", "Auto" };
+// botoes: [Apagado][Fixa][Respira] / [Arco-iris][Tracejado][Auto]   (o modo 5 = tracejado fica no meio da 2a linha)
+static const char*    FT_MODO[6] = { "Apagado", "Fixa", "Respira", "Arco-iris", "Auto", "Tracejado" };
+static const uint8_t  FT_ORDEM[6] = { 0, 1, 2, 3, 5, 4 };        // botao -> modo
 static const uint16_t FT_COR[8]  = { TFT_RED, 0xFAC0, 0xFE40, TFT_GREEN, 0x07F9, TFT_BLUE, 0x4811, TFT_WHITE };   // = paleta do C3
 static const int FT_M1_Y = 40, FT_M2_Y = 76, FT_M_H = 32;     // modos: 3 + 2 botoes
 static const int FT_C_Y = 116, FT_C_H = 30;                    // 8 cores
 static const int FT_B_Y = 156, FT_B_H = 32;                    // brilho - / +
-static const int FT_P_Y = 196, FT_F_Y = 230, FT_T_H = 28;      // piscas / freio nas fitas
+static const int FT_P_Y = 196, FT_X_Y = 230, FT_T_H = 28;      // [piscas][freio] / [blocos][auto andando]
 static const int FT_V_Y = 272, FT_V_H = 40;                    // VOLTAR
 
-static void ftModoRet(int m, int& x, int& y, int& w) {
-  if (m < 3) { w = 74; x = 6 + m * 78; y = FT_M1_Y; } else { w = 113; x = 6 + (m - 3) * 117; y = FT_M2_Y; }
+static void ftModoRet(int b, int& x, int& y, int& w) {      // b = botao 0..5 (FT_ORDEM da o modo)
+  w = 74; x = 6 + (b % 3) * 78; y = b < 3 ? FT_M1_Y : FT_M2_Y;
 }
 static void drawFitas() {
   spr.fillScreen(TFT_BLACK);
@@ -2225,8 +2290,9 @@ static void drawFitas() {
   spr.setFont(&fonts::Font2);
   spr.setTextColor(COL_DIM);
   spr.drawString(c3Ok ? "Fitas da roda" : "Fitas da roda (sem o C3)", 120, 30);
-  for (int m = 0; m < 5; m++) {
-    int x, y, w; ftModoRet(m, x, y, w);
+  for (int b = 0; b < 6; b++) {
+    int x, y, w; ftModoRet(b, x, y, w);
+    int m = FT_ORDEM[b];
     bool sel = c3LedModo == m;
     spr.fillRoundRect(x, y, w, FT_M_H, 6, sel ? (uint16_t)TFT_MAGENTA : (uint16_t)0x2124);
     spr.drawRoundRect(x, y, w, FT_M_H, 6, TFT_MAGENTA);
@@ -2248,26 +2314,32 @@ static void drawFitas() {
   char b[24]; snprintf(b, sizeof(b), "%d%%", c3LedBrilho);
   spr.drawString(b, 120, FT_B_Y + FT_B_H / 2);
   spr.setFont(&fonts::Font2);
-  const char* tlbl[2] = { "Piscas nas fitas: ", "Freio nas fitas: " };
-  int ty[2] = { FT_P_Y, FT_F_Y };
-  for (int k = 0; k < 2; k++) {
+  // [Piscas: sim][Freio: sim]  /  [Blocos: cor|arco][Andando: trac.|arco]   (bits 0..3 do ledFlags)
+  for (int k = 0; k < 4; k++) {
     bool on = c3LedFlags & (1 << k);
-    spr.fillRoundRect(6, ty[k], 228, FT_T_H, 6, on ? (uint16_t)(k ? 0x6000 : 0x7A00) : (uint16_t)0x2124);
-    spr.drawRoundRect(6, ty[k], 228, FT_T_H, 6, k ? TFT_RED : 0xFD20);
+    int x = 6 + (k % 2) * 117, y = k < 2 ? FT_P_Y : FT_X_Y;
+    uint16_t borda = k == 0 ? (uint16_t)0xFD20 : k == 1 ? (uint16_t)TFT_RED : (uint16_t)TFT_MAGENTA;
+    uint16_t fundo = k < 2 ? (on ? (k ? (uint16_t)0x6000 : (uint16_t)0x7A00) : (uint16_t)0x2124) : (uint16_t)0x2124;
+    spr.fillRoundRect(x, y, 111, FT_T_H, 6, fundo);
+    spr.drawRoundRect(x, y, 111, FT_T_H, 6, borda);
     spr.setTextColor(TFT_WHITE);
-    snprintf(b, sizeof(b), "%s%s", tlbl[k], on ? "sim" : "nao");
-    spr.drawString(b, 120, ty[k] + FT_T_H / 2);
+    if (k == 0) snprintf(b, sizeof(b), "Piscas: %s", on ? "sim" : "nao");
+    else if (k == 1) snprintf(b, sizeof(b), "Freio: %s", on ? "sim" : "nao");
+    else if (k == 2) snprintf(b, sizeof(b), "Blocos: %s", on ? "arco" : "cor");
+    else snprintf(b, sizeof(b), "Andando: %s", on ? "trac." : "arco");
+    spr.drawString(b, x + 55, y + FT_T_H / 2);
   }
   spr.fillRoundRect(6, FT_V_Y, 228, FT_V_H, 8, 0x2124);
   spr.drawRoundRect(6, FT_V_Y, 228, FT_V_H, 8, COL_FRAME);
   spr.setTextColor(TFT_WHITE);
   spr.drawString("VOLTAR", 120, FT_V_Y + FT_V_H / 2);
-  spr.pushSprite(0, 0);
+  telaEnvia();
 }
 static void tocarFitas(int x, int y) {
   if (y >= FT_V_Y) { modoTela = TELA_PISCAS; Serial.println("Piscas"); return; }
-  for (int m = 0; m < 5; m++) {
-    int bx, by, w; ftModoRet(m, bx, by, w);
+  for (int bt = 0; bt < 6; bt++) {
+    int bx, by, w; ftModoRet(bt, bx, by, w);
+    int m = FT_ORDEM[bt];
     if (x >= bx && x < bx + w && y >= by && y < by + FT_M_H) { c3Enviar(C3_LED_MODO, m); c3LedModo = m; return; }
   }
   if (y >= FT_C_Y && y < FT_C_Y + FT_C_H) {
@@ -2282,9 +2354,11 @@ static void tocarFitas(int x, int y) {
     c3Enviar(C3_LED_BRILHO, v); c3LedBrilho = v;
     return;
   }
-  for (int k = 0; k < 2; k++) {
-    int ty = k ? FT_F_Y : FT_P_Y;
-    if (y >= ty && y < ty + FT_T_H) { uint8_t f = c3LedFlags ^ (1 << k); c3Enviar(C3_LED_FLAGS, f); c3LedFlags = f; return; }
+  for (int k = 0; k < 4; k++) {
+    int tx = 6 + (k % 2) * 117, ty = k < 2 ? FT_P_Y : FT_X_Y;
+    if (x >= tx && x < tx + 111 && y >= ty && y < ty + FT_T_H) {
+      uint8_t f = c3LedFlags ^ (1 << k); c3Enviar(C3_LED_FLAGS, f); c3LedFlags = f; return;
+    }
   }
 }
 
@@ -2356,7 +2430,7 @@ static void drawDream() {
   spr.fillRoundRect(6, DVOLTAR_Y, 228, DVOLTAR_H, 8, TFT_NAVY);
   spr.setFont(&fonts::Font2); spr.setTextDatum(middle_center); spr.setTextColor(TFT_WHITE);
   spr.drawString("VOLTAR", 120, DVOLTAR_Y + DVOLTAR_H / 2);
-  spr.pushSprite(0, 0);
+  telaEnvia();
 }
 
 static void tocarDream(int x, int y) {
@@ -2411,12 +2485,14 @@ static void dreamArrastaSlider(int which, int x) {
 // [VESS] [Harley] [Maquina] [V8]     motor
 // [ - ]   volume NN%   [ + ]
 // [ Pneu cantando: sim / nao ]
-// [Ahooga][Antigo][Mustang][Mega]    buzinas (toque = toca; o C3 "solta" sozinho)
+// [Ahooga][Latido][Mustang][Mega]    buzinas (toque = toca; o C3 "solta" sozinho)
 // [Trem ][Fon-fon][Bici ][Fon 2t]
 // [ VOLTAR ]
 static const char* SC_MOTOR[4] = { "Eletrico VESS", "Harley", "A Maquina", "V8" };
 static const char* SC_MOTOR_BT[4] = { "VESS", "Harley", "Maquina", "V8" };
-static const char* SC_BUZ[8] = { "Ahooga", "Antigo", "Mustang", "Mega", "Trem", "Fon-fon", "Bici", "Fon 2t" };
+// (o "Antigo" saiu do grid para dar lugar ao cachorro, que e a buzina 8 do C3)
+static const char* SC_BUZ[8] = { "Ahooga", "Latido", "Mustang", "Mega", "Trem", "Fon-fon", "Bici", "Fon 2t" };
+static const uint8_t SC_BUZ_IDX[8] = { 0, 8, 2, 3, 4, 5, 6, 7 };   // botao -> buzina do C3
 static const int SC_L_Y = 40, SC_L_H = 34;            // liga/desliga
 static const int SC_M_Y = 82, SC_M_H = 34;            // 3 motores
 static const int SC_V_Y = 124, SC_V_H = 32;           // volume - / +
@@ -2474,7 +2550,7 @@ static void drawSomC3() {
   spr.fillRoundRect(6, SC_VOLTAR_Y, 228, SC_VOLTAR_H, 8, TFT_NAVY);
   spr.setTextColor(TFT_WHITE);
   spr.drawString("VOLTAR", 120, SC_VOLTAR_Y + SC_VOLTAR_H / 2);
-  spr.pushSprite(0, 0);
+  telaEnvia();
 }
 
 static void tocarSomC3(int x, int y) {
@@ -2496,7 +2572,7 @@ static void tocarSomC3(int x, int y) {
   if (y >= SC_B_Y && y < SC_B_Y + 2 * SC_B_DY) {
     int i = (x - 6) / 58 + ((y - SC_B_Y) / SC_B_DY) * 4;
     if (i >= 0 && i < 8 && (x - 6) / 58 < 4) {
-      c3Enviar(C3_SOM_BUZ, 0x80 | i);
+      c3Enviar(C3_SOM_BUZ, 0x80 | SC_BUZ_IDX[i]);
       c3BuzSoltaEm = millis() + 400;                 // "solta" logo (o fon-fon 2 tons faz o 2o fon ai)
       Serial.printf("[som c3] buzina %d (%s)\n", i, SC_BUZ[i]);
     }
@@ -2567,7 +2643,7 @@ static void drawAjustes() {
   snprintf(b, sizeof(b), "433 %s  som %s  %s", PONTE_C3 ? (c3Ok ? (c3Radio ? "C3" : "C3?") : "C3--") : (tx433Ok ? "ok" : "--"),
            somOk ? "ok" : "--", VERSAO);
   spr.drawString(b, 6, y + 36);
-  spr.pushSprite(0, 0);
+  telaEnvia();
 }
 
 static void abrirAjustes() { modoTela = TELA_AJUSTES; Serial.println("Ajustes"); }
@@ -2678,7 +2754,7 @@ static void drawMpuCfg() {
   spr.fillRoundRect(4, MC_VOLTAR_Y, 232, MC_VOLTAR_H, 8, TFT_NAVY);
   spr.setTextDatum(middle_center); spr.setTextColor(TFT_WHITE);
   spr.drawString("VOLTAR", 120, MC_VOLTAR_Y + MC_VOLTAR_H / 2);
-  spr.pushSprite(0, 0);
+  telaEnvia();
 }
 
 static void mpuCfgSalvar() {
@@ -2755,7 +2831,7 @@ static void drawBuzExt() {
   }
   spr.fillRoundRect(6, BX_VOLTAR_Y, 228, BX_VOLTAR_H, 8, TFT_NAVY);
   spr.drawString("VOLTAR", 120, BX_VOLTAR_Y + BX_VOLTAR_H / 2);
-  spr.pushSprite(0, 0);
+  telaEnvia();
 }
 
 static void tocarBuzExt(int x, int y) {

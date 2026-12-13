@@ -3,6 +3,7 @@ package systems.leandro.s16
 // Telas do app (Jetpack Compose): barra com a conexao no topo e as paginas embaixo, que trocam tocando
 // nos botoes ou arrastando para o lado:
 //   com o C3:              Roda, Piscas, Fitas, Buzina, Sons
+//   (no menu do Bluetooth, com o C3: "Controle BLE" e "Terminal do C3", em janelas por cima)
 //   direto na roda:        Roda, Sons
 //   sem conexao:           Sons (com a simulacao de velocidade)
 
@@ -21,6 +22,28 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.pager.HorizontalPager
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.window.DialogProperties
+import android.content.ContentValues
+import android.content.Context
+import android.content.Intent
+import android.os.Build
+import android.os.Environment
+import android.provider.MediaStore
+import android.widget.Toast
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
@@ -100,7 +123,9 @@ private val PALETA = listOf(
     Color(0, 255, 200), Color(0, 0, 255), Color(0x4E, 0, 0x8F), Color(200, 200, 200),
 )
 private val NOMES_COR = listOf("vermelho", "laranja", "amarelo", "verde", "ciano", "azul", "violeta", "branco")
-private val MODOS_FITA = listOf("Apagadas", "Cor fixa", "Respirando", "Arco-íris", "Automático")
+// botoes das fitas em 2 linhas de 3: (nome, modo no C3). O tracejado (5) fica no meio da 2a linha.
+private val MODOS_FITA = listOf("Apagadas" to 0, "Cor fixa" to 1, "Respirando" to 2,
+    "Arco-íris" to 3, "Tracejado" to 5, "Automático" to 4)
 private val LUZES = listOf("Apagadas", "Laranja", "Vermelhas", "Piscando")
 
 // buzina externa: mesmos codigos do display (BX_CMD)
@@ -196,6 +221,8 @@ private fun BarraTopo(link: C3Link, macSalvo: String?, salvarMac: (String) -> Un
     val direto by link.direto.collectAsState()
     var lista by remember { mutableStateOf(false) }
     var menu by remember { mutableStateOf(false) }
+    var janelaControle by remember { mutableStateOf(false) }
+    var janelaTerminal by remember { mutableStateOf(false) }
     val tentando = con == Conexao.CONECTANDO || (con == Conexao.DESCONECTADO && link.querendoConexao)
 
     val estado = when {
@@ -243,8 +270,14 @@ private fun BarraTopo(link: C3Link, macSalvo: String?, salvarMac: (String) -> Un
                 }
                 Text(info, Modifier.padding(horizontal = 16.dp, vertical = 8.dp), fontSize = 13.sp, color = Apagado)
                 if (con == Conexao.DEMO) {
+                    DropdownMenuItem(text = { Text("Controle BLE (botões)") }, onClick = { menu = false; janelaControle = true })
+                    DropdownMenuItem(text = { Text("Terminal do C3") }, onClick = { menu = false; janelaTerminal = true })
                     DropdownMenuItem(text = { Text("Sair da demonstração") }, onClick = { menu = false; link.sairDemo() })
                 } else {
+                    if (!direto && est.recebido) {
+                        DropdownMenuItem(text = { Text("Controle BLE (botões)") }, onClick = { menu = false; janelaControle = true })
+                        DropdownMenuItem(text = { Text("Terminal do C3") }, onClick = { menu = false; janelaTerminal = true })
+                    }
                     DropdownMenuItem(text = { Text("Trocar de roda / C3") }, onClick = { menu = false; link.desconectar(); lista = true })
                     DropdownMenuItem(text = { Text("Desconectar") }, onClick = { menu = false; link.desconectar() })
                 }
@@ -252,6 +285,8 @@ private fun BarraTopo(link: C3Link, macSalvo: String?, salvarMac: (String) -> Un
         }
     }
     if (lista) SeletorConexao(link, salvarMac) { lista = false }
+    if (janelaControle) JanelaControle(link) { janelaControle = false }
+    if (janelaTerminal) JanelaTerminal(link) { janelaTerminal = false }
 }
 
 /** Janela com a busca: lista o C3 e a roda que aparecerem. */
@@ -397,6 +432,7 @@ private fun TelaRoda(link: C3Link, direto: Boolean) {
             Botao("Auto", Modifier.weight(1f)) { link.enviarRoda(0x73, 0x14) }
         }
     }
+    if (!direto) SecaoRadar(link)
     Secao("Notificação") {
         val prefs = LocalContext.current.getSharedPreferences("s16", android.content.Context.MODE_PRIVATE)
         var qual by remember { mutableStateOf(prefs.getString(ConexaoService.PREF_BUZINA, "roda") ?: "roda") }
@@ -456,16 +492,24 @@ private fun TelaPiscas(link: C3Link, est: EstadoC3) {
 @Composable
 private fun TelaFitas(link: C3Link, est: EstadoC3) {
     Secao("Efeito") {
-        MODOS_FITA.chunked(2).forEachIndexed { linha, par ->
+        MODOS_FITA.chunked(3).forEach { trio ->
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                par.forEachIndexed { j, nome ->
-                    val i = linha * 2 + j
-                    Botao(nome, Modifier.weight(1f), selecionado = est.ledModo == i) { link.enviar(Cmd.LED_MODO, i) }
+                trio.forEach { (nome, modo) ->
+                    Botao(nome, Modifier.weight(1f), selecionado = est.ledModo == modo) { link.enviar(Cmd.LED_MODO, modo) }
                 }
-                if (par.size == 1) Box(Modifier.weight(1f))
             }
         }
-        Text("Automático: respira com a roda parada e vira arco-íris andando.", color = Apagado, fontSize = 13.sp)
+        Text("Automático: respira com a roda parada e, andando, " +
+            (if (est.ledAutoTrac) "faz o tracejado." else "vira arco-íris."), color = Apagado, fontSize = 13.sp)
+    }
+
+    Secao("Tracejado") {
+        LinhaSwitch("Blocos em arco-íris (senão, na cor escolhida)", est.ledTracArco) {
+            link.enviar(Cmd.LED_FLAGS, (est.ledFlags and 4.inv()) or (if (it) 4 else 0))
+        }
+        LinhaSwitch("Automático andando usa o tracejado (senão, arco-íris)", est.ledAutoTrac) {
+            link.enviar(Cmd.LED_FLAGS, (est.ledFlags and 8.inv()) or (if (it) 8 else 0))
+        }
     }
 
     Secao("Cor") {
@@ -493,22 +537,22 @@ private fun TelaFitas(link: C3Link, est: EstadoC3) {
         var brilho by remember { mutableFloatStateOf(est.ledBrilho.toFloat()) }
         var arrastando by remember { mutableStateOf(false) }
         LaunchedEffect(est.ledBrilho) { if (!arrastando) brilho = est.ledBrilho.toFloat() }
-        Text("${brilho.roundToInt()}% (máximo 60%)", color = Texto)
+        Text("${brilho.roundToInt()}% (máximo 80%)", color = Texto)
         Slider(
             value = brilho,
             onValueChange = { arrastando = true; brilho = it },
-            valueRange = 0f..60f,
-            steps = 11,                                          // de 5 em 5
+            valueRange = 0f..80f,
+            steps = 15,                                          // de 5 em 5
             onValueChangeFinished = { arrastando = false; link.enviar(Cmd.LED_BRILHO, brilho.roundToInt()) },
         )
     }
 
     Secao("Junto com as luzes") {
         LinhaSwitch("Piscas nas fitas", est.ledPiscas) {
-            link.enviar(Cmd.LED_FLAGS, (if (it) 1 else 0) or (if (est.ledFreio) 2 else 0))
+            link.enviar(Cmd.LED_FLAGS, (est.ledFlags and 1.inv()) or (if (it) 1 else 0))
         }
         LinhaSwitch("Freio nas fitas", est.ledFreio) {
-            link.enviar(Cmd.LED_FLAGS, (if (est.ledPiscas) 1 else 0) or (if (it) 2 else 0))
+            link.enviar(Cmd.LED_FLAGS, (est.ledFlags and 2.inv()) or (if (it) 2 else 0))
         }
     }
 }
@@ -663,10 +707,9 @@ private fun SomDoC3(link: C3Link) {
             onValueChangeFinished = { link.enviar(Cmd.SOM_VOL, vol.roundToInt()) })
         LinhaSwitch("Pneu cantando nas freadas fortes", s.pneu) { link.enviar(Cmd.SOM_PNEU, if (it) 1 else 0) }
         Text("Buzinas no falante da roda", color = Texto, fontWeight = FontWeight.SemiBold)
-        BUZINAS_C3.chunked(2).forEachIndexed { linha, par ->
+        BUZINAS_C3.chunked(2).forEach { par ->
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                par.forEachIndexed { k, nome ->
-                    val idx = linha * 2 + k
+                par.forEach { (nome, idx) ->
                     BotaoSegurar(nome, Modifier.weight(1f), { link.enviar(Cmd.SOM_BUZ, 0x80 or idx) }, { link.enviar(Cmd.SOM_BUZ, 0) })
                 }
             }
@@ -762,5 +805,262 @@ private fun Aviso(texto: String, botao: String?, acao: () -> Unit) {
     Secao("Atenção") {
         Text(texto, color = Texto)
         if (botao != null) Button(onClick = acao) { Text(botao) }
+    }
+}
+
+// ---------------- controle BLE de dedo (janela aberta pelo menu) ----------------
+// Usa o terminal do C3 por baixo: manda "ctrl ..." e le a resposta dele para montar a tela.
+private data class AcaoCtrl(val nome: String, val desc: String)
+// mesma lista e ordem do C3 (ACAO_NOME / ACAO_DESC no ponte_c3_v2.ino), sem o "nada"
+private val ACOES_CTRL = listOf(
+    AcaoCtrl("pisca_esq", "Pisca esquerdo"), AcaoCtrl("pisca_dir", "Pisca direito"),
+    AcaoCtrl("buz_roda", "Buzina da roda"), AcaoCtrl("buz_ext", "Buzina externa (433)"),
+    AcaoCtrl("buz0", "Buzina C3: Ahooga"), AcaoCtrl("buz1", "Buzina C3: Carro antigo"),
+    AcaoCtrl("buz2", "Buzina C3: Mustang"), AcaoCtrl("buz3", "Buzina C3: Mega"),
+    AcaoCtrl("buz4", "Buzina C3: Trem"), AcaoCtrl("buz5", "Buzina C3: Fon-fon"),
+    AcaoCtrl("buz6", "Buzina C3: Bicicleta"), AcaoCtrl("buz7", "Buzina C3: Fon-fon 2 tons"),
+    AcaoCtrl("buz8", "Buzina C3: Cachorro brabo"),
+    AcaoCtrl("som", "Som do motor liga/desliga"), AcaoCtrl("vol+", "Volume do C3 +"),
+    AcaoCtrl("vol-", "Volume do C3 −"), AcaoCtrl("motor+", "Próximo som de motor"),
+    AcaoCtrl("motor-", "Som de motor anterior"), AcaoCtrl("farol", "Farol: liga → desliga → auto"),
+    AcaoCtrl("luz_base", "Lanternas: próximo modo"), AcaoCtrl("fitas", "Fitas liga/desliga"),
+    AcaoCtrl("fitas_modo", "Fitas: próximo efeito"), AcaoCtrl("roda_vol+", "Volume da roda +"),
+    AcaoCtrl("roda_vol-", "Volume da roda −"), AcaoCtrl("roda_leds", "LEDs da roda liga/desliga"),
+)
+private val RE_TABELA = Regex("""^\s+([0-9A-F]{8}) -> (\S+)""")
+private val RE_CONTROLE = Regex("""^\s+([* ]) ([0-9a-fA-F:]{17}) "(.*)"""")
+
+@Composable
+private fun JanelaControle(link: C3Link, fechar: () -> Unit) {
+    val linhas by link.terminal.collectAsState()
+    val ctl by link.controle.collectAsState()
+    var confirmar by remember { mutableStateOf<String?>(null) }
+    DisposableEffect(Unit) {
+        link.terminalAbrir()
+        link.terminalEnviar("ctrl")
+        onDispose { link.terminalFechar() }
+    }
+    // le a ultima resposta do "ctrl": controles guardados e a tabela evento -> acao
+    var controles = listOf<Triple<Boolean, String, String>>()
+    var tabela = listOf<Pair<String, String>>()
+    run {
+        val iCtrl = linhas.indexOfLast { it.startsWith("[ctrl] CONECTADO") || it.startsWith("[ctrl] nenhum conectado") }
+        if (iCtrl >= 0) {
+            val c = mutableListOf<Triple<Boolean, String, String>>()
+            var i = iCtrl + 1
+            while (i < linhas.size) { val m = RE_CONTROLE.find(linhas[i]) ?: break; c += Triple(m.groupValues[1] == "*", m.groupValues[2], m.groupValues[3]); i++ }
+            controles = c
+        }
+        val iTab = linhas.indexOfLast { it.startsWith("[ctrl] tabela (") }
+        if (iTab >= 0) {
+            val t = mutableListOf<Pair<String, String>>()
+            var i = iTab + 1
+            while (i < linhas.size) { val m = RE_TABELA.find(linhas[i]) ?: break; t += m.groupValues[1] to m.groupValues[2]; i++ }
+            tabela = t
+        }
+    }
+    val aviso = linhas.lastOrNull { it.startsWith("[ctrl]") && !it.startsWith("[ctrl] tabela") &&
+        !it.startsWith("[ctrl] acoes") && !it.startsWith("[ctrl] use:") && !it.startsWith("[ctrl] evento") }
+    // gravou um botao novo: pede a tabela de novo
+    LaunchedEffect(linhas.lastOrNull()) {
+        val u = linhas.lastOrNull() ?: return@LaunchedEffect
+        if (u.startsWith("[ctrl] GRAVADO") || u.startsWith("[ctrl] pronto:")) link.terminalEnviar("ctrl")
+    }
+
+    Dialog(onDismissRequest = fechar, properties = DialogProperties(usePlatformDefaultWidth = false)) {
+        Surface(Modifier.fillMaxSize(), color = Fundo) {
+            Column(Modifier.fillMaxSize().safeDrawingPadding().padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text("Controle BLE", fontSize = 22.sp, fontWeight = FontWeight.Bold, color = Texto, modifier = Modifier.weight(1f))
+                    OutlinedButton(onClick = fechar) { Text("Fechar") }
+                }
+                Column(Modifier.fillMaxWidth().weight(1f).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                    Secao("Situação") {
+                        val txt = when (ctl.estado) {
+                            2 -> "Conectado" + if (ctl.bateria >= 0) " · bateria ${ctl.bateria}%" else ""
+                            1 -> "Desligado ou longe (o C3 reconecta sozinho)"
+                            3 -> "Pareando: ligue o controle novo (tirado do celular)"
+                            else -> "Nenhum controle configurado"
+                        }
+                        Text(txt, color = if (ctl.estado == 2) Texto else Apagado)
+                        controles.forEach { (agora, mac, nome) ->
+                            Text((if (agora) "● " else "○ ") + (nome.ifEmpty { "sem nome" }) + "  ·  " + mac,
+                                color = if (agora) Texto else Apagado, fontSize = 13.sp)
+                        }
+                        aviso?.let { Text(it.removePrefix("[ctrl] "), color = Laranja, fontSize = 13.sp) }
+                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            Botao("Parear novo", Modifier.weight(1f)) { link.terminalEnviar("ctrl parear") }
+                            Botao("Atualizar", Modifier.weight(1f)) { link.terminalEnviar("ctrl") }
+                        }
+                    }
+                    Secao("Botões") {
+                        Text("Toque em \"Aprender\" e aperte o botão no controle (até 20 s). Uma ação pode ter vários botões.",
+                            color = Apagado, fontSize = 13.sp)
+                        ACOES_CTRL.forEach { a ->
+                            val n = tabela.count { it.second == a.nome }
+                            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                                Column(Modifier.weight(1f)) {
+                                    Text(a.desc, color = Texto, fontSize = 14.sp)
+                                    Text(if (n == 0) "sem botão" else if (n == 1) "1 botão" else "$n botões",
+                                        color = if (n == 0) Apagado else Laranja, fontSize = 12.sp)
+                                }
+                                TextButton(onClick = { link.terminalEnviar("ctrl aprende ${a.nome}") }) { Text("Aprender") }
+                                if (n > 0) TextButton(onClick = { link.terminalEnviar("ctrl apaga ${a.nome}"); link.terminalEnviar("ctrl") }) { Text("Apagar", color = Vermelho) }
+                            }
+                        }
+                    }
+                    Secao("Recomeçar") {
+                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            Botao("Apagar tabela", Modifier.weight(1f)) { confirmar = "limpa" }
+                            Botao("Esquecer controles", Modifier.weight(1f)) { confirmar = "esquecer" }
+                        }
+                    }
+                }
+            }
+        }
+    }
+    confirmar?.let { qual ->
+        AlertDialog(
+            onDismissRequest = { confirmar = null },
+            title = { Text(if (qual == "limpa") "Apagar todos os botões?" else "Esquecer os controles?") },
+            text = { Text(if (qual == "limpa") "A tabela de botões fica vazia; os controles continuam pareados."
+                          else "O C3 esquece os controles pareados (a tabela de botões continua). Depois é preciso parear de novo.") },
+            confirmButton = { TextButton(onClick = { link.terminalEnviar("ctrl $qual"); link.terminalEnviar("ctrl"); confirmar = null }) { Text("Sim", color = Vermelho) } },
+            dismissButton = { TextButton(onClick = { confirmar = null }) { Text("Cancelar") } },
+        )
+    }
+}
+
+// ---------------- terminal do C3 (janela aberta pelo menu) ----------------
+@Composable
+private fun JanelaTerminal(link: C3Link, fechar: () -> Unit) {
+    val linhas by link.terminal.collectAsState()
+    var texto by remember { mutableStateOf("") }
+    val lista = rememberLazyListState()
+    val ctx = LocalContext.current
+    DisposableEffect(Unit) {
+        link.terminalAbrir()
+        onDispose { link.terminalFechar() }
+    }
+    LaunchedEffect(linhas.size) { if (linhas.isNotEmpty()) lista.scrollToItem(linhas.size - 1) }
+    val manda = { if (texto.isNotBlank()) { link.terminalEnviar(texto.trim()); texto = "" } }
+    Dialog(onDismissRequest = fechar, properties = DialogProperties(usePlatformDefaultWidth = false)) {
+        Surface(Modifier.fillMaxSize(), color = Fundo) {
+            Column(Modifier.fillMaxSize().safeDrawingPadding().padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text("Terminal do C3", fontSize = 20.sp, fontWeight = FontWeight.Bold, color = Texto, modifier = Modifier.weight(1f))
+                    OutlinedButton(onClick = fechar) { Text("Fechar") }
+                }
+                Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    Botao("Salvar", Modifier.weight(1f)) { salvarLog(ctx, linhas) }
+                    Botao("Compartilhar", Modifier.weight(1f)) { compartilharLog(ctx, linhas) }
+                    Botao("Limpar", Modifier.weight(1f)) { link.terminalLimpar() }
+                }
+                LazyColumn(
+                    Modifier.fillMaxWidth().weight(1f).clip(RoundedCornerShape(8.dp)).background(Color.Black).padding(8.dp),
+                    state = lista,
+                ) {
+                    items(linhas) { l ->
+                        Text(l, fontFamily = FontFamily.Monospace, fontSize = 11.sp,
+                            color = if (l.startsWith("> ")) Laranja else Texto)
+                    }
+                }
+                Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    listOf("comandos", "ctrl", "radar", "led", "som").forEach { c ->
+                        Botao(c, Modifier.weight(1f)) { link.terminalEnviar(c) }
+                    }
+                }
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    OutlinedTextField(
+                        value = texto, onValueChange = { texto = it }, modifier = Modifier.weight(1f),
+                        singleLine = true, placeholder = { Text("comando") },
+                        keyboardOptions = KeyboardOptions(imeAction = ImeAction.Send),
+                        keyboardActions = KeyboardActions(onSend = { manda() }),
+                    )
+                    Button(onClick = manda) { Text("Enviar") }
+                }
+            }
+        }
+    }
+}
+
+// ---------------- log do terminal: salvar em Downloads / compartilhar ----------------
+private fun nomeLog(): String = "c3_log_" + SimpleDateFormat("yyyyMMdd_HHmmss", Locale.US).format(Date()) + ".txt"
+
+private fun salvarLog(ctx: Context, linhas: List<String>) {
+    if (linhas.isEmpty()) { Toast.makeText(ctx, "Nada para salvar", Toast.LENGTH_SHORT).show(); return }
+    val nome = nomeLog()
+    val txt = linhas.joinToString("\n") + "\n"
+    try {
+        if (Build.VERSION.SDK_INT >= 29) {
+            val cv = ContentValues().apply {
+                put(MediaStore.MediaColumns.DISPLAY_NAME, nome)
+                put(MediaStore.MediaColumns.MIME_TYPE, "text/plain")
+                put(MediaStore.MediaColumns.RELATIVE_PATH, Environment.DIRECTORY_DOWNLOADS + "/S16")
+            }
+            val uri = ctx.contentResolver.insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, cv) ?: error("sem acesso")
+            ctx.contentResolver.openOutputStream(uri)?.use { it.write(txt.toByteArray()) }
+            Toast.makeText(ctx, "Salvo em Downloads/S16/$nome", Toast.LENGTH_LONG).show()
+        } else {
+            val dir = ctx.getExternalFilesDir(Environment.DIRECTORY_DOWNLOADS) ?: ctx.filesDir
+            java.io.File(dir, nome).writeText(txt)
+            Toast.makeText(ctx, "Salvo em ${dir.absolutePath}/$nome", Toast.LENGTH_LONG).show()
+        }
+    } catch (e: Exception) {
+        Toast.makeText(ctx, "Não consegui salvar: ${e.message}", Toast.LENGTH_LONG).show()
+    }
+}
+
+private fun compartilharLog(ctx: Context, linhas: List<String>) {
+    if (linhas.isEmpty()) { Toast.makeText(ctx, "Nada para compartilhar", Toast.LENGTH_SHORT).show(); return }
+    val i = Intent(Intent.ACTION_SEND).apply {
+        type = "text/plain"
+        putExtra(Intent.EXTRA_SUBJECT, nomeLog())
+        putExtra(Intent.EXTRA_TEXT, linhas.takeLast(3000).joinToString("\n"))
+    }
+    ctx.startActivity(Intent.createChooser(i, "Compartilhar log do C3"))
+}
+
+// ---------------- radar Varia (pelo C3): situacao + bipe no celular ----------------
+@Composable
+private fun SecaoRadar(link: C3Link) {
+    val ctl by link.controle.collectAsState()
+    val carros by link.radar.collectAsState()
+    val total by link.radarTotal.collectAsState()
+    val prefs = LocalContext.current.getSharedPreferences("s16", android.content.Context.MODE_PRIVATE)
+    var bipe by remember { mutableStateOf(prefs.getBoolean(C3Link.RadarPrefs.PREF_BIPE, true)) }
+    var seg by remember { mutableStateOf(prefs.getInt(C3Link.RadarPrefs.PREF_BIPE_S, 5).toFloat()) }
+    var vol by remember { mutableStateOf(prefs.getInt(C3Link.RadarPrefs.PREF_BIPE_VOL, 60).toFloat()) }
+    Secao("Radar") {
+        val txt = when (ctl.radar) {
+            2 -> "Conectado" + if (ctl.radarBat >= 0) " · bateria ${ctl.radarBat}%" else ""
+            1 -> "Desligado ou longe"
+            3 -> "Pareando..."
+            else -> "Nenhum radar (no Terminal: radar parear)"
+        }
+        Text(txt, color = if (ctl.radar == 2) Texto else Apagado)
+        if (ctl.radar == 2) {
+            if (total == 0) Text("Pista livre", color = Apagado, fontSize = 13.sp)
+            carros.forEach { c ->
+                val s = c.segundos
+                Text("${c.dist} m · chegando a ${c.vel} km/h" + (if (s != null) " · %.0f s".format(s) else ""),
+                    color = if (s != null && s <= seg) Laranja else Texto, fontSize = 14.sp)
+            }
+            if (total > carros.size) Text("+${total - carros.size}", color = Apagado, fontSize = 13.sp)
+        }
+        LinhaSwitch("Bipe no celular (comunicador) quando um veículo estiver chegando", bipe) {
+            bipe = it; prefs.edit().putBoolean(C3Link.RadarPrefs.PREF_BIPE, it).apply()
+        }
+        Text("Avisar quando faltar ${seg.roundToInt()} s para ele chegar em você (1 bipe; 2 se vier a 40 km/h ou mais)",
+            color = Apagado, fontSize = 13.sp)
+        Slider(value = seg, onValueChange = { seg = it }, valueRange = 2f..10f, steps = 7,
+            onValueChangeFinished = { prefs.edit().putInt(C3Link.RadarPrefs.PREF_BIPE_S, seg.roundToInt()).apply() })
+        Text("Volume do bipe: ${vol.roundToInt()}%", color = Apagado, fontSize = 13.sp)
+        Slider(value = vol, onValueChange = { vol = it }, valueRange = 10f..100f, steps = 8,
+            onValueChangeFinished = { prefs.edit().putInt(C3Link.RadarPrefs.PREF_BIPE_VOL, vol.roundToInt()).apply() })
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Botao("Testar 1 bipe", Modifier.weight(1f)) { link.bipe(1) }
+            Botao("Testar 2 bipes", Modifier.weight(1f)) { link.bipe(2) }
+        }
     }
 }

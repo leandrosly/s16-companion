@@ -1,5 +1,6 @@
 // ============================================================================
 // teste_radar_ble — farejador do radar Garmin Varia RTL515 (BLE)
+// VERSAO: radar-202612121305
 //
 // Roda num ESP32 SOBRESSALENTE (C3 ou S3, nao o da roda). Procura o radar,
 // conecta, lista TODOS os servicos/caracteristicas, assina tudo que notifica e
@@ -31,7 +32,7 @@
 // ============================================================================
 #include <NimBLEDevice.h>
 
-static const char* VERSAO = "radar-202612101125";
+static const char* VERSAO = "radar-202612121305";
 
 static const NimBLEUUID UUID_RADAR_SVC("6a4e3200-667b-11e3-949a-0800200c9a66");
 static const NimBLEUUID UUID_RADAR("6a4e3203-667b-11e3-949a-0800200c9a66");
@@ -52,8 +53,12 @@ static bool pareceRadar(const NimBLEAdvertisedDevice* d) {
   return n.indexOf("RTL") >= 0 || n.indexOf("VARIA") >= 0 || n.indexOf("RADAR") >= 0 || n.indexOf("RVR") >= 0;
 }
 
+static uint32_t nVazios = 0;
 static void aoRadar(NimBLERemoteCharacteristic*, uint8_t* d, size_t n, bool) {
   uint32_t t = millis();
+  // pacote so com o cabecalho (nada atras): resume, 1 linha a cada 20
+  if (n == 1 && !bruto) { if (++nVazios % 20) return; Serial.printf("%8lu RADAR livre (%lu pacotes vazios)\n", (unsigned long)t, (unsigned long)nVazios); return; }
+  if (n == 1 && (++nVazios % 20)) return;
   Serial.printf("%8lu +%5lu ms RADAR", (unsigned long)t, (unsigned long)(t - tUltimo));
   tUltimo = t;
   if (bruto) { Serial.print(" |"); hex(d, n); Serial.print(" |"); }
@@ -129,7 +134,7 @@ static void conecta(const NimBLEAdvertisedDevice* d) {
       Serial.printf("   [chr] %s  %s", c->getUUID().toString().c_str(), props(c).c_str());
       if (c->canRead()) {
         NimBLEAttValue v = c->readValue();
-        Serial.print("  ="); hex(v.data(), min((size_t)20, v.size()));
+        Serial.print("  ="); hex(v.data(), v.size() < 20 ? v.size() : 20);
         bool texto = v.size() > 0;
         for (size_t i = 0; i < v.size(); i++) if (v[i] < 0x20 || v[i] > 0x7E) texto = false;
         if (texto) Serial.printf("  \"%.*s\"", (int)v.size(), (const char*)v.data());
@@ -155,7 +160,7 @@ static void comandos() {
   String s = Serial.readStringUntil('\n'); s.trim();
   if (s.startsWith("alvo")) { filtro = s.substring(4); filtro.trim(); Serial.printf("alvo: %s\n", filtro.length() ? filtro.c_str() : "(automatico)"); }
   else if (s == "seguro on" || s == "seguro off") { seguro = s.endsWith("on"); Serial.printf("seguro: %s (vale na proxima conexao)\n", seguro ? "on" : "off"); }
-  else if (s == "bruto on" || s == "bruto off") { bruto = s.endsWith("on"); }
+  else if (s == "bruto on" || s == "bruto off") { bruto = s.endsWith("on"); Serial.printf("bruto: %s\n", bruto ? "on" : "off"); }
   else if (s == "desc") { if (cli && cli->isConnected()) cli->disconnect(); }
   else if (s == "esquecer") { if (cli && cli->isConnected()) cli->disconnect(); NimBLEDevice::deleteAllBonds(); Serial.println("pareamentos apagados"); }
   else if (s.length()) Serial.println("comandos: alvo <nome|mac> | alvo | seguro on/off | bruto on/off | desc | esquecer");

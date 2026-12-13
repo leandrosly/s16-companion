@@ -1,4 +1,4 @@
-// VERSAO: c3v2-202612101220
+// VERSAO: c3v2-202612122215
 /*
   =====================================================================
    PONTE C3 v2 - S16 Companion: ponte BLE + radio 433 + luz de freio + fitas + SOM
@@ -98,7 +98,83 @@
 #include "som_c3.h"           // som: motores, buzinas e pneu no PCM5102A (v2)
 struct CtrlPkt { uint8_t id, n; uint8_t d[14]; uint32_t t; };   // pacote do controle BLE - antes de qualquer funcao (o Arduino poe os prototipos ali)
 
-static const char* VERSAO = "c3v2-202612101220";
+// ---- Terminal pelo app: tudo que o C3 escreve no Serial tambem vai para o app (quando ele pede),
+// e o que o app digita entra como se fosse digitado no Serial. Por isso o "Serial" daqui em diante
+// e este console (o #define abaixo); o som_c3.h, incluido antes, continua no Serial de verdade.
+//   app -> C3: AA 55 05 [n] [ate 12 bytes de texto] ... EE 53 31 36   (n = 0xFF: fecha o terminal)
+//   C3 -> app: AA 55 06 [n] [ate 12 bytes de texto] ... EE 53 31 36   (so para quem abriu o terminal)
+static volatile uint16_t termHandle = 0xFFFF;          // conexao com o terminal aberto (0xFFFF = ninguem)
+static uint8_t  termSai[4096]; static volatile uint16_t termSaiIni = 0, termSaiFim = 0;
+static uint8_t  termEnt[512];  static volatile uint16_t termEntIni = 0, termEntFim = 0;
+static portMUX_TYPE termMux = portMUX_INITIALIZER_UNLOCKED;
+// (funcoes DENTRO de um struct: uma funcao solta aqui faria o Arduino gerar os prototipos
+//  antes do struct Map, e ai nada compila)
+struct Term {
+static void guarda(const uint8_t* b, size_t n) {
+  if (termHandle == 0xFFFF) return;
+  portENTER_CRITICAL(&termMux);
+  for (size_t i = 0; i < n; i++) {
+    uint16_t prox = (termSaiFim + 1) % sizeof(termSai);
+    if (prox == termSaiIni) break;                         // cheio: descarta o resto
+    termSai[termSaiFim] = b[i]; termSaiFim = prox;
+  }
+  portEXIT_CRITICAL(&termMux);
+}
+static void digita(const uint8_t* b, size_t n) {        // (chamado na tarefa do BLE)
+  portENTER_CRITICAL(&termMux);
+  for (size_t i = 0; i < n; i++) {
+    uint16_t prox = (termEntFim + 1) % sizeof(termEnt);
+    if (prox == termEntIni) break;
+    termEnt[termEntFim] = b[i]; termEntFim = prox;
+  }
+  portEXIT_CRITICAL(&termMux);
+}
+};
+class ConsoleC3 : public Stream {
+ public:
+  void begin(unsigned long baud) { Serial.begin(baud); }
+  int available() override { return Serial.available() + (int)((termEntFim + sizeof(termEnt) - termEntIni) % sizeof(termEnt)); }
+  int read() override {
+    if (termEntIni != termEntFim) {
+      portENTER_CRITICAL(&termMux);
+      int c = termEnt[termEntIni]; termEntIni = (termEntIni + 1) % sizeof(termEnt);
+      portEXIT_CRITICAL(&termMux);
+      return c;
+    }
+    return Serial.read();
+  }
+  int peek() override { return termEntIni != termEntFim ? termEnt[termEntIni] : Serial.peek(); }
+  void flush() override { Serial.flush(); }
+  size_t write(uint8_t c) override { Term::guarda(&c, 1); return Serial.write(c); }
+  size_t write(const uint8_t* b, size_t n) override { Term::guarda(b, n); return Serial.write(b, n); }
+  using Print::write;
+  operator bool() { return true; }
+};
+static ConsoleC3 consoleC3;
+#define Serial consoleC3
+
+// ---- Diario de eventos: os ultimos 60 acontecimentos importantes (roda, apps, controle, radar,
+// anuncio), com o tempo desde que ligou. Fica na memoria (some se o C3 reiniciar - mas a primeira
+// linha depois de ligar diz o motivo do reinicio). Serial / terminal do app: "eventos".
+struct Ev {
+  static const int N = 60;
+  static char* linhas() { static char l[N][96]; return &l[0][0]; }
+  static int& pos() { static int p = 0; return p; }
+  static int& qtd() { static int q = 0; return q; }
+  static void add(const char* fmt, ...) {
+    uint32_t s = millis() / 1000;
+    char* l = linhas() + pos() * 96;
+    int n = snprintf(l, 96, "%02lu:%02lu:%02lu ", (unsigned long)(s / 3600), (unsigned long)(s / 60 % 60), (unsigned long)(s % 60));
+    va_list ap; va_start(ap, fmt); vsnprintf(l + n, 96 - n, fmt, ap); va_end(ap);
+    pos() = (pos() + 1) % N; if (qtd() < N) qtd()++;
+  }
+  static void mostra() {
+    Serial.printf("[eventos] ultimos %d (tempo desde que o C3 ligou):\n", qtd());
+    for (int i = 0; i < qtd(); i++) Serial.printf("  %s\n", linhas() + ((pos() - qtd() + i + N) % N) * 96);
+  }
+};
+
+static const char* VERSAO = "c3v2-202612122215";
 
 // ================= Configuracao (muda pelo Serial: "NOME = valor"; salva na flash) =================
 static String NAME_FILTER = "KS";
@@ -328,6 +404,15 @@ class LocalChrCB : public NimBLECharacteristicCallbacks {
     Map& m = maps[idx];
     NimBLEAttValue v = c->getValue();
     if (m.isMain && ehCanal(v.data(), v.size())) {   // comando do display: executa aqui, nao vai pra roda
+      if (v.data()[2] == 0x05) {                  // terminal: texto digitado no app
+        uint16_t h = info.getConnHandle();
+        uint8_t n = v.data()[3];
+        if (n == 0xFF) { if (termHandle == h) termHandle = 0xFFFF; return; }
+        if (termHandle != h) { termHandle = h; termSaiIni = termSaiFim = 0; }
+        if (canalAdd(h)) estadoMudou = true;
+        Term::digita(v.data() + 4, min((int)n, 12));
+        return;
+      }
       if (v.data()[2] == 0x01) {
         uint16_t h = info.getConnHandle();
         if (v.data()[3] == C3_HELLO && v.data()[4] == 0 && displayHandle != h) {   // "sou o display"
@@ -376,15 +461,18 @@ class ServerCB : public NimBLEServerCallbacks {
     phoneConnT = millis();
     Serial.printf("App conectou: %s (handle %u) - %d conectado(s)\n",
                   info.getAddress().toString().c_str(), info.getConnHandle(), appConns);
+    Ev::add("app conectou %s (%d)", info.getAddress().toString().c_str(), appConns);
     advDirty = true;
   }
   void onDisconnect(NimBLEServer*, NimBLEConnInfo& info, int reason) override {
     if (appConns > 0) appConns--;
     if (info.getConnHandle() == displayHandle) { displayHandle = BLE_HS_CONN_HANDLE_NONE; Serial.println("[canal] display saiu"); }
+    if (info.getConnHandle() == termHandle) termHandle = 0xFFFF;
     canalDel(info.getConnHandle());
     for (auto& m : maps) subRemove(m, info.getConnHandle());
     Serial.printf("App desconectou apos %lu ms, motivo 0x%X - restam %d\n",
                   (unsigned long)(millis() - phoneConnT), reason, appConns);
+    Ev::add("app saiu %s motivo 0x%X (restam %d)", info.getAddress().toString().c_str(), reason, appConns);
     advDirty = true;
   }
   void onMTUChange(uint16_t mtu, NimBLEConnInfo&) override {
@@ -500,24 +588,41 @@ static void startAdvertisingAsWheel() {
   Serial.printf("Anunciando como \"%s\"\n", wheelAdvName.c_str());
 }
 
+static bool ctrlConectado();
+static bool radarConectado();
 static void updateAdvertising() {
   static uint32_t last = 0;
   if (!advConfigured || (!advDirty && millis() - last < 1000)) return;
   advDirty = false;
   last = millis();
   NimBLEExtAdvertising* adv = NimBLEDevice::getAdvertising();
+  // confere a contagem com o que o NimBLE diz (se escapou algum desconectar, o anuncio ficaria parado pra sempre)
+  if (server) {
+    int reais = server->getConnectedCount();
+    if (reais != appConns) {
+      Serial.printf("[anuncio] contagem de apps corrigida: %d -> %d\n", appConns, reais);
+      Ev::add("contagem de apps corrigida %d -> %d", appConns, reais);
+      appConns = reais;
+    }
+  }
   bool quero = mainRemote && appConns < appsMax();
   if (quero == adv->isActive(ADV_RODA)) return;
   if (!quero) { adv->stop(ADV_RODA); Serial.println("[anuncio] parado"); return; }
   if (adv->start(ADV_RODA)) Serial.println("[anuncio] ligado");
-  else Serial.printf("[anuncio] o controlador RECUSOU ligar (%d apps conectados)\n", appConns);
+  else {
+    Serial.printf("[anuncio] o controlador RECUSOU ligar (%d apps conectados)\n", appConns);
+    static uint32_t ultEv = 0;
+    if (millis() - ultEv > 30000) { ultEv = millis(); Ev::add("anuncio RECUSADO (%d apps, ctrl %d, radar %d)", appConns, ctrlConectado(), radarConectado()); }
+  }
 }
 
 // ================= Cliente (lado roda) =================
 static void ctrlVisto(const NimBLEAdvertisedDevice* d);
+static void radarVisto(const NimBLEAdvertisedDevice* d);
 class ScanCB : public NimBLEScanCallbacks {
   void onResult(const NimBLEAdvertisedDevice* dev) override {
     ctrlVisto(dev);                            // controle BLE de dedo (se configurado)
+    radarVisto(dev);                           // radar traseiro Garmin Varia (se configurado)
     if (target) return;
     std::string name = dev->getName();
     bool porMac = TARGET_MAC.length() && TARGET_MAC != "-";
@@ -531,6 +636,7 @@ class ScanCB : public NimBLEScanCallbacks {
     wheelAdvUuids.clear();
     for (int i = 0; i < dev->getServiceUUIDCount(); i++) wheelAdvUuids.push_back(dev->getServiceUUID(i));
     Serial.printf("Roda encontrada: %s \"%s\"\n", dev->getAddress().toString().c_str(), name.c_str());
+    Ev::add("roda encontrada");
     doConnect = true;
   }
 } scanCB;
@@ -543,6 +649,7 @@ class ClientCB : public NimBLEClientCallbacks {
     for (auto& m : maps) { m.remote = nullptr; m.remoteSub = false; }
     if (intentionalDisconnect) { intentionalDisconnect = false; return; }
     Serial.printf("Roda desconectou (0x%X)\n", reason);
+    Ev::add("RODA DESCONECTOU motivo 0x%X", reason);
     NimBLEDevice::getAdvertising()->stop(ADV_RODA);
     advDirty = true;
     if (server) for (uint16_t h : server->getPeerDevices()) server->disconnect(h);   // apps sem dados: derruba
@@ -1268,6 +1375,7 @@ static void ctrlBatCB(NimBLERemoteCharacteristic*, uint8_t* d, size_t n, bool) {
 class CtrlCB : public NimBLEClientCallbacks {
   void onDisconnect(NimBLEClient*, int motivo) override {
     Serial.printf("[ctrl] controle desconectou (0x%X) - ligue/aperte um botao nele\n", motivo);
+    Ev::add("controle desconectou 0x%X", motivo);
     estadoMudou = true;
   }
   void onPassKeyEntry(NimBLEConnInfo& ci) override { NimBLEDevice::injectPassKey(ci, 0); }
@@ -1322,6 +1430,7 @@ static bool ctrlConecta() {
     if (novo) Serial.printf("[ctrl] controle guardado: %s \"%s\" (%d na lista)\n", mac.c_str(), ctrlNome.c_str(), ctrlNL);
   }
   Serial.printf("[ctrl] pronto: %s, %d reports, bateria %d%%\n", ctrlNome.c_str(), assinados, ctrlBat);
+  Ev::add("controle conectado: %s, bateria %d%%", ctrlNome.c_str(), ctrlBat);
   estadoMudou = true;
   return true;
 }
@@ -1387,6 +1496,166 @@ static uint32_t ctrlHash(uint8_t id, const uint8_t* d, int n) {   // sem tipos p
   for (int i = 0; i < n; i++) h = (h ^ d[i]) * 16777619u;
   return h ? h : 1;
 }
+
+// ================= Radar traseiro Garmin Varia (RTL515) =================
+// Protocolo (farejado com o teste_radar_ble em 12/12/2026 + forum Garmin):
+//   servico 6A4E3200-667B-11E3-949A-0800200C9A66, caracteristica 6A4E3203 (notify)
+//   pacote = [cabecalho] + 3 bytes por veiculo: [id] [distancia m] [velocidade km/h]
+//   sem veiculo: so o cabecalho, a cada ~2,7 s; com veiculo: a cada 140 ms. 03 FE = inicializando.
+//   Nao precisa parear (a conexao criptografa sozinha). Bateria no servico padrao 0x180F.
+// Serial: radar | radar parear | radar esquecer | radar log on/off | radar desc
+static const NimBLEUUID RADAR_SVC("6a4e3200-667b-11e3-949a-0800200c9a66");
+static const NimBLEUUID RADAR_CHR("6a4e3203-667b-11e3-949a-0800200c9a66");
+static String radarMac = "", radarNome = "";
+static bool radarParear = false, radarLogTudo = false;
+static NimBLEClient* radarCli = nullptr;
+static NimBLEAddress radarAlvo;
+static volatile bool radarPendente = false;
+static volatile int radarBat = -1;
+static const int RADAR_MAX = 8;
+static uint8_t radarRawN = 0, radarRaw[RADAR_MAX * 3];     // ultimo pacote (tarefa do BLE escreve)
+static volatile uint32_t radarSeq = 0;                     // conta pacotes (muda = chegou coisa nova)
+static portMUX_TYPE radarMux = portMUX_INITIALIZER_UNLOCKED;
+// lista "limpa" (loop): mais perto primeiro
+static uint8_t radarN = 0, radarId[RADAR_MAX], radarDist[RADAR_MAX], radarVel[RADAR_MAX];
+
+static void radarGuardar() {
+  prefs.begin("c3radar", false); prefs.putString("mac", radarMac); prefs.putString("nome", radarNome); prefs.end();
+}
+static void radarCarregar() {
+  prefs.begin("c3radar", true); radarMac = prefs.getString("mac", ""); radarNome = prefs.getString("nome", ""); prefs.end();
+}
+static bool radarLigado() { return radarMac.length() > 0 || radarParear; }
+static bool radarConectado() { return radarCli && radarCli->isConnected(); }
+
+static void radarNotifyCB(NimBLERemoteCharacteristic*, uint8_t* d, size_t n, bool) {   // tarefa do BLE
+  if (n == 2 && d[0] == 0x03) return;                 // 03 FE: inicializando
+  int nv = n >= 1 ? (int)(n - 1) / 3 : 0;
+  if (nv > RADAR_MAX) nv = RADAR_MAX;
+  portENTER_CRITICAL(&radarMux);
+  radarRawN = nv;
+  memcpy(radarRaw, d + 1, nv * 3);
+  radarSeq++;
+  portEXIT_CRITICAL(&radarMux);
+}
+static void radarBatCB(NimBLERemoteCharacteristic*, uint8_t* d, size_t n, bool) { if (n) { radarBat = d[0]; estadoMudou = true; } }
+
+class RadarCB : public NimBLEClientCallbacks {
+  void onDisconnect(NimBLEClient*, int motivo) override {
+    Serial.printf("[radar] desconectou (0x%X)%s\n", motivo, motivo == 0x213 ? " - o radar desligou/dormiu" : "");
+    Ev::add("radar desconectou 0x%X", motivo);
+    portENTER_CRITICAL(&radarMux); radarRawN = 0; radarSeq++; portEXIT_CRITICAL(&radarMux);
+    estadoMudou = true;
+  }
+} radarCB;
+
+static void radarVisto(const NimBLEAdvertisedDevice* d) {
+  if (!mainRemote) return;                              // sem a roda: ela primeiro (o radar so serve andando)
+  if (radarPendente || radarConectado() || !radarLigado()) return;
+  String mac = d->getAddress().toString().c_str();
+  bool meu = radarMac.length() && mac == radarMac;
+  if (!meu) {
+    if (!radarParear) return;
+    String nome = d->getName().c_str();
+    if (!d->isAdvertisingService(RADAR_SVC) && !nome.startsWith("RTL") && nome.indexOf("Varia") < 0) return;
+  }
+  radarAlvo = d->getAddress();
+  if (d->getName().length()) radarNome = d->getName().c_str();
+  radarPendente = true;
+}
+
+static bool radarConecta() {
+  NimBLEScan* sc = NimBLEDevice::getScan();
+  if (sc->isScanning()) sc->stop();
+  if (!radarCli) {
+    radarCli = NimBLEDevice::createClient();
+    radarCli->setClientCallbacks(&radarCB, false);
+    radarCli->setConnectionParams(12, 24, 0, 400);         // 15-30 ms, timeout 4 s
+    radarCli->setConnectTimeout(4000);
+  }
+  Serial.printf("[radar] conectando em %s ...\n", radarAlvo.toString().c_str());
+  if (!radarCli->connect(radarAlvo)) { Serial.println("[radar] falhou ao conectar"); Ev::add("radar: falhou ao conectar"); return false; }
+  radarCli->secureConnection();                           // ele aceita criptografar sem parear
+  NimBLERemoteService* svc = radarCli->getService(RADAR_SVC);
+  NimBLERemoteCharacteristic* c = svc ? svc->getCharacteristic(RADAR_CHR) : nullptr;
+  if (!c || !c->subscribe(true, radarNotifyCB)) {
+    Serial.println("[radar] nao achei a caracteristica do radar - desconectando");
+    radarCli->disconnect(); return false;
+  }
+  NimBLERemoteService* bat = radarCli->getService(NimBLEUUID((uint16_t)0x180F));
+  if (bat) {
+    NimBLERemoteCharacteristic* b = bat->getCharacteristic(NimBLEUUID((uint16_t)0x2A19));
+    if (b && b->canRead()) { NimBLEAttValue v = b->readValue(); if (v.size()) radarBat = v[0]; }
+    if (b && b->canNotify()) b->subscribe(true, radarBatCB);
+  }
+  String mac = radarAlvo.toString().c_str();
+  if (mac != radarMac) { radarMac = mac; radarGuardar(); Serial.printf("[radar] guardado: %s \"%s\"\n", mac.c_str(), radarNome.c_str()); }
+  radarParear = false;
+  Serial.printf("[radar] pronto: %s, bateria %d%%\n", radarNome.c_str(), radarBat);
+  Ev::add("radar conectado, bateria %d%%", radarBat);
+  estadoMudou = true;
+  return true;
+}
+
+static void radarLoop() {
+  if (radarPendente) {
+    radarPendente = false;
+    radarConecta();
+    if (!mainRemote && !doConnect) needScan = true;       // a busca da roda tinha parado
+  }
+  static uint32_t seqVisto = 0;
+  if (radarSeq == seqVisto) return;
+  uint8_t raw[RADAR_MAX * 3], n;
+  portENTER_CRITICAL(&radarMux);
+  seqVisto = radarSeq; n = radarRawN; memcpy(raw, radarRaw, n * 3);
+  portEXIT_CRITICAL(&radarMux);
+  // ordena pelo mais perto
+  uint8_t ord[RADAR_MAX]; for (int i = 0; i < n; i++) ord[i] = i;
+  for (int i = 1; i < n; i++) for (int j = i; j > 0 && raw[ord[j] * 3 + 1] < raw[ord[j - 1] * 3 + 1]; j--) { uint8_t t = ord[j]; ord[j] = ord[j - 1]; ord[j - 1] = t; }
+  // log: quem apareceu / quem sumiu (e tudo, com "radar log on")
+  float t = millis() / 1000.0f;
+  for (int i = 0; i < n; i++) {
+    const uint8_t* v = raw + ord[i] * 3;
+    bool novo = true; for (int k = 0; k < radarN; k++) if (radarId[k] == v[0]) novo = false;
+    if (novo) Serial.printf("[radar] %8.1fs + veiculo #%u a %u m, %u km/h\n", t, v[0], v[1], v[2]);
+  }
+  for (int k = 0; k < radarN; k++) {
+    bool ficou = false; for (int i = 0; i < n; i++) if (raw[i * 3] == radarId[k]) ficou = true;
+    if (!ficou) Serial.printf("[radar] %8.1fs - veiculo #%u passou (visto por ultimo a %u m, %u km/h)\n", t, radarId[k], radarDist[k], radarVel[k]);
+  }
+  if (n == 0 && radarN > 0) Serial.printf("[radar] %8.1fs livre\n", t);
+  if (radarLogTudo && n == 0) Serial.printf("[radar] %8.1fs pacote vazio (radar vivo, nada atras)\n", t);
+  if (radarLogTudo && n > 0) {
+    Serial.printf("[radar] %8.1fs %u:", t, n);
+    for (int i = 0; i < n; i++) { const uint8_t* v = raw + ord[i] * 3; Serial.printf("  #%u %um %ukm/h", v[0], v[1], v[2]); }
+    Serial.println();
+  }
+  radarN = n;
+  for (int i = 0; i < n; i++) { const uint8_t* v = raw + ord[i] * 3; radarId[i] = v[0]; radarDist[i] = v[1]; radarVel[i] = v[2]; }
+}
+
+static void radarComando(String a) {
+  a.trim();
+  if (a == "parear") {
+    radarParear = true; radarMac = ""; radarGuardar();
+    if (radarConectado()) radarCli->disconnect();
+    Serial.println("[radar] pareando: ligue o radar (e tire ele do celular). O primeiro Varia que aparecer fica guardado.");
+    estadoMudou = true; return;
+  }
+  if (a == "esquecer") {
+    radarParear = false; radarMac = ""; radarNome = ""; radarGuardar();
+    if (radarConectado()) radarCli->disconnect();
+    Serial.println("[radar] esquecido"); estadoMudou = true; return;
+  }
+  if (a == "log on" || a == "log off") { radarLogTudo = a.endsWith("on"); Serial.printf("[radar] log de todos os pacotes: %s\n", radarLogTudo ? "on" : "off"); return; }
+  if (a == "desc") { if (radarConectado()) radarCli->disconnect(); return; }
+  Serial.printf("[radar] %s | guardado: %s \"%s\" | bateria %d%% | %u veiculo(s) | %lu pacotes recebidos\n",
+                radarConectado() ? "CONECTADO" : radarParear ? "pareando..." : radarMac.length() ? "desligado/longe" : "nenhum",
+                radarMac.length() ? radarMac.c_str() : "-", radarNome.c_str(), radarBat, radarN, (unsigned long)radarSeq);
+  for (int i = 0; i < radarN; i++) Serial.printf("   #%u  %u m  %u km/h\n", radarId[i], radarDist[i], radarVel[i]);
+  Serial.println("[radar] use: radar parear | radar esquecer | radar log on/off | radar desc");
+}
+
 static void ctrlLoop() {
   static uint32_t ultPkt = 0, ativoEv = 0, ultRep = 0, scanDesde = 0;
   static uint8_t ativoAcao = A_NADA, primeiro[14], primN = 0;
@@ -1398,7 +1667,8 @@ static void ctrlLoop() {
     ctrlConecta();
     if (!mainRemote && !doConnect) needScan = true;     // a busca da roda tinha parado
   }
-  if (ctrlLigado() && !ctrlConectado() && mainRemote) {  // roda ok: procura o controle (busca leve)
+  bool falta = (ctrlLigado() && !ctrlConectado()) || (radarLigado() && !radarConectado());
+  if (falta && mainRemote) {                            // roda ok: procura o controle / radar (busca leve)
     NimBLEScan* sc = NimBLEDevice::getScan();
     if (!sc->isScanning() && millis() - scanDesde > 1000) {
       scanDesde = millis();
@@ -1406,7 +1676,7 @@ static void ctrlLoop() {
       sc->setInterval(160); sc->setWindow(48);
       sc->start(0, false, true);
     }
-  } else if (mainRemote && ctrlConectado() && NimBLEDevice::getScan()->isScanning()) NimBLEDevice::getScan()->stop();
+  } else if (mainRemote && !falta && (ctrlLigado() || radarLigado()) && NimBLEDevice::getScan()->isScanning()) NimBLEDevice::getScan()->stop();
   // pacotes
   CtrlPkt p;
   while (xQueueReceive(ctrlQ, &p, 0) == pdTRUE) {
@@ -1502,6 +1772,27 @@ static void ctrlComando(String a) {
 
 static int appsMax() { return ctrlLigado() ? appsMaxCtrl : MAX_APPS; }
 
+// ---- terminal: manda o que o Serial escreveu para o app, em pedacos de 12 bytes (sem lotar o BLE) ----
+static void termLoop() {
+  static uint32_t ult = 0;
+  if (termHandle == 0xFFFF || termSaiIni == termSaiFim) return;
+  if (millis() - ult < 15) return;
+  ult = millis();
+  NimBLECharacteristic* lc = nullptr;
+  for (auto& m : maps) if (m.isMain) lc = m.local;
+  if (!lc) return;
+  for (int k = 0; k < 3 && termSaiIni != termSaiFim; k++) {   // ate 3 quadros a cada 15 ms (~2,4 KB/s)
+    uint8_t p[20] = {0xAA, 0x55, 0x06};
+    uint8_t n = 0;
+    portENTER_CRITICAL(&termMux);
+    while (n < 12 && termSaiIni != termSaiFim) { p[4 + n++] = termSai[termSaiIni]; termSaiIni = (termSaiIni + 1) % sizeof(termSai); }
+    portEXIT_CRITICAL(&termMux);
+    p[3] = n;
+    memcpy(p + 16, C3_MARCA, 4);
+    lc->notify(p, sizeof(p), termHandle);
+  }
+}
+
 // ---- canal com o display: executa os comandos e manda o estado ----
 static void canalLoop() {
   CanalCmd cc;
@@ -1541,6 +1832,14 @@ static void canalLoop() {
                     (uint8_t)tx433Teste, evBotao, evSeq, (uint8_t)tx433Ok, (uint8_t)(apps > 0 ? apps : 0),
                     (uint8_t)ledModo, (uint8_t)ledBrilho, corIdx, (uint8_t)((ledPiscas ? 1 : 0) | (ledFreio ? 2 : 0) | (ledTracArco ? 4 : 0) | (ledAutoTrac ? 8 : 0)) };
   if (memcmp(e, ultimo, 13) != 0) estadoMudou = true;
+  // controle BLE e radar: AA 55 04 [ctrl] [bat ctrl] [radar] [controles lembrados] [bat radar] ... EE 53 31 36
+  //   ctrl / radar: 0 nenhum configurado, 1 configurado mas desligado/longe, 2 conectado, 3 pareando; bat 255 = sem leitura
+  uint8_t ctrlEst = ctrlParear ? 3 : ctrlConectado() ? 2 : ctrlLigado() ? 1 : 0;
+  uint8_t radarEst = radarParear ? 3 : radarConectado() ? 2 : radarLigado() ? 1 : 0;
+  uint8_t xAgora[5] = { ctrlEst, (uint8_t)(ctrlConectado() && ctrlBat >= 0 ? ctrlBat : 255), radarEst, (uint8_t)ctrlNL,
+                        (uint8_t)(radarConectado() && radarBat >= 0 ? radarBat : 255) };
+  static uint8_t xUlt[5] = {0xFF};
+  if (memcmp(xAgora, xUlt, 5) != 0) { estadoMudou = true; memcpy(xUlt, xAgora, 5); }
   static uint8_t somUlt[4] = {0xFF};
   uint8_t somAgora[4] = { (uint8_t)som::estLigado, som::estMotor, som::estVol, som::estPneu };
   if (memcmp(somAgora, somUlt, 4) != 0) { estadoMudou = true; memcpy(somUlt, somAgora, 4); }
@@ -1564,6 +1863,13 @@ static void canalLoop() {
   for (int i = 0; i < MAX_CANAL; i++) {
     uint16_t h = canalHandles[i];
     if (h != BLE_HS_CONN_HANDLE_NONE) lc->notify(q, sizeof(q), h);
+  }
+  uint8_t x[20] = {0xAA, 0x55, 0x04};
+  memcpy(x + 3, xAgora, 5);
+  memcpy(x + 16, C3_MARCA, 4);
+  for (int i = 0; i < MAX_CANAL; i++) {
+    uint16_t h = canalHandles[i];
+    if (h != BLE_HS_CONN_HANDLE_NONE) lc->notify(x, sizeof(x), h);
   }
   memcpy(ultimo, e, 13);
   estadoMudou = false;
@@ -1677,6 +1983,8 @@ static void handleSerialConsole() {
     if (orig == "led" || orig.startsWith("led ")) { ledComando(orig.substring(3)); continue; }
     if (orig == "som" || orig.startsWith("som ")) { somComando(orig.substring(3)); continue; }
     if (orig == "ctrl" || orig.startsWith("ctrl ")) { ctrlComando(orig.substring(4)); continue; }
+    if (orig == "radar" || orig.startsWith("radar ")) { radarComando(orig.substring(5)); continue; }
+    if (orig == "eventos") { Ev::mostra(); continue; }
     if (orig.startsWith("roda ")) {                       // comandos para a propria roda (iguais aos do display)
       String a = orig.substring(5); a.trim();
       if (a == "vol+") rodaVol(+1); else if (a == "vol-") rodaVol(-1);
@@ -1719,6 +2027,8 @@ static void handleSerialConsole() {
       Serial.println("          som | som on/off | som motor 0-3 | som vol 0-100 | som buz 0-8 | som pneu on/off | som sim <km/h>|off");
       Serial.println("          roda vol+ | roda vol- | roda farol | roda leds | roda buz   (volume/luzes da propria roda)");
       Serial.println("          ctrl (controle BLE de dedo: parear, aprende, apaga, limpa, esquecer)");
+      Serial.println("          radar | radar parear | radar esquecer | radar log on/off | radar desc   (radar Garmin Varia)");
+      Serial.println("          eventos   (diario: roda/apps/controle/radar caindo e voltando)");
       Serial.println("          apps max 1-4 (vagas de app com controle BLE; o display conta como app; 4 precisa do patch com 8 conexoes)");
       Serial.println("          t <cmd> <pos 2-15> <valor> (hexa, ex.: t 88 2 0 = buzina) | raw <20 bytes hexa>");
       continue;
@@ -1739,12 +2049,43 @@ static void ledLoop() {
   digitalWrite(PIN_LED, aceso ? LOW : HIGH);              // LED aceso em LOW
 }
 
+// radar -> display/app: AA 55 07 [n] [dist m][vel km/h] x ate 6 (mais perto primeiro) ... EE 53 31 36
+//                  e   AA 55 08 [n] [id][dist m][vel km/h] x ate 4 (com o id: o app usa para o bipe "falta X s")
+// manda a cada pacote novo do radar (ate ~7/s com veiculo) e uma vez quando fica livre
+static void radarCanal() {
+  static uint8_t ultN = 0xFF, ultD[6], ultV[6];
+  uint8_t n = radarConectado() ? radarN : 0;
+  uint8_t m = n > 6 ? 6 : n;
+  bool igual = n == ultN;
+  for (int i = 0; igual && i < m; i++) if (ultD[i] != radarDist[i] || ultV[i] != radarVel[i]) igual = false;
+  static uint32_t tUlt = 0;
+  if (igual && (millis() - tUlt < 3000 || !radarLigado())) return;
+  if (canalQtd() == 0) return;
+  NimBLECharacteristic* lc = nullptr;
+  for (auto& mp : maps) if (mp.isMain) lc = mp.local;
+  if (!lc) return;
+  uint8_t p[20] = {0xAA, 0x55, 0x07, n};
+  for (int i = 0; i < m; i++) { p[4 + i * 2] = radarDist[i]; p[5 + i * 2] = radarVel[i]; ultD[i] = radarDist[i]; ultV[i] = radarVel[i]; }
+  memcpy(p + 16, C3_MARCA, 4);
+  uint8_t q[20] = {0xAA, 0x55, 0x08, n};
+  for (int i = 0; i < m && i < 4; i++) { q[4 + i * 3] = radarId[i]; q[5 + i * 3] = radarDist[i]; q[6 + i * 3] = radarVel[i]; }
+  memcpy(q + 16, C3_MARCA, 4);
+  for (int i = 0; i < MAX_CANAL; i++) {
+    uint16_t h = canalHandles[i];
+    if (h == BLE_HS_CONN_HANDLE_NONE) continue;
+    lc->notify(p, sizeof(p), h);
+    if (h != displayHandle) lc->notify(q, sizeof(q), h);          // o display nao precisa do 0x08
+  }
+  ultN = n; tUlt = millis();
+}
+
 void setup() {
   Serial.begin(115200);
   pinMode(PIN_LED, OUTPUT);
   digitalWrite(PIN_LED, HIGH);
   delay(1500);                                            // tempo do USB CDC aparecer
   Serial.printf("\n=== S16 Companion - ponte C3 %s ===\n", VERSAO);
+  Ev::add("C3 ligou (%s) - motivo do reinicio %d (1 liga, 3 software, 4 erro, 6/7 watchdog, 9 queda de tensao)", VERSAO, (int)esp_reset_reason());
   carregarConfig();
   Serial.printf("Procurando a roda: %s\n", (TARGET_MAC.length() && TARGET_MAC != "-") ? TARGET_MAC.c_str() : NAME_FILTER.c_str());
   writeQ = xQueueCreate(16, sizeof(PendingWrite));
@@ -1756,6 +2097,7 @@ void setup() {
   NimBLEDevice::setSecurityIOCap(BLE_HS_IO_NO_INPUT_OUTPUT);
   ctrlQ = xQueueCreate(24, sizeof(CtrlPkt));
   ctrlCarregar();
+  radarCarregar();
   if (ctrlNL) Serial.printf("Controles BLE lembrados: %d, %d comandos na tabela\n", ctrlNL, ctrlNMapa);
   server = NimBLEDevice::createServer();
   server->setCallbacks(&serverCB, false);
@@ -1773,8 +2115,8 @@ void setup() {
 void loop() {
   if (doConnect) {
     doConnect = false;
-    if (connectToWheel()) { startAdvertisingAsWheel(); Serial.println("Ponte pronta"); }
-    else { Serial.println("Falha na conexao, procurando de novo"); needScan = true; }
+    if (connectToWheel()) { startAdvertisingAsWheel(); Serial.println("Ponte pronta"); Ev::add("roda conectada - ponte pronta"); }
+    else { Serial.println("Falha na conexao, procurando de novo"); Ev::add("falha ao conectar na roda"); needScan = true; }
   }
   if (needScan) { needScan = false; startScan(); }
   processWrites();
@@ -1787,9 +2129,12 @@ void loop() {
   tx433Loop();                 // comandos das lanternas
   tx433TesteLoop();            // '433 teste'
   canalLoop();                 // comandos do display / estado para ele
+  termLoop();                  // terminal do app (saida do Serial)
   fitasLoop();                 // fitas de LED da roda (uma por vez, sem travar)
   somLoop();                   // (o som roda na tarefa dele; aqui so o "som buz" do Serial)
   ctrlLoop();                  // controle BLE de dedo
+  radarLoop();                 // radar traseiro
+  radarCanal();                // veiculos do radar -> display/app
   ledLoop();
   delay(1);
 }
