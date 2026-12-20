@@ -97,6 +97,11 @@ data class DadosRoda(
     val limite: Float = 0f,             // km/h (alarme de velocidade da roda)
     val soc: Float = -1f,               // % da bateria pelo BMS (-1 = nao chegou)
     val quando: Long = 0,               // hora do ultimo quadro A9 (ms)
+    val totalKm: Float = 0f,            // hodometro da roda (km)
+    val tempMotor: Float = -100f,       // graus C (-100 = nao chegou)
+    val ventoinha: Int = -1,            // 0/1 (-1 = nao chegou)
+    val tempBat: Float = -100f,         // graus C: maior entre os packs (sem o sensor com defeito), -100 = nao chegou
+    val nome: String = "",              // nome da roda (ex.: KS-S16P-0254)
 ) {
     /** % da bateria: o do BMS quando chega; senao uma estimativa pela tensao (20 celulas, 3,3 a 4,2 V). */
     val bateria: Int get() =
@@ -175,9 +180,13 @@ class C3Link private constructor(private val ctx: Context) {
     /** Terminal do C3: as linhas que ele escreveu no Serial desde que o terminal abriu. */
     val terminal = MutableStateFlow<List<String>>(emptyList())
     val terminalAberto = MutableStateFlow(false)
+    /** O gravador de passeio quer o terminal aberto no C3 (mesmo com a janela fechada). */
+    @Volatile var terminalGravando = false
+        private set
     private val termParcial = StringBuilder()
     val roda = MutableStateFlow(DadosRoda())
     private val socPack = floatArrayOf(-1f, -1f)
+    private val tempPack = floatArrayOf(-100f, -100f)
     val conexao = MutableStateFlow(Conexao.DESCONECTADO)
     /** Conectado direto na roda (sem C3): chegam dados da roda, mas o C3 nunca respondeu. */
     val direto = MutableStateFlow(false)
@@ -236,8 +245,10 @@ class C3Link private constructor(private val ctx: Context) {
         reconectar(mac)
     }
 
-    /** Conecta sem mexer no servico (usado nas novas tentativas e pelo proprio servico). */
-    fun reconectar(mac: String) {
+    /** Conecta sem mexer no servico (usado nas novas tentativas e pelo proprio servico).
+     *  pendente = true: em vez de tentar por 30 s e desistir, deixa um pedido de conexao com o Android, que
+     *  conecta sozinho assim que o C3 aparecer (roda religada), mesmo com a tela apagada. */
+    fun reconectar(mac: String, pendente: Boolean = false) {
         querConectado = true                                     // ja marca (o servico consulta isto)
         macAtual = mac
         main.post {
@@ -250,7 +261,7 @@ class C3Link private constructor(private val ctx: Context) {
             gatt?.close()
             carac = null
             conexao.value = Conexao.CONECTANDO
-            gatt = dev.connectGatt(ctx, false, gattCb, BluetoothDevice.TRANSPORT_LE)
+            gatt = dev.connectGatt(ctx, pendente, gattCb, BluetoothDevice.TRANSPORT_LE)
         }
     }
 
@@ -289,7 +300,7 @@ class C3Link private constructor(private val ctx: Context) {
                     conexao.value = Conexao.DESCONECTADO
                     if (querConectado) {                         // roda desligou? tenta de novo
                         main.postDelayed({
-                            if (querConectado && gatt == null) macAtual?.let { reconectar(it) }
+                            if (querConectado && gatt == null) macAtual?.let { reconectar(it, pendente = true) }
                         }, 3_000)
                     }
                 }
@@ -367,7 +378,7 @@ class C3Link private constructor(private val ctx: Context) {
         radar.value = emptyList()
         conexao.value = Conexao.CONECTADO
         enviar(Cmd.HELLO, 1)                                     // "sou o app": o C3 manda o estado
-        if (terminalAberto.value) terminalEnviar("")             // terminal estava aberto: avisa o C3 de novo
+        if (terminalAberto.value || terminalGravando) terminalEnviar("")   // terminal estava aberto: avisa o C3 de novo
         enviarRoda(0x9B)                                         // pede o nome da roda (como os outros apps):
                                                                  // conectado direto na roda, faz ela comecar a mandar
     }
@@ -479,10 +490,17 @@ class C3Link private constructor(private val ctx: Context) {
         when (u8(16)) {
             0xA9 -> roda.value = r.copy(
                 tensao = u16(2) / 100f, velocidade = u16(4) / 100f,
+                totalKm = u32r(6) / 1000f,
                 corrente = s16(10) / 100f, temperatura = u16(12) / 100f,
                 quando = System.currentTimeMillis(),
             )
-            0xB9 -> roda.value = r.copy(tripKm = u32r(2) / 1000f, maxima = u16(8) / 100f)
+            0xB9 -> roda.value = r.copy(tripKm = u32r(2) / 1000f, maxima = u16(8) / 100f,
+                ventoinha = u8(12), tempMotor = u16(14) / 100f)
+            0xBB -> {                                                   // resposta do 9B: nome da roda
+                val nome = StringBuilder()
+                for (i in 2 until 16) { val c = u8(i); if (c == 0) break; if (c in 32..126) nome.append(c.toChar()) }
+                if (nome.isNotEmpty()) roda.value = r.copy(nome = nome.toString())
+            }
             0xF6 -> roda.value = r.copy(limite = u16(2) / 100f)
             0xF5 -> roda.value = r.copy(pwm = u8(15))
             0xF1, 0xF2 -> if (d.size > 20 && u8(17) == 0xD0) {          // BMS de cada pacote
@@ -492,11 +510,24 @@ class C3Link private constructor(private val ctx: Context) {
                 val nt = u8(base).coerceAtMost(8)
                 val depois = base + 1 + 2 * nt
                 if (d.size < depois + 6) return
-                socPack[if (u8(16) == 0xF1) 0 else 1] = u16(depois + 4) / 10f
+                val k = if (u8(16) == 0xF1) 0 else 1
+                socPack[k] = u16(depois + 4) / 10f
+                tempPack[k] = tempConfiavel((0 until nt).map { u16(base + 1 + 2 * it) }.filter { it != 0 }.map { (it - 2731) / 10f })
                 val validos = socPack.filter { it >= 0 }
-                if (validos.isNotEmpty()) roda.value = r.copy(soc = validos.average().toFloat())
+                val tb = tempPack.filter { it > -100f }.maxOrNull() ?: -100f
+                roda.value = r.copy(soc = if (validos.isNotEmpty()) validos.average().toFloat() else r.soc, tempBat = tb)
             }
         }
+    }
+
+    // Temperatura de um pack: a maior entre os sensores, descartando o que estiver mais de 8 C acima da
+    // mediana (o T1 do pack 2 da S16 ja ficou parado em ~46 C; mesma regra do display)
+    private fun tempConfiavel(t: List<Float>): Float {
+        val v = t.filter { it > -30f && it < 100f }
+        if (v.isEmpty()) return -100f
+        val s = v.sorted()
+        val med = if (s.size % 2 == 1) s[s.size / 2] else (s[s.size / 2 - 1] + s[s.size / 2]) / 2
+        return v.filter { s.size < 3 || it <= med + 8f }.maxOrNull() ?: -100f
     }
 
     // ---------------- bipe do radar ----------------
@@ -537,6 +568,7 @@ class C3Link private constructor(private val ctx: Context) {
 
     fun terminalFechar() {
         terminalAberto.value = false
+        if (terminalGravando) return                             // o gravador de passeio continua ouvindo
         if (conexao.value != Conexao.CONECTADO) return
         val p = ByteArray(20)
         p[0] = 0xAA.toByte(); p[1] = 0x55; p[2] = 0x05; p[3] = 0xFF.toByte()
@@ -544,11 +576,23 @@ class C3Link private constructor(private val ctx: Context) {
         main.post { fila.addLast(p); proximo() }
     }
 
+    /** Gravador de passeio: mantem (ou nao) o terminal do C3 aberto para guardar o que ele escreve. */
+    fun terminalGravar(sim: Boolean) {
+        if (sim == terminalGravando) return
+        terminalGravando = sim
+        if (sim) { if (conexao.value == Conexao.CONECTADO) terminalEnviar("") }
+        else if (!terminalAberto.value) terminalFechar()
+    }
+
     /** Manda uma linha como se fosse digitada no Serial do C3 (em pedacos de 12 bytes). */
     fun terminalEnviar(linha: String) {
         if (linha.isNotEmpty()) main.post { terminalRecebe("> $linha\n") }
         if (conexao.value == Conexao.DEMO) {
             if (linha.isNotEmpty()) main.post { terminalRecebe("(demonstração: nada vai para o C3)\n") }
+            return
+        }
+        if (conexao.value != Conexao.CONECTADO) {                // desconectado: nao acumula na fila
+            if (linha.isNotEmpty()) main.post { terminalRecebe("(desconectado: não foi para o C3)\n") }
             return
         }
         val b = (linha + "\n").toByteArray(Charsets.ISO_8859_1)
@@ -575,7 +619,10 @@ class C3Link private constructor(private val ctx: Context) {
                 else -> termParcial.append(c)
             }
         }
-        if (novas.isNotEmpty()) terminal.value = (terminal.value + novas).takeLast(3000)
+        if (novas.isNotEmpty()) {
+            terminal.value = (terminal.value + novas).takeLast(3000)
+            novas.forEach { Passeio.linhaTerminal(it) }          // vai junto para o arquivo do passeio
+        }
     }
 
     // ---------------- demonstracao (sem C3) ----------------
@@ -654,6 +701,7 @@ class C3Link private constructor(private val ctx: Context) {
             if (conexao.value == Conexao.CONECTADO && !direto.value &&
                 System.currentTimeMillis() - estado.value.quando > 5_000) {
                 enviar(Cmd.HELLO, 1)
+                if (terminalAberto.value || terminalGravando) terminalEnviar("")   // o C3 reiniciou: reabre o terminal
             }
             main.postDelayed(this, 3_000)
         }

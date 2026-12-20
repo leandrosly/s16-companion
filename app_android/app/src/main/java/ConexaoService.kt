@@ -71,6 +71,7 @@ class ConexaoService : Service() {
         super.onCreate()
         link = C3Link.obter(this)
         Som.iniciar(this)
+        Passeio.iniciar(this, link)                              // grava o passeio quando a roda manda dados
         criarCanal()
         entrarEmPrimeiroPlano()
 
@@ -113,6 +114,7 @@ class ConexaoService : Service() {
     }
 
     override fun onDestroy() {
+        Passeio.parar()
         escopo.cancel()
         super.onDestroy()
     }
@@ -126,7 +128,15 @@ class ConexaoService : Service() {
                     ContextCompat.checkSelfPermission(this, Manifest.permission.BLUETOOTH_CONNECT) == PackageManager.PERMISSION_GRANTED
                 var tipo = ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PLAYBACK
                 if (bt) tipo = tipo or ServiceInfo.FOREGROUND_SERVICE_TYPE_CONNECTED_DEVICE
-                startForeground(ID_NOTIFICACAO, n, tipo)
+                // "localizacao": o GPS do gravador de passeio continua com a tela apagada
+                val gps = ContextCompat.checkSelfPermission(this, Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED
+                try {
+                    startForeground(ID_NOTIFICACAO, n, if (gps) tipo or ServiceInfo.FOREGROUND_SERVICE_TYPE_LOCATION else tipo)
+                } catch (e: Exception) {
+                    // (o Android recusa "localizacao" se o servico subir com o app em segundo plano)
+                    Log.w(TAG, "startForeground com GPS: $e")
+                    startForeground(ID_NOTIFICACAO, n, tipo)
+                }
             } else {
                 startForeground(ID_NOTIFICACAO, n)
             }
@@ -182,6 +192,7 @@ class ConexaoService : Service() {
             est.pisca == 2 -> "Pisca direito ligado ▶"
             est.freio -> "Freando"
             som -> "Som: $nomeSom"
+            Passeio.estado.value.gravando -> "● Gravando o passeio · " + "%.1f km".format(Passeio.estado.value.km)
             else -> "Toque para abrir o S16 Companion"
         }
         val abrir = PendingIntent.getActivity(

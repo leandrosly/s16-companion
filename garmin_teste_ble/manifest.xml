@@ -1,0 +1,17 @@
+<?xml version="1.0"?>
+<!-- S16 Companion - data field de TESTE do BLE no Edge Explore 2 (conecta no C3 e mostra o que chega) -->
+<iq:manifest version="3" xmlns:iq="http://www.garmin.com/xml/connectiq">
+    <iq:application id="cb8e72e5-8c1a-40bf-899c-b65423b9f597" type="datafield" name="@Strings.AppName"
+        entry="S16TesteApp" launcherIcon="@Drawables.LauncherIcon" minApiLevel="3.1.0">
+        <iq:products>
+            <iq:product id="edgeexplore2"/>
+        </iq:products>
+        <iq:permissions>
+            <iq:uses-permission id="BluetoothLowEnergy"/>
+        </iq:permissions>
+        <iq:languages>
+            <iq:language>por</iq:language>
+        </iq:languages>
+        <iq:barrels/>
+    </iq:application>
+</iq:manifest>

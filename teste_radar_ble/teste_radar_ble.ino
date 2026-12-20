@@ -1,6 +1,6 @@
 // ============================================================================
 // teste_radar_ble — farejador do radar Garmin Varia RTL515 (BLE)
-// VERSAO: radar-202612121305
+// VERSAO: radar-202612132210
 //
 // Roda num ESP32 SOBRESSALENTE (C3 ou S3, nao o da roda). Procura o radar,
 // conecta, lista TODOS os servicos/caracteristicas, assina tudo que notifica e
@@ -27,15 +27,19 @@
 //   desc                          desconecta
 //   esquecer                      apaga pareamentos guardados
 //   bruto on|off                  mostra tambem os bytes crus do radar (padrao on)
+//   ler                           le a caracteristica 6A4E3205 (a "desconhecida", RW, vale 01)
+//   escreve <hex...>              escreve nela (ex.: escreve 00 / escreve 02) - EXPERIMENTO:
+//                                 veja se a luz/o radar muda. Para voltar: escreve 01
 //
 // Biblioteca: NimBLE-Arduino 2.x (a mesma da ponte).
 // ============================================================================
 #include <NimBLEDevice.h>
 
-static const char* VERSAO = "radar-202612121305";
+static const char* VERSAO = "radar-202612132210";
 
 static const NimBLEUUID UUID_RADAR_SVC("6a4e3200-667b-11e3-949a-0800200c9a66");
 static const NimBLEUUID UUID_RADAR("6a4e3203-667b-11e3-949a-0800200c9a66");
+static const NimBLEUUID UUID_3205("6a4e3205-667b-11e3-949a-0800200c9a66");
 static const NimBLEUUID UUID_BAT((uint16_t)0x180F), UUID_NIVEL((uint16_t)0x2A19);
 
 static const NimBLEAdvertisedDevice* alvo = nullptr;
@@ -162,8 +166,22 @@ static void comandos() {
   else if (s == "seguro on" || s == "seguro off") { seguro = s.endsWith("on"); Serial.printf("seguro: %s (vale na proxima conexao)\n", seguro ? "on" : "off"); }
   else if (s == "bruto on" || s == "bruto off") { bruto = s.endsWith("on"); Serial.printf("bruto: %s\n", bruto ? "on" : "off"); }
   else if (s == "desc") { if (cli && cli->isConnected()) cli->disconnect(); }
+  else if (s == "ler" || s.startsWith("escreve")) {
+    NimBLERemoteService* sv = (cli && cli->isConnected()) ? cli->getService(UUID_RADAR_SVC) : nullptr;
+    NimBLERemoteCharacteristic* c = sv ? sv->getCharacteristic(UUID_3205) : nullptr;
+    if (!c) { Serial.println("sem conexao / sem a 3205"); return; }
+    if (s.startsWith("escreve")) {
+      uint8_t b[16]; size_t n = 0;
+      String h = s.substring(7); h.trim();
+      while (h.length() && n < sizeof(b)) { b[n++] = (uint8_t)strtol(h.substring(0, 2).c_str(), nullptr, 16); h = h.substring(2); h.trim(); }
+      bool ok = c->writeValue(b, n, true);
+      Serial.printf("escreveu %u byte(s) na 3205: %s\n", (unsigned)n, ok ? "OK" : "RECUSADO");
+    }
+    NimBLEAttValue v = c->readValue();
+    Serial.print("3205 ="); hex(v.data(), v.size()); Serial.println();
+  }
   else if (s == "esquecer") { if (cli && cli->isConnected()) cli->disconnect(); NimBLEDevice::deleteAllBonds(); Serial.println("pareamentos apagados"); }
-  else if (s.length()) Serial.println("comandos: alvo <nome|mac> | alvo | seguro on/off | bruto on/off | desc | esquecer");
+  else if (s.length()) Serial.println("comandos: alvo <nome|mac> | alvo | seguro on/off | bruto on/off | desc | esquecer | ler | escreve <hex>");
 }
 
 void setup() {

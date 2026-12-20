@@ -35,10 +35,13 @@ class PainelActivity : ComponentActivity() {
             arrayOf(Manifest.permission.ACCESS_FINE_LOCATION)
 
     // o que pedimos ao usuario: Bluetooth (obrigatorio) + notificacoes (Android 13+, para ver a notificacao)
-    private fun pedir(): Array<String> =
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU)
-            permissoes() + Manifest.permission.POST_NOTIFICATIONS
-        else permissoes()
+    // + localizacao (GPS do gravador de passeio; sem ela o passeio grava, mas sem mapa)
+    private fun pedir(): Array<String> {
+        val gps = arrayOf(Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION)
+        return if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU)
+            (permissoes() + Manifest.permission.POST_NOTIFICATIONS + gps).distinct().toTypedArray()
+        else (permissoes() + gps).distinct().toTypedArray()
+    }
 
     private fun checaPermissao() = permissoes().all {
         ContextCompat.checkSelfPermission(this, it) == PackageManager.PERMISSION_GRANTED

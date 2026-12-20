@@ -4,6 +4,7 @@ package systems.leandro.s16
 // nos botoes ou arrastando para o lado:
 //   com o C3:              Roda, Piscas, Fitas, Buzina, Sons
 //   (no menu do Bluetooth, com o C3: "Controle BLE" e "Terminal do C3", em janelas por cima)
+//   (no botao de lista ao lado, sempre: "Passeios gravados" e o "Terminal do C3", mesmo desconectado)
 //   direto na roda:        Roda, Sons
 //   sem conexao:           Sons (com a simulacao de velocidade)
 
@@ -34,7 +35,9 @@ import androidx.compose.runtime.DisposableEffect
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.window.DialogProperties
+import android.content.ContentUris
 import android.content.ContentValues
+import android.net.Uri
 import android.content.Context
 import android.content.Intent
 import android.os.Build
@@ -223,6 +226,9 @@ private fun BarraTopo(link: C3Link, macSalvo: String?, salvarMac: (String) -> Un
     var menu by remember { mutableStateOf(false) }
     var janelaControle by remember { mutableStateOf(false) }
     var janelaTerminal by remember { mutableStateOf(false) }
+    var janelaPasseios by remember { mutableStateOf(false) }
+    var menuLista by remember { mutableStateOf(false) }
+    val passeio by Passeio.estado.collectAsState()
     val tentando = con == Conexao.CONECTANDO || (con == Conexao.DESCONECTADO && link.querendoConexao)
 
     val estado = when {
@@ -240,7 +246,24 @@ private fun BarraTopo(link: C3Link, macSalvo: String?, salvarMac: (String) -> Un
     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
         Column(Modifier.weight(1f)) {
             Text("S16 Companion", fontSize = 22.sp, fontWeight = FontWeight.Bold, color = Texto, maxLines = 1)
-            Text(estado, fontSize = 13.sp, color = corEstado, maxLines = 1)
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(estado, fontSize = 13.sp, color = corEstado, maxLines = 1, modifier = Modifier.weight(1f, fill = false))
+                if (passeio.gravando) {
+                    val pausa = passeio.semDadosDesde > 0
+                    Text(if (pausa) "  ● gravação em pausa" else "  ● gravando", fontSize = 13.sp,
+                        color = if (pausa) Laranja else Vermelho, maxLines = 1)
+                }
+            }
+        }
+        Box(Modifier.padding(end = 8.dp)) {
+            IconeRedondo(Modifier, ativo = false, onClick = { menuLista = true }) { cor -> DesenhoLista(cor) }
+            DropdownMenu(expanded = menuLista, onDismissRequest = { menuLista = false }) {
+                DropdownMenuItem(
+                    text = { Text(if (passeio.gravando) "Parar a gravação" else "Gravar passeio agora") },
+                    onClick = { menuLista = false; if (passeio.gravando) Passeio.fecharAgora() else Passeio.gravarAgora() })
+                DropdownMenuItem(text = { Text("Passeios gravados") }, onClick = { menuLista = false; janelaPasseios = true })
+                DropdownMenuItem(text = { Text("Terminal do C3") }, onClick = { menuLista = false; janelaTerminal = true })
+            }
         }
         if (con == Conexao.DESCONECTADO && !tentando || con == Conexao.PROCURANDO) {
             IconeRedondo(Modifier.padding(end = 8.dp), ativo = false, onClick = { lista = true }) { cor -> DesenhoMais(cor) }
@@ -287,6 +310,7 @@ private fun BarraTopo(link: C3Link, macSalvo: String?, salvarMac: (String) -> Un
     if (lista) SeletorConexao(link, salvarMac) { lista = false }
     if (janelaControle) JanelaControle(link) { janelaControle = false }
     if (janelaTerminal) JanelaTerminal(link) { janelaTerminal = false }
+    if (janelaPasseios) JanelaPasseios { janelaPasseios = false }
 }
 
 /** Janela com a busca: lista o C3 e a roda que aparecerem. */
@@ -367,6 +391,15 @@ private fun DesenhoBluetooth(cor: Color) {
             lineTo(w * 0.28f, h * 0.70f)
         }
         drawPath(p, cor, style = Stroke(width = w * 0.10f, cap = StrokeCap.Round, join = StrokeJoin.Round))
+    }
+}
+
+/** Tres linhas (menu de passeios e terminal). */
+@Composable
+private fun DesenhoLista(cor: Color) {
+    Canvas(Modifier.size(18.dp)) {
+        val w = size.width; val h = size.height; val e = w * 0.12f
+        for (y in listOf(0.2f, 0.5f, 0.8f)) drawLine(cor, Offset(0f, h * y), Offset(w, h * y), strokeWidth = e, cap = StrokeCap.Round)
     }
 }
 
@@ -935,6 +968,7 @@ private fun JanelaControle(link: C3Link, fechar: () -> Unit) {
 @Composable
 private fun JanelaTerminal(link: C3Link, fechar: () -> Unit) {
     val linhas by link.terminal.collectAsState()
+    val con by link.conexao.collectAsState()
     var texto by remember { mutableStateOf("") }
     val lista = rememberLazyListState()
     val ctx = LocalContext.current
@@ -951,6 +985,9 @@ private fun JanelaTerminal(link: C3Link, fechar: () -> Unit) {
                     Text("Terminal do C3", fontSize = 20.sp, fontWeight = FontWeight.Bold, color = Texto, modifier = Modifier.weight(1f))
                     OutlinedButton(onClick = fechar) { Text("Fechar") }
                 }
+                if (con != Conexao.CONECTADO && con != Conexao.DEMO)
+                    Text("Desconectado: mostrando o que já tinha chegado (os passeios gravados têm o terminal completo).",
+                        fontSize = 13.sp, color = Laranja)
                 Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                     Botao("Salvar", Modifier.weight(1f)) { salvarLog(ctx, linhas) }
                     Botao("Compartilhar", Modifier.weight(1f)) { compartilharLog(ctx, linhas) }
@@ -1019,6 +1056,123 @@ private fun compartilharLog(ctx: Context, linhas: List<String>) {
         putExtra(Intent.EXTRA_TEXT, linhas.takeLast(3000).joinToString("\n"))
     }
     ctx.startActivity(Intent.createChooser(i, "Compartilhar log do C3"))
+}
+
+// ---------------- passeios gravados (Passeio.kt) ----------------
+private data class ArquivoPasseio(val nome: String, val uri: Uri, val bytes: Long)
+
+/** Arquivos em Downloads/S16/Passeios (os que este app gravou), mais novos primeiro. */
+private fun listarPasseios(ctx: Context): List<ArquivoPasseio> {
+    if (Build.VERSION.SDK_INT < 29) {
+        val dir = java.io.File(ctx.getExternalFilesDir(Environment.DIRECTORY_DOWNLOADS), "Passeios")
+        return (dir.listFiles() ?: emptyArray()).sortedByDescending { it.name }
+            .map { ArquivoPasseio(it.name, Uri.fromFile(it), it.length()) }
+    }
+    val lista = mutableListOf<ArquivoPasseio>()
+    val col = MediaStore.Downloads.EXTERNAL_CONTENT_URI
+    val proj = arrayOf(MediaStore.MediaColumns._ID, MediaStore.MediaColumns.DISPLAY_NAME, MediaStore.MediaColumns.SIZE)
+    try {
+        ctx.contentResolver.query(
+            col, proj, "${MediaStore.MediaColumns.RELATIVE_PATH} LIKE ?",
+            arrayOf("%" + Passeio.PASTA + "%"), "${MediaStore.MediaColumns.DISPLAY_NAME} DESC",
+        )?.use { c ->
+            while (c.moveToNext()) {
+                lista += ArquivoPasseio(c.getString(1), ContentUris.withAppendedId(col, c.getLong(0)), c.getLong(2))
+            }
+        }
+    } catch (e: Exception) { android.util.Log.w("Telas", "listar passeios: $e") }
+    return lista
+}
+
+private fun compartilharArquivo(ctx: Context, a: ArquivoPasseio) {
+    val i = Intent(Intent.ACTION_SEND).apply {
+        type = if (a.nome.endsWith(".csv")) "text/csv" else "text/plain"
+        putExtra(Intent.EXTRA_STREAM, a.uri)
+        putExtra(Intent.EXTRA_SUBJECT, a.nome)
+        addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+    }
+    try { ctx.startActivity(Intent.createChooser(i, "Compartilhar ${a.nome}")) }
+    catch (e: Exception) { Toast.makeText(ctx, "Não consegui: ${e.message}", Toast.LENGTH_LONG).show() }
+}
+
+private fun abrirArquivo(ctx: Context, a: ArquivoPasseio) {
+    val i = Intent(Intent.ACTION_VIEW).apply {
+        setDataAndType(a.uri, if (a.nome.endsWith(".csv")) "text/csv" else "text/plain")
+        addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+    }
+    try { ctx.startActivity(i) }
+    catch (e: Exception) { Toast.makeText(ctx, "Nenhum app para abrir este arquivo", Toast.LENGTH_LONG).show() }
+}
+
+@Composable
+private fun JanelaPasseios(fechar: () -> Unit) {
+    val ctx = LocalContext.current
+    val prefs = ctx.getSharedPreferences("s16", Context.MODE_PRIVATE)
+    val p by Passeio.estado.collectAsState()
+    val pedido by Passeio.pedido.collectAsState()
+    var gravar by remember { mutableStateOf(prefs.getBoolean(Passeio.PREF_GRAVAR, true)) }
+    var terminal by remember { mutableStateOf(prefs.getBoolean(Passeio.PREF_TERMINAL, true)) }
+    var arquivos by remember { mutableStateOf(listarPasseios(ctx)) }
+    var agora by remember { mutableStateOf(System.currentTimeMillis()) }
+    LaunchedEffect(p.gravando) {                                 // um passeio fechou: aparece na lista
+        kotlinx.coroutines.delay(800); arquivos = listarPasseios(ctx)
+    }
+    LaunchedEffect(Unit) { while (true) { agora = System.currentTimeMillis(); kotlinx.coroutines.delay(1_000) } }
+    Dialog(onDismissRequest = fechar, properties = DialogProperties(usePlatformDefaultWidth = false)) {
+        Surface(Modifier.fillMaxSize(), color = Fundo) {
+            Column(Modifier.fillMaxSize().safeDrawingPadding().padding(12.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text("Passeios", fontSize = 20.sp, fontWeight = FontWeight.Bold, color = Texto, modifier = Modifier.weight(1f))
+                    OutlinedButton(onClick = fechar) { Text("Fechar") }
+                }
+                Secao(if (p.gravando) "Gravando agora" else "Gravador") {
+                    if (p.gravando) {
+                        val s = ((agora - p.inicio) / 1000).coerceAtLeast(0)
+                        Text(p.nome, color = Texto, fontFamily = FontFamily.Monospace, fontSize = 12.sp)
+                        Text("%d:%02d:%02d · %.2f km · %d linhas · %s".format(
+                            s / 3600, s / 60 % 60, s % 60, p.km, p.linhas, if (p.gps) "GPS ok" else "sem GPS"), color = Texto)
+                        if (p.semDadosDesde > 0) {
+                            val m = (agora - p.semDadosDesde) / 60_000
+                            Text("Pausado: sem dados da roda há $m min. Continua neste arquivo quando ela voltar.",
+                                color = Laranja, fontSize = 13.sp)
+                        }
+                        Botao("Parar a gravação") { Passeio.fecharAgora() }
+                    } else if (pedido) {
+                        Text("Começa assim que a roda mandar dados.", color = Laranja, fontSize = 13.sp)
+                        Botao("Cancelar") { Passeio.pedido.value = false }
+                    } else {
+                        Text(if (gravar) "Começa sozinho quando a roda manda dados."
+                             else "Gravação automática desligada.", color = Apagado, fontSize = 13.sp)
+                        Text("Depois de começar, segue no mesmo arquivo até você parar, mesmo que a roda desligue no meio " +
+                            "(fecha sozinho só depois de 6 h sem dados).", color = Apagado, fontSize = 12.sp)
+                        Botao("Gravar agora") { Passeio.gravarAgora() }
+                    }
+                    LinhaSwitch("Gravar passeios sozinho", gravar) { gravar = it; prefs.edit().putBoolean(Passeio.PREF_GRAVAR, it).apply() }
+                    LinhaSwitch("Guardar o terminal do C3 junto", terminal) { terminal = it; prefs.edit().putBoolean(Passeio.PREF_TERMINAL, it).apply() }
+                    Text("Ficam em Downloads/S16/Passeios. O .csv tem as colunas do EUC World (abre no eucviewer.ried.no) " +
+                        "mais PWM, piscas, freio e os carros do radar; o _c3.txt é o terminal do C3.", color = Apagado, fontSize = 12.sp)
+                }
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text("Gravados (${arquivos.size})", color = Apagado, fontSize = 13.sp, modifier = Modifier.weight(1f))
+                    TextButton(onClick = { arquivos = listarPasseios(ctx) }) { Text("Atualizar") }
+                }
+                LazyColumn(Modifier.fillMaxWidth().weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                    items(arquivos) { a ->
+                        Card(colors = CardDefaults.cardColors(containerColor = Painel), modifier = Modifier.fillMaxWidth()) {
+                            Column(Modifier.padding(10.dp)) {
+                                Text(a.nome, color = Texto, fontSize = 13.sp, fontFamily = FontFamily.Monospace)
+                                Row(verticalAlignment = Alignment.CenterVertically) {
+                                    Text("%.0f KB".format(a.bytes / 1024.0), color = Apagado, fontSize = 12.sp, modifier = Modifier.weight(1f))
+                                    TextButton(onClick = { abrirArquivo(ctx, a) }) { Text("Abrir") }
+                                    TextButton(onClick = { compartilharArquivo(ctx, a) }) { Text("Compartilhar") }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
 }
 
 // ---------------- radar Varia (pelo C3): situacao + bipe no celular ----------------

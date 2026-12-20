@@ -1,4 +1,4 @@
-// VERSAO: c3v2-202612122215
+// VERSAO: c3v2-202612152215
 /*
   =====================================================================
    PONTE C3 v2 - S16 Companion: ponte BLE + radio 433 + luz de freio + fitas + SOM
@@ -174,7 +174,7 @@ struct Ev {
   }
 };
 
-static const char* VERSAO = "c3v2-202612122215";
+static const char* VERSAO = "c3v2-202612152215";
 
 // ================= Configuracao (muda pelo Serial: "NOME = valor"; salva na flash) =================
 static String NAME_FILTER = "KS";
@@ -1400,12 +1400,23 @@ static bool ctrlConecta() {
   if (!ctrlCli) {
     ctrlCli = NimBLEDevice::createClient();
     ctrlCli->setClientCallbacks(&ctrlCB, false);
-    ctrlCli->setConnectionParams(6, 12, 0, 300);
     ctrlCli->setConnectTimeout(4000);
   }
+  // com roda + display + radar no ar, intervalo curto (7,5-15 ms) nao cabia na agenda do radio e o controle
+  // nunca conectava. 15-30 ms (igual ao radar) sobra para um botao; se falhar seguido, afrouxa para 30-50 ms.
+  static uint8_t falhas = 0;
+  if (falhas < 2) ctrlCli->setConnectionParams(12, 24, 0, 400);
+  else            ctrlCli->setConnectionParams(24, 40, 0, 500);
   Serial.printf("[ctrl] conectando no controle %s ...\n", ctrlAlvo.toString().c_str());
-  if (!ctrlCli->connect(ctrlAlvo)) { Serial.println("[ctrl] falhou ao conectar"); return false; }
-  if (!ctrlCli->secureConnection()) Serial.println("[ctrl] aviso: pareamento falhou (sigo assim mesmo)");
+  if (!ctrlCli->connect(ctrlAlvo)) {
+    int e = ctrlCli->getLastError();
+    if (falhas < 255) falhas++;
+    Serial.printf("[ctrl] falhou ao conectar (erro %d, falha %u seguida)\n", e, falhas);
+    Ev::add("controle visto mas falhou ao conectar (erro %d, apps %d)", e, (int)appConns);
+    return false;
+  }
+  falhas = 0;
+  if (!ctrlCli->secureConnection()) { Serial.println("[ctrl] aviso: pareamento falhou (sigo assim mesmo)"); Ev::add("controle: pareamento falhou"); }
   NimBLERemoteService* bat = ctrlCli->getService(NimBLEUUID((uint16_t)0x180F));
   if (bat) {
     NimBLERemoteCharacteristic* c = bat->getCharacteristic(NimBLEUUID((uint16_t)0x2A19));
@@ -1784,12 +1795,17 @@ static void termLoop() {
   for (int k = 0; k < 3 && termSaiIni != termSaiFim; k++) {   // ate 3 quadros a cada 15 ms (~2,4 KB/s)
     uint8_t p[20] = {0xAA, 0x55, 0x06};
     uint8_t n = 0;
-    portENTER_CRITICAL(&termMux);
-    while (n < 12 && termSaiIni != termSaiFim) { p[4 + n++] = termSai[termSaiIni]; termSaiIni = (termSaiIni + 1) % sizeof(termSai); }
+    uint16_t ini0, pos;
+    portENTER_CRITICAL(&termMux);                              // so espia: o pedaco so sai da fila se o envio der certo
+    ini0 = pos = termSaiIni;
+    while (n < 12 && pos != termSaiFim) { p[4 + n++] = termSai[pos]; pos = (pos + 1) % sizeof(termSai); }
     portEXIT_CRITICAL(&termMux);
     p[3] = n;
     memcpy(p + 16, C3_MARCA, 4);
-    lc->notify(p, sizeof(p), termHandle);
+    if (!lc->notify(p, sizeof(p), termHandle)) break;          // BLE lotado: tenta o mesmo pedaco daqui a 15 ms
+    portENTER_CRITICAL(&termMux);
+    if (termSaiIni == ini0) termSaiIni = pos;                  // (se a fila foi zerada nesse meio-tempo, nao mexe)
+    portEXIT_CRITICAL(&termMux);
   }
 }
 
