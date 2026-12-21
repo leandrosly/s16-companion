@@ -63,7 +63,10 @@ class S16Ble extends BluetoothLowEnergy.BleDelegate {
 
     // ---- 2) procura: o C3 anuncia com o nome da roda (KSN-S16P...) ----
     function onScanResults(resultados) {
-        for (var r = resultados.next(); r != null; r = resultados.next()) {
+        var obj = resultados.next();
+        while (obj != null) {
+            var r = obj as BluetoothLowEnergy.ScanResult;   // next() devolve Object: converte antes de usar
+            obj = resultados.next();
             var nome = r.getDeviceName();
             var serve = false;
             if (nome != null && nome.find("KSN") == 0) {

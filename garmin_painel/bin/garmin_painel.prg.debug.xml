@@ -1,0 +1,675 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<debugInfo>
+    <manifest filename="D:\Documents\Projetos\S16 Companion\garmin_painel\manifest.xml"/>
+    <pcToLineNum>
+        <entry filename="D:\\Documents\\Projetos\\S16 Companion\\garmin_painel\\source\\S16PainelApp.mc" id="1" lineNum="48" parent="globals" pc="268435457" symbol="getApp"/>
+        <entry filename="D:\\Documents\\Projetos\\S16 Companion\\garmin_painel\\source\\S16PainelApp.mc" id="1" lineNum="49" parent="globals" pc="268435467" symbol="getApp"/>
+        <entry filename="D:\\Documents\\Projetos\\S16 Companion\\garmin_painel\\source\\RodaBle.mc" id="2" lineNum="8" parent="globals/RodaBle" pc="268435478" symbol="&lt;init&gt;"/>
+        <entry filename="D:\\Documents\\Projetos\\S16 Companion\\garmin_painel\\source\\RodaBle.mc" id="2" lineNum="15" parent="globals/RodaBle" pc="268435489" symbol="&lt;init&gt;"/>
+        <entry filename="d:\\Documents\\Projetos\\S16 Companion\\garmin_painel\\bin\\gen\\006-B4169-00\\source\\Rez.mcgen" id="3" lineNum="7" parent="globals/Rez" pc="268435499" symbol="&lt;init&gt;"/>
+        <entry filename="D:\\Documents\\Projetos\\S16 Companion\\garmin_painel\\source\\S16PainelApp.mc" id="4" lineNum="25" parent="globals/S16PainelApp" pc="268435519" symbol="&lt;init&gt;"/>
+        <entry filename="D:\\Documents\\Projetos\\S16 Companion\\garmin_painel\\source\\PainelView.mc" id="5" lineNum="9" parent="globals/PainelView" pc="268435531" symbol="&lt;init&gt;"/>
+        <entry filename="D:\\Documents\\Projetos\\S16 Companion\\garmin_painel\\source\\RodaBle.mc" id="6" lineNum="80" parent="globals/RodaBle" pc="268435543" symbol="temCanal"/>
+        <entry filename="D:\\Documents\\Projetos\\S16 Companion\\garmin_painel\\source\\RodaBle.mc" id="6" lineNum="81" parent="globals/RodaBle" pc="268435545" symbol="temCanal"/>
+        <entry filename="D:\\Documents\\Projetos\\S16 Companion\\garmin_painel\\source\\RodaBle.mc" id="7" lineNum="64" parent="globals/RodaBle" pc="268435579" symbol="parar"/>
+        <entry filename="D:\\Documents\\Projetos\\S16 Companion\\garmin_painel\\source\\RodaBle.mc" id="7" lineNum="66" parent="globals/RodaBle" pc="268435582" symbol="parar"/>
+        <entry filename="D:\\Documents\\Projetos\\S16 Companion\\garmin_painel\\source\\RodaBle.mc" id="7" lineNum="67" parent="globals/RodaBle" pc="268435596" symbol="parar"/>
+        <entry filename="D:\\Documents\\Projetos\\S16 Companion\\garmin_painel\\source\\RodaBle.mc" id="7" lineNum="68" parent="globals/RodaBle" pc="268435605" symbol="parar"/>
+        <entry filename="D:\\Documents\\Projetos\\S16 Companion\\garmin_painel\\source\\RodaBle.mc" id="7" lineNum="70" parent="globals/RodaBle" pc="268435624" symbol="parar"/>
+        <entry filename="D:\\Documents\\Projetos\\S16 Companion\\garmin_painel\\source\\RodaBle.mc" id="8" lineNum="147" parent="globals/RodaBle" pc="268435632" symbol="onProfileRegister"/>
+        <entry filename="D:\\Documents\\Projetos\\S16 Companion\\garmin_painel\\source\\RodaBle.mc" id="8" lineNum="148" parent="globals/RodaBle" pc="268435634" symbol="onProfileRegister"/>
+        <entry filename="D:\\Documents\\Projetos\\S16 Companion\\garmin_painel\\source\\RodaBle.mc" id="8" lineNum="149" parent="globals/RodaBle" pc="268435641" symbol="onProfileRegister"/>
+        <entry filename="D:\\Documents\\Projetos\\S16 Companion\\garmin_painel\\source\\RodaBle.mc" id="8" lineNum="150" parent="globals/RodaBle" pc="268435653" symbol="onProfileRegister"/>
+        <entry filename="D:\\Documents\\Projetos\\S16 Companion\\garmin_painel\\source\\RodaBle.mc" id="8" lineNum="152" parent="globals/RodaBle" pc="268435671" symbol="onProfileRegister"/>
+        <entry filename="D:\\Documents\\Projetos\\S16 Companion\\garmin_painel\\source\\RodaBle.mc" id="8" lineNum="154" parent="globals/RodaBle" pc="268435686" symbol="onProfileRegister"/>
+        <entry filename="D:\\Documents\\Projetos\\S16 Companion\\garmin_painel\\source\\RodaBle.mc" id="9" lineNum="267" parent="globals/RodaBle" pc="268435698" symbol="roda"/>
+        <entry filename="D:\\Documents\\Projetos\\S16 Companion\\garmin_painel\\source\\RodaBle.mc" id="9" lineNum="268" parent="globals/RodaBle" pc="268435701" symbol="roda"/>
+        <entry filename="D:\\Documents\\Projetos\\S16 Companion\\garmin_painel\\source\\RodaBle.mc" id="9" lineNum="269" parent="globals/RodaBle" pc="268435708" symbol="roda"/>
+        <entry filename="D:\\Documents\\Projetos\\S16 Companion\\garmin_painel\\source\\RodaBle.mc" id="9" lineNum="270" parent="globals/RodaBle" pc="268435717" symbol="roda"/>
+        <entry filename="D:\\Documents\\Projetos\\S16 Companion\\garmin_painel\\source\\RodaBle.mc" id="9" lineNum="271" parent="globals/RodaBle" pc="268435742" symbol="roda"/>
+        <entry filename="D:\\Documents\\Projetos\\S16 Companion\\garmin_painel\\source\\RodaBle.mc" id="9" lineNum="272" parent="globals/RodaBle" pc="268435767" symbol="roda"/>
+        <entry filename="D:\\Documents\\Projetos\\S16 Companion\\garmin_painel\\source\\RodaBle.mc" id="9" lineNum="273" parent="globals/RodaBle" pc="268435808" symbol="roda"/>
+        <entry filename="D:\\Documents\\Projetos\\S16 Companion\\garmin_painel\\source\\RodaBle.mc" id="9" lineNum="274" parent="globals/RodaBle" pc="268435822" symbol="roda"/>
+        <entry filename="D:\\Documents\\Projetos\\S16 Companion\\garmin_painel\\source\\RodaBle.mc" id="9" lineNum="275" parent="globals/RodaBle" pc="268435831" symbol="roda"/>
+        <entry filename="D:\\Documents\\Projetos\\S16 Companion\\garmin_painel\\source\\RodaBle.mc" id="9" lineNum="277" parent="globals/RodaBle" pc="268435840" symbol="roda"/>
+        <entry filename="D:\\Documents\\Projetos\\S16 Companion\\garmin_painel\\source\\RodaBle.mc" id="9" lineNum="278" parent="globals/RodaBle" pc="268435855" symbol="roda"/>
+        <entry filename="D:\\Documents\\Projetos\\S16 Companion\\garmin_painel\\source\\RodaBle.mc" id="9" lineNum="279" parent="globals/RodaBle" pc="268435880" symbol="roda"/>
+        <entry filename="D:\\Documents\\Projetos\\S16 Companion\\garmin_painel\\source\\RodaBle.mc" id="9" lineNum="280" parent="globals/RodaBle" pc="268435898" symbol="roda"/>
+        <entry filename="D:\\Documents\\Projetos\\S16 Companion\\garmin_painel\\source\\RodaBle.mc" id="9" lineNum="281" parent="globals/RodaBle" pc="268435907" symbol="roda"/>
+        <entry filename="D:\\Documents\\Projetos\\S16 Companion\\garmin_painel\\source\\RodaBle.mc" id="9" lineNum="282" parent="globals/RodaBle" pc="268435948" symbol="roda"/>
+        <entry filename="D:\\Documents\\Projetos\\S16 Companion\\garmin_painel\\source\\RodaBle.mc" id="9" lineNum="283" parent="globals/RodaBle" pc="268435973" symbol="roda"/>
+        <entry filename="D:\\Documents\\Projetos\\S16 Companion\\garmin_painel\\source\\RodaBle.mc" id="9" lineNum="284" parent="globals/RodaBle" pc="268435999" symbol="roda"/>
+        <entry filename="D:\\Documents\\Projetos\\S16 Companion\\garmin_painel\\source\\RodaBle.mc" id="9" lineNum="285" parent="globals/RodaBle" pc="268436008" symbol="roda"/>
+        <entry filename="D:\\Documents\\Projetos\\S16 Companion\\garmin_painel\\source\\RodaBle.mc" id="9" lineNum="286" parent="globals/RodaBle" pc="268436021" symbol="roda"/>
+        <entry filename="D:\\Documents\\Projetos\\S16 Companion\\garmin_painel\\source\\RodaBle.mc" id="9" lineNum="287" parent="globals/RodaBle" pc="268436030" symbol="roda"/>
+        <entry filename="D:\\Documents\\Projetos\\S16 Companion\\garmin_painel\\source\\RodaBle.mc" id="10" lineNum="247" parent="globals/RodaBle" pc="268436056" symbol="canal"/>
+        <entry filename="D:\\Documents\\Projetos\\S16 Companion\\garmin_painel\\source\\RodaBle.mc" id="10" lineNum="248" parent="globals/RodaBle" pc="268436059" symbol="canal"/>
+        <entry filename="D:\\Documents\\Projetos\\S16 Companion\\garmin_painel\\source\\RodaBle.mc" id="10" lineNum="249" parent="globals/RodaBle" pc="268436076" symbol="canal"/>
+        <entry filename="D:\\Documents\\Projetos\\S16 Companion\\garmin_painel\\source\\RodaBle.mc" id="10" lineNum="250" parent="globals/RodaBle" pc="268436085" symbol="canal"/>
+        <entry filename="D:\\Documents\\Projetos\\S16 Companion\\garmin_painel\\source\\RodaBle.mc" id="10" lineNum="251" parent="globals/RodaBle" pc="268436093" symbol="canal"/>
+        <entry filename="D:\\Documents\\Projetos\\S16 Companion\\garmin_painel\\source\\RodaBle.mc" id="10" lineNum="253" parent="globals/RodaBle" pc="268436105" symbol="canal"/>
+        <entry filename="D:\\Documents\\Projetos\\S16 Companion\\garmin_painel\\source\\RodaBle.mc" id="10" lineNum="254" parent="globals/RodaBle" pc="268436112" symbol="canal"/>
+        <entry filename="D:\\Documents\\Projetos\\S16 Companion\\garmin_painel\\source\\RodaBle.mc" id="10" lineNum="255" parent="globals/RodaBle" pc="268436120" symbol="canal"/>
+        <entry filename="D:\\Documents\\Projetos\\S16 Companion\\garmin_painel\\source\\RodaBle.mc" id="10" lineNum="256" parent="globals/RodaBle" pc="268436132" symbol="canal"/>
+        <entry filename="D:\\Documents\\Projetos\\S16 Companion\\garmin_painel\\source\\RodaBle.mc" id="10" lineNum="257" parent="globals/RodaBle" pc="268436147" symbol="canal"/>
+        <entry filename="D:\\Documents\\Projetos\\S16 Companion\\garmin_painel\\source\\RodaBle.mc" id="10" lineNum="258" parent="globals/RodaBle" pc="268436155" symbol="canal"/>
+        <entry filename="D:\\Documents\\Projetos\\S16 Companion\\garmin_painel\\source\\RodaBle.mc" id="11" lineNum="263" parent="globals/RodaBle" pc="268436168" symbol="u16"/>
+        <entry filename="D:\\Documents\\Projetos\\S16 Companion\\garmin_painel\\source\\RodaBle.mc" id="11" lineNum="264" parent="globals/RodaBle" pc="268436170" symbol="u16"/>
+        <entry filename="D:\\Documents\\Projetos\\S16 Companion\\garmin_painel\\source\\RodaBle.mc" id="12" lineNum="157" parent="globals/RodaBle" pc="268436188" symbol="onScanResults"/>
+        <entry filename="D:\\Documents\\Projetos\\S16 Companion\\garmin_painel\\source\\RodaBle.mc" id="12" lineNum="158" parent="globals/RodaBle" pc="268436191" symbol="onScanResults"/>
+        <entry filename="D:\\Documents\\Projetos\\S16 Companion\\garmin_painel\\source\\RodaBle.mc" id="12" lineNum="159" parent="globals/RodaBle" pc="268436200" symbol="onScanResults"/>
+        <entry filename="D:\\Documents\\Projetos\\S16 Companion\\garmin_painel\\source\\RodaBle.mc" id="12" lineNum="160" parent="globals/RodaBle" pc="268436206" symbol="onScanResults"/>
+        <entry filename="D:\\Documents\\Projetos\\S16 Companion\\garmin_painel\\source\\RodaBle.mc" id="12" lineNum="161" parent="globals/RodaBle" pc="268436210" symbol="onScanResults"/>
+        <entry filename="D:\\Documents\\Projetos\\S16 Companion\\garmin_painel\\source\\RodaBle.mc" id="12" lineNum="162" parent="globals/RodaBle" pc="268436219" symbol="onScanResults"/>
+        <entry filename="D:\\Documents\\Projetos\\S16 Companion\\garmin_painel\\source\\RodaBle.mc" id="12" lineNum="163" parent="globals/RodaBle" pc="268436228" symbol="onScanResults"/>
+        <entry filename="D:\\Documents\\Projetos\\S16 Companion\\garmin_painel\\source\\RodaBle.mc" id="12" lineNum="164" parent="globals/RodaBle" pc="268436254" symbol="onScanResults"/>
+        <entry filename="D:\\Documents\\Projetos\\S16 Companion\\garmin_painel\\source\\RodaBle.mc" id="12" lineNum="166" parent="globals/RodaBle" pc="268436257" symbol="onScanResults"/>
+        <entry filename="D:\\Documents\\Projetos\\S16 Companion\\garmin_painel\\source\\RodaBle.mc" id="12" lineNum="167" parent="globals/RodaBle" pc="268436260" symbol="onScanResults"/>
+        <entry filename="D:\\Documents\\Projetos\\S16 Companion\\garmin_painel\\source\\RodaBle.mc" id="12" lineNum="168" parent="globals/RodaBle" pc="268436280" symbol="onScanResults"/>
+        <entry filename="D:\\Documents\\Projetos\\S16 Companion\\garmin_painel\\source\\RodaBle.mc" id="12" lineNum="169" parent="globals/RodaBle" pc="268436300" symbol="onScanResults"/>
+        <entry filename="D:\\Documents\\Projetos\\S16 Companion\\garmin_painel\\source\\RodaBle.mc" id="12" lineNum="172" parent="globals/RodaBle" pc="268436313" symbol="onScanResults"/>
+        <entry filename="D:\\Documents\\Projetos\\S16 Companion\\garmin_painel\\source\\RodaBle.mc" id="12" lineNum="173" parent="globals/RodaBle" pc="268436318" symbol="onScanResults"/>
+        <entry filename="D:\\Documents\\Projetos\\S16 Companion\\garmin_painel\\source\\RodaBle.mc" id="12" lineNum="175" parent="globals/RodaBle" pc="268436321" symbol="onScanResults"/>
+        <entry filename="D:\\Documents\\Projetos\\S16 Companion\\garmin_painel\\source\\RodaBle.mc" id="12" lineNum="176" parent="globals/RodaBle" pc="268436335" symbol="onScanResults"/>
+        <entry filename="D:\\Documents\\Projetos\\S16 Companion\\garmin_painel\\source\\RodaBle.mc" id="12" lineNum="177" parent="globals/RodaBle" pc="268436344" symbol="onScanResults"/>
+        <entry filename="D:\\Documents\\Projetos\\S16 Companion\\garmin_painel\\source\\RodaBle.mc" id="12" lineNum="178" parent="globals/RodaBle" pc="268436352" symbol="onScanResults"/>
+        <entry filename="D:\\Documents\\Projetos\\S16 Companion\\garmin_painel\\source\\RodaBle.mc" id="12" lineNum="180" parent="globals/RodaBle" pc="268436360" symbol="onScanResults"/>
+        <entry filename="D:\\Documents\\Projetos\\S16 Companion\\garmin_painel\\source\\RodaBle.mc" id="12" lineNum="181" parent="globals/RodaBle" pc="268436381" symbol="onScanResults"/>
+        <entry filename="D:\\Documents\\Projetos\\S16 Companion\\garmin_painel\\source\\RodaBle.mc" id="12" lineNum="182" parent="globals/RodaBle" pc="268436393" symbol="onScanResults"/>
+        <entry filename="D:\\Documents\\Projetos\\S16 Companion\\garmin_painel\\source\\RodaBle.mc" id="12" lineNum="183" parent="globals/RodaBle" pc="268436405" symbol="onScanResults"/>
+        <entry filename="D:\\Documents\\Projetos\\S16 Companion\\garmin_painel\\source\\RodaBle.mc" id="12" lineNum="184" parent="globals/RodaBle" pc="268436409" symbol="onScanResults"/>
+        <entry filename="D:\\Documents\\Projetos\\S16 Companion\\garmin_painel\\source\\RodaBle.mc" id="12" lineNum="186" parent="globals/RodaBle" pc="268436434" symbol="onScanResults"/>
+        <entry filename="D:\\Documents\\Projetos\\S16 Companion\\garmin_painel\\source\\RodaBle.mc" id="12" lineNum="187" parent="globals/RodaBle" pc="268436445" symbol="onScanResults"/>
+        <entry filename="D:\\Documents\\Projetos\\S16 Companion\\garmin_painel\\source\\RodaBle.mc" id="13" lineNum="235" parent="globals/RodaBle" pc="268436447" symbol="onCharacteristicChanged"/>
+        <entry filename="D:\\Documents\\Projetos\\S16 Companion\\garmin_painel\\source\\RodaBle.mc" id="13" lineNum="236" parent="globals/RodaBle" pc="268436449" symbol="onCharacteristicChanged"/>
+        <entry filename="D:\\Documents\\Projetos\\S16 Companion\\garmin_painel\\source\\RodaBle.mc" id="13" lineNum="237" parent="globals/RodaBle" pc="268436484" symbol="onCharacteristicChanged"/>
+        <entry filename="D:\\Documents\\Projetos\\S16 Companion\\garmin_painel\\source\\RodaBle.mc" id="13" lineNum="239" parent="globals/RodaBle" pc="268436485" symbol="onCharacteristicChanged"/>
+        <entry filename="D:\\Documents\\Projetos\\S16 Companion\\garmin_painel\\source\\RodaBle.mc" id="13" lineNum="240" parent="globals/RodaBle" pc="268436530" symbol="onCharacteristicChanged"/>
+        <entry filename="D:\\Documents\\Projetos\\S16 Companion\\garmin_painel\\source\\RodaBle.mc" id="13" lineNum="242" parent="globals/RodaBle" pc="268436542" symbol="onCharacteristicChanged"/>
+        <entry filename="D:\\Documents\\Projetos\\S16 Companion\\garmin_painel\\source\\RodaBle.mc" id="14" lineNum="85" parent="globals/RodaBle" pc="268436554" symbol="bateria"/>
+        <entry filename="D:\\Documents\\Projetos\\S16 Companion\\garmin_painel\\source\\RodaBle.mc" id="14" lineNum="86" parent="globals/RodaBle" pc="268436557" symbol="bateria"/>
+        <entry filename="D:\\Documents\\Projetos\\S16 Companion\\garmin_painel\\source\\RodaBle.mc" id="14" lineNum="87" parent="globals/RodaBle" pc="268436594" symbol="bateria"/>
+        <entry filename="D:\\Documents\\Projetos\\S16 Companion\\garmin_painel\\source\\RodaBle.mc" id="15" lineNum="50" parent="globals/RodaBle" pc="268436621" symbol="iniciar"/>
+        <entry filename="D:\\Documents\\Projetos\\S16 Companion\\garmin_painel\\source\\RodaBle.mc" id="15" lineNum="51" parent="globals/RodaBle" pc="268436624" symbol="iniciar"/>
+        <entry filename="D:\\Documents\\Projetos\\S16 Companion\\garmin_painel\\source\\RodaBle.mc" id="15" lineNum="52" parent="globals/RodaBle" pc="268436642" symbol="iniciar"/>
+        <entry filename="D:\\Documents\\Projetos\\S16 Companion\\garmin_painel\\source\\RodaBle.mc" id="15" lineNum="54" parent="globals/RodaBle" pc="268436656" symbol="iniciar"/>
+        <entry filename="D:\\Documents\\Projetos\\S16 Companion\\garmin_painel\\source\\RodaBle.mc" id="15" lineNum="58" parent="globals/RodaBle" pc="268436737" symbol="iniciar"/>
+        <entry filename="D:\\Documents\\Projetos\\S16 Companion\\garmin_painel\\source\\RodaBle.mc" id="15" lineNum="59" parent="globals/RodaBle" pc="268436750" symbol="iniciar"/>
+        <entry filename="D:\\Documents\\Projetos\\S16 Companion\\garmin_painel\\source\\RodaBle.mc" id="15" lineNum="60" parent="globals/RodaBle" pc="268436754" symbol="iniciar"/>
+        <entry filename="D:\\Documents\\Projetos\\S16 Companion\\garmin_painel\\source\\RodaBle.mc" id="16" lineNum="75" parent="globals/RodaBle" pc="268436778" symbol="temDados"/>
+        <entry filename="D:\\Documents\\Projetos\\S16 Companion\\garmin_painel\\source\\RodaBle.mc" id="16" lineNum="76" parent="globals/RodaBle" pc="268436780" symbol="temDados"/>
+        <entry filename="D:\\Documents\\Projetos\\S16 Companion\\garmin_painel\\source\\RodaBle.mc" id="17" lineNum="220" parent="globals/RodaBle" pc="268436814" symbol="onDescriptorWrite"/>
+        <entry filename="D:\\Documents\\Projetos\\S16 Companion\\garmin_painel\\source\\RodaBle.mc" id="17" lineNum="221" parent="globals/RodaBle" pc="268436816" symbol="onDescriptorWrite"/>
+        <entry filename="D:\\Documents\\Projetos\\S16 Companion\\garmin_painel\\source\\RodaBle.mc" id="17" lineNum="222" parent="globals/RodaBle" pc="268436824" symbol="onDescriptorWrite"/>
+        <entry filename="D:\\Documents\\Projetos\\S16 Companion\\garmin_painel\\source\\RodaBle.mc" id="17" lineNum="223" parent="globals/RodaBle" pc="268436831" symbol="onDescriptorWrite"/>
+        <entry filename="D:\\Documents\\Projetos\\S16 Companion\\garmin_painel\\source\\RodaBle.mc" id="17" lineNum="224" parent="globals/RodaBle" pc="268436859" symbol="onDescriptorWrite"/>
+        <entry filename="D:\\Documents\\Projetos\\S16 Companion\\garmin_painel\\source\\RodaBle.mc" id="17" lineNum="226" parent="globals/RodaBle" pc="268436869" symbol="onDescriptorWrite"/>
+        <entry filename="D:\\Documents\\Projetos\\S16 Companion\\garmin_painel\\source\\RodaBle.mc" id="17" lineNum="228" parent="globals/RodaBle" pc="268436884" symbol="onDescriptorWrite"/>
+        <entry filename="D:\\Documents\\Projetos\\S16 Companion\\garmin_painel\\source\\RodaBle.mc" id="18" lineNum="231" parent="globals/RodaBle" pc="268436896" symbol="onCharacteristicWrite"/>
+        <entry filename="D:\\Documents\\Projetos\\S16 Companion\\garmin_painel\\source\\RodaBle.mc" id="18" lineNum="232" parent="globals/RodaBle" pc="268436898" symbol="onCharacteristicWrite"/>
+        <entry filename="D:\\Documents\\Projetos\\S16 Companion\\garmin_painel\\source\\RodaBle.mc" id="19" lineNum="191" parent="globals/RodaBle" pc="268436907" symbol="onConnectedStateChanged"/>
+        <entry filename="D:\\Documents\\Projetos\\S16 Companion\\garmin_painel\\source\\RodaBle.mc" id="19" lineNum="192" parent="globals/RodaBle" pc="268436910" symbol="onConnectedStateChanged"/>
+        <entry filename="D:\\Documents\\Projetos\\S16 Companion\\garmin_painel\\source\\RodaBle.mc" id="19" lineNum="193" parent="globals/RodaBle" pc="268436918" symbol="onConnectedStateChanged"/>
+        <entry filename="D:\\Documents\\Projetos\\S16 Companion\\garmin_painel\\source\\RodaBle.mc" id="19" lineNum="194" parent="globals/RodaBle" pc="268436926" symbol="onConnectedStateChanged"/>
+        <entry filename="D:\\Documents\\Projetos\\S16 Companion\\garmin_painel\\source\\RodaBle.mc" id="19" lineNum="195" parent="globals/RodaBle" pc="268436934" symbol="onConnectedStateChanged"/>
+        <entry filename="D:\\Documents\\Projetos\\S16 Companion\\garmin_painel\\source\\RodaBle.mc" id="19" lineNum="196" parent="globals/RodaBle" pc="268436942" symbol="onConnectedStateChanged"/>
+        <entry filename="D:\\Documents\\Projetos\\S16 Companion\\garmin_painel\\source\\RodaBle.mc" id="19" lineNum="197" parent="globals/RodaBle" pc="268436958" symbol="onConnectedStateChanged"/>
+        <entry filename="D:\\Documents\\Projetos\\S16 Companion\\garmin_painel\\source\\RodaBle.mc" id="19" lineNum="198" parent="globals/RodaBle" pc="268436985" symbol="onConnectedStateChanged"/>
+        <entry filename="D:\\Documents\\Projetos\\S16 Companion\\garmin_painel\\source\\RodaBle.mc" id="19" lineNum="199" parent="globals/RodaBle" pc="268437017" symbol="onConnectedStateChanged"/>
+        <entry filename="D:\\Documents\\Projetos\\S16 Companion\\garmin_painel\\source\\RodaBle.mc" id="19" lineNum="200" parent="globals/RodaBle" pc="268437023" symbol="onConnectedStateChanged"/>
+        <entry filename="D:\\Documents\\Projetos\\S16 Companion\\garmin_painel\\source\\RodaBle.mc" id="19" lineNum="202" parent="globals/RodaBle" pc="268437038" symbol="onConnectedStateChanged"/>
+        <entry filename="D:\\Documents\\Projetos\\S16 Companion\\garmin_painel\\source\\RodaBle.mc" id="19" lineNum="204" parent="globals/RodaBle" pc="268437047" symbol="onConnectedStateChanged"/>
+        <entry filename="D:\\Documents\\Projetos\\S16 Companion\\garmin_painel\\source\\RodaBle.mc" id="19" lineNum="205" parent="globals/RodaBle" pc="268437063" symbol="onConnectedStateChanged"/>
+        <entry filename="D:\\Documents\\Projetos\\S16 Companion\\garmin_painel\\source\\RodaBle.mc" id="19" lineNum="206" parent="globals/RodaBle" pc="268437071" symbol="onConnectedStateChanged"/>
+        <entry filename="D:\\Documents\\Projetos\\S16 Companion\\garmin_painel\\source\\RodaBle.mc" id="19" lineNum="207" parent="globals/RodaBle" pc="268437086" symbol="onConnectedStateChanged"/>
+        <entry filename="D:\\Documents\\Projetos\\S16 Companion\\garmin_painel\\source\\RodaBle.mc" id="19" lineNum="208" parent="globals/RodaBle" pc="268437090" symbol="onConnectedStateChanged"/>
+        <entry filename="D:\\Documents\\Projetos\\S16 Companion\\garmin_painel\\source\\RodaBle.mc" id="19" lineNum="212" parent="globals/RodaBle" pc="268437115" symbol="onConnectedStateChanged"/>
+        <entry filename="D:\\Documents\\Projetos\\S16 Companion\\garmin_painel\\source\\RodaBle.mc" id="19" lineNum="213" parent="globals/RodaBle" pc="268437123" symbol="onConnectedStateChanged"/>
+        <entry filename="D:\\Documents\\Projetos\\S16 Companion\\garmin_painel\\source\\RodaBle.mc" id="19" lineNum="214" parent="globals/RodaBle" pc="268437131" symbol="onConnectedStateChanged"/>
+        <entry filename="D:\\Documents\\Projetos\\S16 Companion\\garmin_painel\\source\\RodaBle.mc" id="19" lineNum="215" parent="globals/RodaBle" pc="268437139" symbol="onConnectedStateChanged"/>
+        <entry filename="D:\\Documents\\Projetos\\S16 Companion\\garmin_painel\\source\\RodaBle.mc" id="19" lineNum="217" parent="globals/RodaBle" pc="268437151" symbol="onConnectedStateChanged"/>
+        <entry filename="D:\\Documents\\Projetos\\S16 Companion\\garmin_painel\\source\\RodaBle.mc" id="20" lineNum="91" parent="globals/RodaBle" pc="268437163" symbol="tick"/>
+        <entry filename="D:\\Documents\\Projetos\\S16 Companion\\garmin_painel\\source\\RodaBle.mc" id="20" lineNum="92" parent="globals/RodaBle" pc="268437166" symbol="tick"/>
+        <entry filename="D:\\Documents\\Projetos\\S16 Companion\\garmin_painel\\source\\RodaBle.mc" id="20" lineNum="93" parent="globals/RodaBle" pc="268437184" symbol="tick"/>
+        <entry filename="D:\\Documents\\Projetos\\S16 Companion\\garmin_painel\\source\\RodaBle.mc" id="20" lineNum="95" parent="globals/RodaBle" pc="268437185" symbol="tick"/>
+        <entry filename="D:\\Documents\\Projetos\\S16 Companion\\garmin_painel\\source\\RodaBle.mc" id="20" lineNum="97" parent="globals/RodaBle" pc="268437197" symbol="tick"/>
+        <entry filename="D:\\Documents\\Projetos\\S16 Companion\\garmin_painel\\source\\RodaBle.mc" id="20" lineNum="98" parent="globals/RodaBle" pc="268437206" symbol="tick"/>
+        <entry filename="D:\\Documents\\Projetos\\S16 Companion\\garmin_painel\\source\\RodaBle.mc" id="20" lineNum="99" parent="globals/RodaBle" pc="268437231" symbol="tick"/>
+        <entry filename="D:\\Documents\\Projetos\\S16 Companion\\garmin_painel\\source\\RodaBle.mc" id="20" lineNum="100" parent="globals/RodaBle" pc="268437238" symbol="tick"/>
+        <entry filename="D:\\Documents\\Projetos\\S16 Companion\\garmin_painel\\source\\RodaBle.mc" id="20" lineNum="102" parent="globals/RodaBle" pc="268437239" symbol="tick"/>
+        <entry filename="D:\\Documents\\Projetos\\S16 Companion\\garmin_painel\\source\\RodaBle.mc" id="20" lineNum="103" parent="globals/RodaBle" pc="268437254" symbol="tick"/>
+        <entry filename="D:\\Documents\\Projetos\\S16 Companion\\garmin_painel\\source\\RodaBle.mc" id="20" lineNum="105" parent="globals/RodaBle" pc="268437262" symbol="tick"/>
+        <entry filename="D:\\Documents\\Projetos\\S16 Companion\\garmin_painel\\source\\RodaBle.mc" id="20" lineNum="106" parent="globals/RodaBle" pc="268437287" symbol="tick"/>
+        <entry filename="D:\\Documents\\Projetos\\S16 Companion\\garmin_painel\\source\\RodaBle.mc" id="21" lineNum="128" parent="globals/RodaBle" pc="268437295" symbol="largarRoda"/>
+        <entry filename="D:\\Documents\\Projetos\\S16 Companion\\garmin_painel\\source\\RodaBle.mc" id="21" lineNum="129" parent="globals/RodaBle" pc="268437298" symbol="largarRoda"/>
+        <entry filename="D:\\Documents\\Projetos\\S16 Companion\\garmin_painel\\source\\RodaBle.mc" id="21" lineNum="130" parent="globals/RodaBle" pc="268437310" symbol="largarRoda"/>
+        <entry filename="D:\\Documents\\Projetos\\S16 Companion\\garmin_painel\\source\\RodaBle.mc" id="21" lineNum="131" parent="globals/RodaBle" pc="268437319" symbol="largarRoda"/>
+        <entry filename="D:\\Documents\\Projetos\\S16 Companion\\garmin_painel\\source\\RodaBle.mc" id="21" lineNum="133" parent="globals/RodaBle" pc="268437338" symbol="largarRoda"/>
+        <entry filename="D:\\Documents\\Projetos\\S16 Companion\\garmin_painel\\source\\RodaBle.mc" id="21" lineNum="134" parent="globals/RodaBle" pc="268437346" symbol="largarRoda"/>
+        <entry filename="D:\\Documents\\Projetos\\S16 Companion\\garmin_painel\\source\\RodaBle.mc" id="21" lineNum="136" parent="globals/RodaBle" pc="268437354" symbol="largarRoda"/>
+        <entry filename="D:\\Documents\\Projetos\\S16 Companion\\garmin_painel\\source\\RodaBle.mc" id="21" lineNum="137" parent="globals/RodaBle" pc="268437363" symbol="largarRoda"/>
+        <entry filename="D:\\Documents\\Projetos\\S16 Companion\\garmin_painel\\source\\RodaBle.mc" id="21" lineNum="139" parent="globals/RodaBle" pc="268437384" symbol="largarRoda"/>
+        <entry filename="D:\\Documents\\Projetos\\S16 Companion\\garmin_painel\\source\\RodaBle.mc" id="21" lineNum="141" parent="globals/RodaBle" pc="268437393" symbol="largarRoda"/>
+        <entry filename="D:\\Documents\\Projetos\\S16 Companion\\garmin_painel\\source\\RodaBle.mc" id="21" lineNum="142" parent="globals/RodaBle" pc="268437401" symbol="largarRoda"/>
+        <entry filename="D:\\Documents\\Projetos\\S16 Companion\\garmin_painel\\source\\RodaBle.mc" id="21" lineNum="143" parent="globals/RodaBle" pc="268437416" symbol="largarRoda"/>
+        <entry filename="D:\\Documents\\Projetos\\S16 Companion\\garmin_painel\\source\\RodaBle.mc" id="22" lineNum="44" parent="globals/RodaBle" pc="268437428" symbol="initialize"/>
+        <entry filename="D:\\Documents\\Projetos\\S16 Companion\\garmin_painel\\source\\RodaBle.mc" id="22" lineNum="45" parent="globals/RodaBle" pc="268437430" symbol="initialize"/>
+        <entry filename="D:\\Documents\\Projetos\\S16 Companion\\garmin_painel\\source\\RodaBle.mc" id="22" lineNum="46" parent="globals/RodaBle" pc="268437442" symbol="initialize"/>
+        <entry filename="D:\\Documents\\Projetos\\S16 Companion\\garmin_painel\\source\\RodaBle.mc" id="22" lineNum="47" parent="globals/RodaBle" pc="268437466" symbol="initialize"/>
+        <entry filename="D:\\Documents\\Projetos\\S16 Companion\\garmin_painel\\source\\RodaBle.mc" id="23" lineNum="110" parent="globals/RodaBle" pc="268437491" symbol="hello"/>
+        <entry filename="D:\\Documents\\Projetos\\S16 Companion\\garmin_painel\\source\\RodaBle.mc" id="23" lineNum="111" parent="globals/RodaBle" pc="268437494" symbol="hello"/>
+        <entry filename="D:\\Documents\\Projetos\\S16 Companion\\garmin_painel\\source\\RodaBle.mc" id="23" lineNum="112" parent="globals/RodaBle" pc="268437511" symbol="hello"/>
+        <entry filename="D:\\Documents\\Projetos\\S16 Companion\\garmin_painel\\source\\RodaBle.mc" id="23" lineNum="115" parent="globals/RodaBle" pc="268437512" symbol="hello"/>
+        <entry filename="D:\\Documents\\Projetos\\S16 Companion\\garmin_painel\\source\\RodaBle.mc" id="23" lineNum="117" parent="globals/RodaBle" pc="268437519" symbol="hello"/>
+        <entry filename="D:\\Documents\\Projetos\\S16 Companion\\garmin_painel\\source\\RodaBle.mc" id="23" lineNum="118" parent="globals/RodaBle" pc="268437548" symbol="hello"/>
+        <entry filename="D:\\Documents\\Projetos\\S16 Companion\\garmin_painel\\source\\RodaBle.mc" id="23" lineNum="119" parent="globals/RodaBle" pc="268437556" symbol="hello"/>
+        <entry filename="D:\\Documents\\Projetos\\S16 Companion\\garmin_painel\\source\\RodaBle.mc" id="23" lineNum="120" parent="globals/RodaBle" pc="268437573" symbol="hello"/>
+        <entry filename="D:\\Documents\\Projetos\\S16 Companion\\garmin_painel\\source\\RodaBle.mc" id="23" lineNum="121" parent="globals/RodaBle" pc="268437583" symbol="hello"/>
+        <entry filename="D:\\Documents\\Projetos\\S16 Companion\\garmin_painel\\source\\RodaBle.mc" id="23" lineNum="123" parent="globals/RodaBle" pc="268437596" symbol="hello"/>
+        <entry filename="D:\\Documents\\Projetos\\S16 Companion\\garmin_painel\\source\\RodaBle.mc" id="23" lineNum="124" parent="globals/RodaBle" pc="268437600" symbol="hello"/>
+        <entry filename="D:\\Documents\\Projetos\\S16 Companion\\garmin_painel\\source\\S16PainelApp.mc" id="24" lineNum="32" parent="globals/S16PainelApp" pc="268437612" symbol="onStart"/>
+        <entry filename="D:\\Documents\\Projetos\\S16 Companion\\garmin_painel\\source\\S16PainelApp.mc" id="24" lineNum="33" parent="globals/S16PainelApp" pc="268437614" symbol="onStart"/>
+        <entry filename="D:\\Documents\\Projetos\\S16 Companion\\garmin_painel\\source\\S16PainelApp.mc" id="24" lineNum="34" parent="globals/S16PainelApp" pc="268437639" symbol="onStart"/>
+        <entry filename="D:\\Documents\\Projetos\\S16 Companion\\garmin_painel\\source\\S16PainelApp.mc" id="25" lineNum="43" parent="globals/S16PainelApp" pc="268437652" symbol="getInitialView"/>
+        <entry filename="D:\\Documents\\Projetos\\S16 Companion\\garmin_painel\\source\\S16PainelApp.mc" id="25" lineNum="44" parent="globals/S16PainelApp" pc="268437654" symbol="getInitialView"/>
+        <entry filename="D:\\Documents\\Projetos\\S16 Companion\\garmin_painel\\source\\S16PainelApp.mc" id="26" lineNum="28" parent="globals/S16PainelApp" pc="268437680" symbol="initialize"/>
+        <entry filename="D:\\Documents\\Projetos\\S16 Companion\\garmin_painel\\source\\S16PainelApp.mc" id="26" lineNum="29" parent="globals/S16PainelApp" pc="268437682" symbol="initialize"/>
+        <entry filename="D:\\Documents\\Projetos\\S16 Companion\\garmin_painel\\source\\S16PainelApp.mc" id="27" lineNum="37" parent="globals/S16PainelApp" pc="268437695" symbol="onStop"/>
+        <entry filename="D:\\Documents\\Projetos\\S16 Companion\\garmin_painel\\source\\S16PainelApp.mc" id="27" lineNum="38" parent="globals/S16PainelApp" pc="268437697" symbol="onStop"/>
+        <entry filename="D:\\Documents\\Projetos\\S16 Companion\\garmin_painel\\source\\S16PainelApp.mc" id="27" lineNum="39" parent="globals/S16PainelApp" pc="268437706" symbol="onStop"/>
+        <entry filename="D:\\Documents\\Projetos\\S16 Companion\\garmin_painel\\source\\PainelView.mc" id="28" lineNum="78" parent="globals/PainelView" pc="268437719" symbol="corPwm"/>
+        <entry filename="D:\\Documents\\Projetos\\S16 Companion\\garmin_painel\\source\\PainelView.mc" id="28" lineNum="79" parent="globals/PainelView" pc="268437721" symbol="corPwm"/>
+        <entry filename="D:\\Documents\\Projetos\\S16 Companion\\garmin_painel\\source\\PainelView.mc" id="28" lineNum="79" parent="globals/PainelView" pc="268437729" symbol="corPwm"/>
+        <entry filename="D:\\Documents\\Projetos\\S16 Companion\\garmin_painel\\source\\PainelView.mc" id="28" lineNum="80" parent="globals/PainelView" pc="268437734" symbol="corPwm"/>
+        <entry filename="D:\\Documents\\Projetos\\S16 Companion\\garmin_painel\\source\\PainelView.mc" id="28" lineNum="80" parent="globals/PainelView" pc="268437742" symbol="corPwm"/>
+        <entry filename="D:\\Documents\\Projetos\\S16 Companion\\garmin_painel\\source\\PainelView.mc" id="28" lineNum="81" parent="globals/PainelView" pc="268437748" symbol="corPwm"/>
+        <entry filename="D:\\Documents\\Projetos\\S16 Companion\\garmin_painel\\source\\PainelView.mc" id="28" lineNum="81" parent="globals/PainelView" pc="268437756" symbol="corPwm"/>
+        <entry filename="D:\\Documents\\Projetos\\S16 Companion\\garmin_painel\\source\\PainelView.mc" id="28" lineNum="82" parent="globals/PainelView" pc="268437762" symbol="corPwm"/>
+        <entry filename="D:\\Documents\\Projetos\\S16 Companion\\garmin_painel\\source\\PainelView.mc" id="29" lineNum="117" parent="globals/PainelView" pc="268437768" symbol="cheio"/>
+        <entry filename="D:\\Documents\\Projetos\\S16 Companion\\garmin_painel\\source\\PainelView.mc" id="29" lineNum="118" parent="globals/PainelView" pc="268437771" symbol="cheio"/>
+        <entry filename="D:\\Documents\\Projetos\\S16 Companion\\garmin_painel\\source\\PainelView.mc" id="29" lineNum="119" parent="globals/PainelView" pc="268437780" symbol="cheio"/>
+        <entry filename="D:\\Documents\\Projetos\\S16 Companion\\garmin_painel\\source\\PainelView.mc" id="29" lineNum="120" parent="globals/PainelView" pc="268437808" symbol="cheio"/>
+        <entry filename="D:\\Documents\\Projetos\\S16 Companion\\garmin_painel\\source\\PainelView.mc" id="29" lineNum="123" parent="globals/PainelView" pc="268437829" symbol="cheio"/>
+        <entry filename="D:\\Documents\\Projetos\\S16 Companion\\garmin_painel\\source\\PainelView.mc" id="29" lineNum="124" parent="globals/PainelView" pc="268437865" symbol="cheio"/>
+        <entry filename="D:\\Documents\\Projetos\\S16 Companion\\garmin_painel\\source\\PainelView.mc" id="29" lineNum="125" parent="globals/PainelView" pc="268437879" symbol="cheio"/>
+        <entry filename="D:\\Documents\\Projetos\\S16 Companion\\garmin_painel\\source\\PainelView.mc" id="29" lineNum="126" parent="globals/PainelView" pc="268437895" symbol="cheio"/>
+        <entry filename="D:\\Documents\\Projetos\\S16 Companion\\garmin_painel\\source\\PainelView.mc" id="29" lineNum="127" parent="globals/PainelView" pc="268437912" symbol="cheio"/>
+        <entry filename="D:\\Documents\\Projetos\\S16 Companion\\garmin_painel\\source\\PainelView.mc" id="29" lineNum="128" parent="globals/PainelView" pc="268437951" symbol="cheio"/>
+        <entry filename="D:\\Documents\\Projetos\\S16 Companion\\garmin_painel\\source\\PainelView.mc" id="29" lineNum="129" parent="globals/PainelView" pc="268437970" symbol="cheio"/>
+        <entry filename="D:\\Documents\\Projetos\\S16 Companion\\garmin_painel\\source\\PainelView.mc" id="29" lineNum="130" parent="globals/PainelView" pc="268437975" symbol="cheio"/>
+        <entry filename="D:\\Documents\\Projetos\\S16 Companion\\garmin_painel\\source\\PainelView.mc" id="29" lineNum="131" parent="globals/PainelView" pc="268437984" symbol="cheio"/>
+        <entry filename="D:\\Documents\\Projetos\\S16 Companion\\garmin_painel\\source\\PainelView.mc" id="29" lineNum="132" parent="globals/PainelView" pc="268438032" symbol="cheio"/>
+        <entry filename="D:\\Documents\\Projetos\\S16 Companion\\garmin_painel\\source\\PainelView.mc" id="29" lineNum="136" parent="globals/PainelView" pc="268438085" symbol="cheio"/>
+        <entry filename="D:\\Documents\\Projetos\\S16 Companion\\garmin_painel\\source\\PainelView.mc" id="29" lineNum="137" parent="globals/PainelView" pc="268438095" symbol="cheio"/>
+        <entry filename="D:\\Documents\\Projetos\\S16 Companion\\garmin_painel\\source\\PainelView.mc" id="29" lineNum="138" parent="globals/PainelView" pc="268438102" symbol="cheio"/>
+        <entry filename="D:\\Documents\\Projetos\\S16 Companion\\garmin_painel\\source\\PainelView.mc" id="29" lineNum="139" parent="globals/PainelView" pc="268438109" symbol="cheio"/>
+        <entry filename="D:\\Documents\\Projetos\\S16 Companion\\garmin_painel\\source\\PainelView.mc" id="29" lineNum="140" parent="globals/PainelView" pc="268438121" symbol="cheio"/>
+        <entry filename="D:\\Documents\\Projetos\\S16 Companion\\garmin_painel\\source\\PainelView.mc" id="29" lineNum="141" parent="globals/PainelView" pc="268438132" symbol="cheio"/>
+        <entry filename="D:\\Documents\\Projetos\\S16 Companion\\garmin_painel\\source\\PainelView.mc" id="29" lineNum="142" parent="globals/PainelView" pc="268438142" symbol="cheio"/>
+        <entry filename="D:\\Documents\\Projetos\\S16 Companion\\garmin_painel\\source\\PainelView.mc" id="29" lineNum="143" parent="globals/PainelView" pc="268438153" symbol="cheio"/>
+        <entry filename="D:\\Documents\\Projetos\\S16 Companion\\garmin_painel\\source\\PainelView.mc" id="29" lineNum="144" parent="globals/PainelView" pc="268438201" symbol="cheio"/>
+        <entry filename="D:\\Documents\\Projetos\\S16 Companion\\garmin_painel\\source\\PainelView.mc" id="29" lineNum="146" parent="globals/PainelView" pc="268438236" symbol="cheio"/>
+        <entry filename="D:\\Documents\\Projetos\\S16 Companion\\garmin_painel\\source\\PainelView.mc" id="29" lineNum="149" parent="globals/PainelView" pc="268438248" symbol="cheio"/>
+        <entry filename="D:\\Documents\\Projetos\\S16 Companion\\garmin_painel\\source\\PainelView.mc" id="29" lineNum="150" parent="globals/PainelView" pc="268438265" symbol="cheio"/>
+        <entry filename="D:\\Documents\\Projetos\\S16 Companion\\garmin_painel\\source\\PainelView.mc" id="29" lineNum="152" parent="globals/PainelView" pc="268438324" symbol="cheio"/>
+        <entry filename="D:\\Documents\\Projetos\\S16 Companion\\garmin_painel\\source\\PainelView.mc" id="29" lineNum="153" parent="globals/PainelView" pc="268438341" symbol="cheio"/>
+        <entry filename="D:\\Documents\\Projetos\\S16 Companion\\garmin_painel\\source\\PainelView.mc" id="29" lineNum="154" parent="globals/PainelView" pc="268438387" symbol="cheio"/>
+        <entry filename="D:\\Documents\\Projetos\\S16 Companion\\garmin_painel\\source\\PainelView.mc" id="29" lineNum="156" parent="globals/PainelView" pc="268438415" symbol="cheio"/>
+        <entry filename="D:\\Documents\\Projetos\\S16 Companion\\garmin_painel\\source\\PainelView.mc" id="29" lineNum="157" parent="globals/PainelView" pc="268438437" symbol="cheio"/>
+        <entry filename="D:\\Documents\\Projetos\\S16 Companion\\garmin_painel\\source\\PainelView.mc" id="29" lineNum="161" parent="globals/PainelView" pc="268438485" symbol="cheio"/>
+        <entry filename="D:\\Documents\\Projetos\\S16 Companion\\garmin_painel\\source\\PainelView.mc" id="29" lineNum="162" parent="globals/PainelView" pc="268438502" symbol="cheio"/>
+        <entry filename="D:\\Documents\\Projetos\\S16 Companion\\garmin_painel\\source\\PainelView.mc" id="29" lineNum="163" parent="globals/PainelView" pc="268438518" symbol="cheio"/>
+        <entry filename="D:\\Documents\\Projetos\\S16 Companion\\garmin_painel\\source\\PainelView.mc" id="29" lineNum="165" parent="globals/PainelView" pc="268438586" symbol="cheio"/>
+        <entry filename="D:\\Documents\\Projetos\\S16 Companion\\garmin_painel\\source\\PainelView.mc" id="29" lineNum="166" parent="globals/PainelView" pc="268438603" symbol="cheio"/>
+        <entry filename="D:\\Documents\\Projetos\\S16 Companion\\garmin_painel\\source\\PainelView.mc" id="29" lineNum="167" parent="globals/PainelView" pc="268438619" symbol="cheio"/>
+        <entry filename="D:\\Documents\\Projetos\\S16 Companion\\garmin_painel\\source\\PainelView.mc" id="29" lineNum="169" parent="globals/PainelView" pc="268438702" symbol="cheio"/>
+        <entry filename="D:\\Documents\\Projetos\\S16 Companion\\garmin_painel\\source\\PainelView.mc" id="29" lineNum="170" parent="globals/PainelView" pc="268438711" symbol="cheio"/>
+        <entry filename="D:\\Documents\\Projetos\\S16 Companion\\garmin_painel\\source\\PainelView.mc" id="29" lineNum="171" parent="globals/PainelView" pc="268438728" symbol="cheio"/>
+        <entry filename="D:\\Documents\\Projetos\\S16 Companion\\garmin_painel\\source\\PainelView.mc" id="29" lineNum="175" parent="globals/PainelView" pc="268438752" symbol="cheio"/>
+        <entry filename="D:\\Documents\\Projetos\\S16 Companion\\garmin_painel\\source\\PainelView.mc" id="29" lineNum="176" parent="globals/PainelView" pc="268438759" symbol="cheio"/>
+        <entry filename="D:\\Documents\\Projetos\\S16 Companion\\garmin_painel\\source\\PainelView.mc" id="29" lineNum="177" parent="globals/PainelView" pc="268438772" symbol="cheio"/>
+        <entry filename="D:\\Documents\\Projetos\\S16 Companion\\garmin_painel\\source\\PainelView.mc" id="29" lineNum="178" parent="globals/PainelView" pc="268438779" symbol="cheio"/>
+        <entry filename="D:\\Documents\\Projetos\\S16 Companion\\garmin_painel\\source\\PainelView.mc" id="29" lineNum="179" parent="globals/PainelView" pc="268438826" symbol="cheio"/>
+        <entry filename="D:\\Documents\\Projetos\\S16 Companion\\garmin_painel\\source\\PainelView.mc" id="29" lineNum="180" parent="globals/PainelView" pc="268438913" symbol="cheio"/>
+        <entry filename="D:\\Documents\\Projetos\\S16 Companion\\garmin_painel\\source\\PainelView.mc" id="29" lineNum="182" parent="globals/PainelView" pc="268439020" symbol="cheio"/>
+        <entry filename="D:\\Documents\\Projetos\\S16 Companion\\garmin_painel\\source\\PainelView.mc" id="29" lineNum="183" parent="globals/PainelView" pc="268439089" symbol="cheio"/>
+        <entry filename="D:\\Documents\\Projetos\\S16 Companion\\garmin_painel\\source\\PainelView.mc" id="29" lineNum="184" parent="globals/PainelView" pc="268439123" symbol="cheio"/>
+        <entry filename="D:\\Documents\\Projetos\\S16 Companion\\garmin_painel\\source\\PainelView.mc" id="29" lineNum="185" parent="globals/PainelView" pc="268439176" symbol="cheio"/>
+        <entry filename="D:\\Documents\\Projetos\\S16 Companion\\garmin_painel\\source\\PainelView.mc" id="30" lineNum="102" parent="globals/PainelView" pc="268439231" symbol="compacto"/>
+        <entry filename="D:\\Documents\\Projetos\\S16 Companion\\garmin_painel\\source\\PainelView.mc" id="30" lineNum="103" parent="globals/PainelView" pc="268439234" symbol="compacto"/>
+        <entry filename="D:\\Documents\\Projetos\\S16 Companion\\garmin_painel\\source\\PainelView.mc" id="30" lineNum="104" parent="globals/PainelView" pc="268439243" symbol="compacto"/>
+        <entry filename="D:\\Documents\\Projetos\\S16 Companion\\garmin_painel\\source\\PainelView.mc" id="30" lineNum="105" parent="globals/PainelView" pc="268439260" symbol="compacto"/>
+        <entry filename="D:\\Documents\\Projetos\\S16 Companion\\garmin_painel\\source\\PainelView.mc" id="30" lineNum="107" parent="globals/PainelView" pc="268439316" symbol="compacto"/>
+        <entry filename="D:\\Documents\\Projetos\\S16 Companion\\garmin_painel\\source\\PainelView.mc" id="30" lineNum="108" parent="globals/PainelView" pc="268439344" symbol="compacto"/>
+        <entry filename="D:\\Documents\\Projetos\\S16 Companion\\garmin_painel\\source\\PainelView.mc" id="30" lineNum="109" parent="globals/PainelView" pc="268439366" symbol="compacto"/>
+        <entry filename="D:\\Documents\\Projetos\\S16 Companion\\garmin_painel\\source\\PainelView.mc" id="30" lineNum="110" parent="globals/PainelView" pc="268439411" symbol="compacto"/>
+        <entry filename="D:\\Documents\\Projetos\\S16 Companion\\garmin_painel\\source\\PainelView.mc" id="30" lineNum="111" parent="globals/PainelView" pc="268439428" symbol="compacto"/>
+        <entry filename="D:\\Documents\\Projetos\\S16 Companion\\garmin_painel\\source\\PainelView.mc" id="30" lineNum="112" parent="globals/PainelView" pc="268439433" symbol="compacto"/>
+        <entry filename="D:\\Documents\\Projetos\\S16 Companion\\garmin_painel\\source\\PainelView.mc" id="31" lineNum="42" parent="globals/PainelView" pc="268439466" symbol="compute"/>
+        <entry filename="D:\\Documents\\Projetos\\S16 Companion\\garmin_painel\\source\\PainelView.mc" id="31" lineNum="43" parent="globals/PainelView" pc="268439469" symbol="compute"/>
+        <entry filename="D:\\Documents\\Projetos\\S16 Companion\\garmin_painel\\source\\PainelView.mc" id="31" lineNum="44" parent="globals/PainelView" pc="268439482" symbol="compute"/>
+        <entry filename="D:\\Documents\\Projetos\\S16 Companion\\garmin_painel\\source\\PainelView.mc" id="31" lineNum="45" parent="globals/PainelView" pc="268439488" symbol="compute"/>
+        <entry filename="D:\\Documents\\Projetos\\S16 Companion\\garmin_painel\\source\\PainelView.mc" id="31" lineNum="47" parent="globals/PainelView" pc="268439490" symbol="compute"/>
+        <entry filename="D:\\Documents\\Projetos\\S16 Companion\\garmin_painel\\source\\PainelView.mc" id="31" lineNum="48" parent="globals/PainelView" pc="268439498" symbol="compute"/>
+        <entry filename="D:\\Documents\\Projetos\\S16 Companion\\garmin_painel\\source\\PainelView.mc" id="31" lineNum="49" parent="globals/PainelView" pc="268439508" symbol="compute"/>
+        <entry filename="D:\\Documents\\Projetos\\S16 Companion\\garmin_painel\\source\\PainelView.mc" id="31" lineNum="50" parent="globals/PainelView" pc="268439531" symbol="compute"/>
+        <entry filename="D:\\Documents\\Projetos\\S16 Companion\\garmin_painel\\source\\PainelView.mc" id="31" lineNum="51" parent="globals/PainelView" pc="268439551" symbol="compute"/>
+        <entry filename="D:\\Documents\\Projetos\\S16 Companion\\garmin_painel\\source\\PainelView.mc" id="31" lineNum="52" parent="globals/PainelView" pc="268439567" symbol="compute"/>
+        <entry filename="D:\\Documents\\Projetos\\S16 Companion\\garmin_painel\\source\\PainelView.mc" id="31" lineNum="53" parent="globals/PainelView" pc="268439587" symbol="compute"/>
+        <entry filename="D:\\Documents\\Projetos\\S16 Companion\\garmin_painel\\source\\PainelView.mc" id="31" lineNum="54" parent="globals/PainelView" pc="268439607" symbol="compute"/>
+        <entry filename="D:\\Documents\\Projetos\\S16 Companion\\garmin_painel\\source\\PainelView.mc" id="31" lineNum="55" parent="globals/PainelView" pc="268439628" symbol="compute"/>
+        <entry filename="D:\\Documents\\Projetos\\S16 Companion\\garmin_painel\\source\\PainelView.mc" id="31" lineNum="56" parent="globals/PainelView" pc="268439654" symbol="compute"/>
+        <entry filename="D:\\Documents\\Projetos\\S16 Companion\\garmin_painel\\source\\PainelView.mc" id="31" lineNum="57" parent="globals/PainelView" pc="268439666" symbol="compute"/>
+        <entry filename="D:\\Documents\\Projetos\\S16 Companion\\garmin_painel\\source\\PainelView.mc" id="31" lineNum="58" parent="globals/PainelView" pc="268439692" symbol="compute"/>
+        <entry filename="D:\\Documents\\Projetos\\S16 Companion\\garmin_painel\\source\\PainelView.mc" id="31" lineNum="59" parent="globals/PainelView" pc="268439707" symbol="compute"/>
+        <entry filename="D:\\Documents\\Projetos\\S16 Companion\\garmin_painel\\source\\PainelView.mc" id="31" lineNum="60" parent="globals/PainelView" pc="268439726" symbol="compute"/>
+        <entry filename="D:\\Documents\\Projetos\\S16 Companion\\garmin_painel\\source\\PainelView.mc" id="31" lineNum="63" parent="globals/PainelView" pc="268439745" symbol="compute"/>
+        <entry filename="D:\\Documents\\Projetos\\S16 Companion\\garmin_painel\\source\\PainelView.mc" id="31" lineNum="64" parent="globals/PainelView" pc="268439778" symbol="compute"/>
+        <entry filename="D:\\Documents\\Projetos\\S16 Companion\\garmin_painel\\source\\PainelView.mc" id="31" lineNum="65" parent="globals/PainelView" pc="268439789" symbol="compute"/>
+        <entry filename="D:\\Documents\\Projetos\\S16 Companion\\garmin_painel\\source\\PainelView.mc" id="31" lineNum="66" parent="globals/PainelView" pc="268439798" symbol="compute"/>
+        <entry filename="D:\\Documents\\Projetos\\S16 Companion\\garmin_painel\\source\\PainelView.mc" id="31" lineNum="68" parent="globals/PainelView" pc="268439817" symbol="compute"/>
+        <entry filename="D:\\Documents\\Projetos\\S16 Companion\\garmin_painel\\source\\PainelView.mc" id="31" lineNum="69" parent="globals/PainelView" pc="268439832" symbol="compute"/>
+        <entry filename="D:\\Documents\\Projetos\\S16 Companion\\garmin_painel\\source\\PainelView.mc" id="31" lineNum="70" parent="globals/PainelView" pc="268439845" symbol="compute"/>
+        <entry filename="D:\\Documents\\Projetos\\S16 Companion\\garmin_painel\\source\\PainelView.mc" id="31" lineNum="73" parent="globals/PainelView" pc="268439864" symbol="compute"/>
+        <entry filename="D:\\Documents\\Projetos\\S16 Companion\\garmin_painel\\source\\PainelView.mc" id="32" lineNum="188" parent="globals/PainelView" pc="268439866" symbol="caixa"/>
+        <entry filename="D:\\Documents\\Projetos\\S16 Companion\\garmin_painel\\source\\PainelView.mc" id="32" lineNum="189" parent="globals/PainelView" pc="268439868" symbol="caixa"/>
+        <entry filename="D:\\Documents\\Projetos\\S16 Companion\\garmin_painel\\source\\PainelView.mc" id="32" lineNum="190" parent="globals/PainelView" pc="268439884" symbol="caixa"/>
+        <entry filename="D:\\Documents\\Projetos\\S16 Companion\\garmin_painel\\source\\PainelView.mc" id="32" lineNum="191" parent="globals/PainelView" pc="268439916" symbol="caixa"/>
+        <entry filename="D:\\Documents\\Projetos\\S16 Companion\\garmin_painel\\source\\PainelView.mc" id="32" lineNum="192" parent="globals/PainelView" pc="268439933" symbol="caixa"/>
+        <entry filename="D:\\Documents\\Projetos\\S16 Companion\\garmin_painel\\source\\PainelView.mc" id="32" lineNum="193" parent="globals/PainelView" pc="268439958" symbol="caixa"/>
+        <entry filename="D:\\Documents\\Projetos\\S16 Companion\\garmin_painel\\source\\PainelView.mc" id="32" lineNum="194" parent="globals/PainelView" pc="268439976" symbol="caixa"/>
+        <entry filename="D:\\Documents\\Projetos\\S16 Companion\\garmin_painel\\source\\PainelView.mc" id="32" lineNum="196" parent="globals/PainelView" pc="268440003" symbol="caixa"/>
+        <entry filename="D:\\Documents\\Projetos\\S16 Companion\\garmin_painel\\source\\PainelView.mc" id="32" lineNum="197" parent="globals/PainelView" pc="268440020" symbol="caixa"/>
+        <entry filename="D:\\Documents\\Projetos\\S16 Companion\\garmin_painel\\source\\PainelView.mc" id="33" lineNum="26" parent="globals/PainelView" pc="268440056" symbol="initialize"/>
+        <entry filename="D:\\Documents\\Projetos\\S16 Companion\\garmin_painel\\source\\PainelView.mc" id="33" lineNum="27" parent="globals/PainelView" pc="268440058" symbol="initialize"/>
+        <entry filename="D:\\Documents\\Projetos\\S16 Companion\\garmin_painel\\source\\PainelView.mc" id="33" lineNum="28" parent="globals/PainelView" pc="268440070" symbol="initialize"/>
+        <entry filename="D:\\Documents\\Projetos\\S16 Companion\\garmin_painel\\source\\PainelView.mc" id="33" lineNum="29" parent="globals/PainelView" pc="268440117" symbol="initialize"/>
+        <entry filename="D:\\Documents\\Projetos\\S16 Companion\\garmin_painel\\source\\PainelView.mc" id="33" lineNum="30" parent="globals/PainelView" pc="268440165" symbol="initialize"/>
+        <entry filename="D:\\Documents\\Projetos\\S16 Companion\\garmin_painel\\source\\PainelView.mc" id="33" lineNum="31" parent="globals/PainelView" pc="268440213" symbol="initialize"/>
+        <entry filename="D:\\Documents\\Projetos\\S16 Companion\\garmin_painel\\source\\PainelView.mc" id="33" lineNum="32" parent="globals/PainelView" pc="268440261" symbol="initialize"/>
+        <entry filename="D:\\Documents\\Projetos\\S16 Companion\\garmin_painel\\source\\PainelView.mc" id="33" lineNum="33" parent="globals/PainelView" pc="268440309" symbol="initialize"/>
+        <entry filename="D:\\Documents\\Projetos\\S16 Companion\\garmin_painel\\source\\PainelView.mc" id="33" lineNum="34" parent="globals/PainelView" pc="268440357" symbol="initialize"/>
+        <entry filename="D:\\Documents\\Projetos\\S16 Companion\\garmin_painel\\source\\PainelView.mc" id="33" lineNum="35" parent="globals/PainelView" pc="268440405" symbol="initialize"/>
+        <entry filename="D:\\Documents\\Projetos\\S16 Companion\\garmin_painel\\source\\PainelView.mc" id="33" lineNum="36" parent="globals/PainelView" pc="268440453" symbol="initialize"/>
+        <entry filename="D:\\Documents\\Projetos\\S16 Companion\\garmin_painel\\source\\PainelView.mc" id="33" lineNum="37" parent="globals/PainelView" pc="268440501" symbol="initialize"/>
+        <entry filename="D:\\Documents\\Projetos\\S16 Companion\\garmin_painel\\source\\PainelView.mc" id="33" lineNum="38" parent="globals/PainelView" pc="268440549" symbol="initialize"/>
+        <entry filename="D:\\Documents\\Projetos\\S16 Companion\\garmin_painel\\source\\PainelView.mc" id="34" lineNum="85" parent="globals/PainelView" pc="268440598" symbol="onUpdate"/>
+        <entry filename="D:\\Documents\\Projetos\\S16 Companion\\garmin_painel\\source\\PainelView.mc" id="34" lineNum="86" parent="globals/PainelView" pc="268440601" symbol="onUpdate"/>
+        <entry filename="D:\\Documents\\Projetos\\S16 Companion\\garmin_painel\\source\\PainelView.mc" id="34" lineNum="87" parent="globals/PainelView" pc="268440614" symbol="onUpdate"/>
+        <entry filename="D:\\Documents\\Projetos\\S16 Companion\\garmin_painel\\source\\PainelView.mc" id="34" lineNum="88" parent="globals/PainelView" pc="268440623" symbol="onUpdate"/>
+        <entry filename="D:\\Documents\\Projetos\\S16 Companion\\garmin_painel\\source\\PainelView.mc" id="34" lineNum="89" parent="globals/PainelView" pc="268440632" symbol="onUpdate"/>
+        <entry filename="D:\\Documents\\Projetos\\S16 Companion\\garmin_painel\\source\\PainelView.mc" id="34" lineNum="90" parent="globals/PainelView" pc="268440648" symbol="onUpdate"/>
+        <entry filename="D:\\Documents\\Projetos\\S16 Companion\\garmin_painel\\source\\PainelView.mc" id="34" lineNum="91" parent="globals/PainelView" pc="268440656" symbol="onUpdate"/>
+        <entry filename="D:\\Documents\\Projetos\\S16 Companion\\garmin_painel\\source\\PainelView.mc" id="34" lineNum="92" parent="globals/PainelView" pc="268440662" symbol="onUpdate"/>
+        <entry filename="D:\\Documents\\Projetos\\S16 Companion\\garmin_painel\\source\\PainelView.mc" id="34" lineNum="94" parent="globals/PainelView" pc="268440663" symbol="onUpdate"/>
+        <entry filename="D:\\Documents\\Projetos\\S16 Companion\\garmin_painel\\source\\PainelView.mc" id="34" lineNum="95" parent="globals/PainelView" pc="268440672" symbol="onUpdate"/>
+        <entry filename="D:\\Documents\\Projetos\\S16 Companion\\garmin_painel\\source\\PainelView.mc" id="34" lineNum="97" parent="globals/PainelView" pc="268440690" symbol="onUpdate"/>
+    </pcToLineNum>
+    <symbolTable>
+        <entry id="8388639" module="true" symbol="Graphics"/>
+        <entry field="true" id="46" symbol="vel"/>
+        <entry field="true" id="33" symbol="radarEstado"/>
+        <entry field="true" id="17" symbol="escrevendo"/>
+        <entry id="8" method="true" symbol="bateria"/>
+        <entry field="true" id="52" symbol="fBateria"/>
+        <entry id="8388632" method="true" symbol="&lt;init&gt;"/>
+        <entry id="8389849" symbol="units"/>
+        <entry field="true" id="32" symbol="quandoCanal"/>
+        <entry field="true" id="47" symbol="ble"/>
+        <entry id="51" method="true" symbol="corPwm"/>
+        <entry id="48" method="true" symbol="caixa"/>
+        <entry field="true" id="15" symbol="dispositivo"/>
+        <entry field="true" id="39" symbol="tempMotor"/>
+        <entry field="true" id="22" symbol="helloUltimo"/>
+        <entry field="true" id="8388611" module="true" symbol="Toybox"/>
+        <entry field="true" id="55" symbol="fPwm"/>
+        <entry field="true" id="14" symbol="corrente"/>
+        <entry id="8391256" method="true" symbol="onScanResults"/>
+        <entry id="50" method="true" symbol="compacto"/>
+        <entry field="true" id="67" symbol="AppName"/>
+        <entry id="35" method="true" symbol="roda"/>
+        <entry field="true" id="56" symbol="fPwmMax"/>
+        <entry id="8391262" method="true" symbol="onDescriptorWrite"/>
+        <entry id="4" module="true" symbol="globals/Rez/Strings"/>
+        <entry field="true" id="10" symbol="candidato"/>
+        <entry id="8388631" module="true" symbol="Activity"/>
+        <entry field="true" id="70" symbol="uKmh"/>
+        <entry id="8388648" module="true" symbol="WatchUi"/>
+        <entry id="2" module="true" symbol="globals/Rez"/>
+        <entry id="8391340" symbol="descriptors"/>
+        <entry id="5" object="true" symbol="PainelView"/>
+        <entry field="true" id="44" symbol="tripKm"/>
+        <entry field="true" id="61" symbol="fVel"/>
+        <entry id="8389124" method="true" symbol="onUpdate"/>
+        <entry id="6" object="true" symbol="RodaBle"/>
+        <entry field="true" id="43" symbol="totalKm"/>
+        <entry field="true" id="58" symbol="fTempMotorMax"/>
+        <entry id="8391263" method="true" symbol="onCharacteristicChanged"/>
+        <entry field="true" id="73" symbol="uW"/>
+        <entry field="true" id="72" symbol="uV"/>
+        <entry field="true" id="36" symbol="svc"/>
+        <entry field="true" id="69" symbol="uC"/>
+        <entry field="true" id="68" symbol="uA"/>
+        <entry id="8388771" module="true" object="true" symbol="Drawables"/>
+        <entry id="8391258" method="true" symbol="onConnectedStateChanged"/>
+        <entry field="true" id="19" symbol="freio"/>
+        <entry id="8389275" method="true" symbol="getApp"/>
+        <entry field="true" id="63" symbol="pwmMax"/>
+        <entry id="45" method="true" symbol="u16"/>
+        <entry id="24" method="true" symbol="largarRoda"/>
+        <entry id="8389137" method="true" symbol="compute"/>
+        <entry field="true" id="62" symbol="fVelMax"/>
+        <entry field="true" id="59" symbol="fTempPlaca"/>
+        <entry field="true" id="25" symbol="limite"/>
+        <entry field="true" id="21" symbol="helloDesde"/>
+        <entry id="28" method="true" symbol="parar"/>
+        <entry id="9" method="true" symbol="canal"/>
+        <entry id="42" method="true" symbol="tick"/>
+        <entry field="true" id="64" symbol="tempMotorMax"/>
+        <entry field="true" id="29" symbol="pisca"/>
+        <entry id="8391335" symbol="writeType"/>
+        <entry id="3" module="true" symbol="globals/Rez/Drawables"/>
+        <entry field="true" id="31" symbol="quandoA9"/>
+        <entry field="true" id="71" symbol="uPct"/>
+        <entry field="true" id="16" symbol="ehC3"/>
+        <entry field="true" id="27" symbol="nome"/>
+        <entry id="8388644" module="true" symbol="System"/>
+        <entry id="8391257" method="true" symbol="onProfileRegister"/>
+        <entry id="8388769" module="true" object="true" symbol="Rez"/>
+        <entry field="true" id="65" symbol="velMax"/>
+        <entry field="true" id="18" symbol="estado"/>
+        <entry id="20" method="true" symbol="hello"/>
+        <entry field="true" id="26" symbol="maxRoda"/>
+        <entry id="8388640" module="true" symbol="Lang"/>
+        <entry field="true" id="66" symbol="LauncherIcon"/>
+        <entry id="8388610" symbol="statics"/>
+        <entry field="true" id="60" symbol="fTensao"/>
+        <entry id="8389350" module="true" symbol="globals"/>
+        <entry id="8391334" symbol="uuid"/>
+        <entry id="8388770" module="true" object="true" symbol="Strings"/>
+        <entry id="8391193" module="true" symbol="BluetoothLowEnergy"/>
+        <entry id="8388702" method="true" symbol="initialize"/>
+        <entry field="true" id="40" symbol="tempPlaca"/>
+        <entry id="8389279" method="true" symbol="onStart"/>
+        <entry id="8389780" module="true" symbol="FitContributor"/>
+        <entry id="8389280" method="true" symbol="getInitialView"/>
+        <entry id="8389281" method="true" symbol="onStop"/>
+        <entry id="37" method="true" symbol="temCanal"/>
+        <entry id="7" object="true" symbol="S16PainelApp"/>
+        <entry id="8389847" symbol="mesgType"/>
+        <entry id="23" method="true" symbol="iniciar"/>
+        <entry id="8391341" symbol="characteristics"/>
+        <entry field="true" id="30" symbol="pwm"/>
+        <entry field="true" id="34" symbol="rejeitados"/>
+        <entry field="true" id="54" symbol="fPotencia"/>
+        <entry field="true" id="41" symbol="tensao"/>
+        <entry field="true" id="11" symbol="caracteristica"/>
+        <entry field="true" id="57" symbol="fTempMotor"/>
+        <entry id="49" method="true" symbol="cheio"/>
+        <entry field="true" id="13" symbol="conectado"/>
+        <entry id="8391260" method="true" symbol="onCharacteristicWrite"/>
+        <entry field="true" id="12" symbol="chr"/>
+        <entry id="8388635" module="true" symbol="Application"/>
+        <entry field="true" id="53" symbol="fCorrente"/>
+        <entry id="38" method="true" symbol="temDados"/>
+    </symbolTable>
+    <localVars>
+        <entry endPc="268435629" name="e" stackId="1" startPc="268435624"/>
+        <entry arg="true" endPc="268435697" name="uuid" stackId="1" startPc="268435632"/>
+        <entry arg="true" endPc="268435697" name="status" stackId="2" startPc="268435632"/>
+        <entry arg="true" endPc="268436055" name="v" stackId="1" startPc="268435698"/>
+        <entry endPc="268436054" name="tipo" stackId="2" startPc="268435701"/>
+        <entry endPc="268435896" name="c" stackId="3" startPc="268435717"/>
+        <entry arg="true" endPc="268436167" name="v" stackId="1" startPc="268436056"/>
+        <entry endPc="268436166" name="tipo" stackId="2" startPc="268436059"/>
+        <entry arg="true" endPc="268436187" name="v" stackId="1" startPc="268436168"/>
+        <entry arg="true" endPc="268436187" name="i" stackId="2" startPc="268436168"/>
+        <entry arg="true" endPc="268436446" name="resultados" stackId="1" startPc="268436188"/>
+        <entry endPc="268436445" name="obj" stackId="2" startPc="268436191"/>
+        <entry endPc="268436445" name="r" stackId="3" startPc="268436206"/>
+        <entry endPc="268436445" name="n" stackId="4" startPc="268436206"/>
+        <entry endPc="268436445" name="ja" stackId="5" startPc="268436206"/>
+        <entry endPc="268436312" name="i" stackId="6" startPc="268436280"/>
+        <entry endPc="268436432" name="e" stackId="7" startPc="268436405"/>
+        <entry arg="true" endPc="268436553" name="characteristic" stackId="1" startPc="268436447"/>
+        <entry arg="true" endPc="268436553" name="v" stackId="2" startPc="268436447"/>
+        <entry endPc="268436620" name="b" stackId="1" startPc="268436557"/>
+        <entry endPc="268436775" name="e" stackId="1" startPc="268436750"/>
+        <entry arg="true" endPc="268436895" name="descriptor" stackId="1" startPc="268436814"/>
+        <entry arg="true" endPc="268436895" name="status" stackId="2" startPc="268436814"/>
+        <entry arg="true" endPc="268436906" name="characteristic" stackId="1" startPc="268436896"/>
+        <entry arg="true" endPc="268436906" name="status" stackId="2" startPc="268436896"/>
+        <entry arg="true" endPc="268437162" name="device" stackId="1" startPc="268436907"/>
+        <entry arg="true" endPc="268437162" name="state" stackId="2" startPc="268436907"/>
+        <entry endPc="268437114" name="s" stackId="3" startPc="268436918"/>
+        <entry endPc="268437114" name="c" stackId="4" startPc="268436918"/>
+        <entry endPc="268437114" name="d" stackId="5" startPc="268436918"/>
+        <entry endPc="268437113" name="e" stackId="6" startPc="268437086"/>
+        <entry endPc="268437293" name="agora" stackId="1" startPc="268437166"/>
+        <entry endPc="268437391" name="e" stackId="1" startPc="268437384"/>
+        <entry endPc="268437610" name="p" stackId="1" startPc="268437494"/>
+        <entry endPc="268437609" name="e" stackId="2" startPc="268437596"/>
+        <entry arg="true" endPc="268437651" name="state" stackId="1" startPc="268437612"/>
+        <entry arg="true" endPc="268437718" name="state" stackId="1" startPc="268437695"/>
+        <entry arg="true" endPc="268437767" name="p" stackId="1" startPc="268437719"/>
+        <entry arg="true" endPc="268439230" name="dc" stackId="1" startPc="268437768"/>
+        <entry arg="true" endPc="268439230" name="b" stackId="2" startPc="268437768"/>
+        <entry arg="true" endPc="268439230" name="w" stackId="3" startPc="268437768"/>
+        <entry arg="true" endPc="268439230" name="h" stackId="4" startPc="268437768"/>
+        <entry endPc="268439229" name="ok" stackId="5" startPc="268437771"/>
+        <entry endPc="268439229" name="p" stackId="6" startPc="268437771"/>
+        <entry endPc="268439229" name="piscaFase" stackId="7" startPc="268437771"/>
+        <entry endPc="268439229" name="cor" stackId="8" startPc="268437771"/>
+        <entry endPc="268439229" name="txt" stackId="9" startPc="268437771"/>
+        <entry endPc="268438084" name="bat" stackId="10" startPc="268437975"/>
+        <entry endPc="268439229" name="r" stackId="11" startPc="268437771"/>
+        <entry endPc="268439229" name="cx" stackId="12" startPc="268437771"/>
+        <entry endPc="268439229" name="cy" stackId="13" startPc="268437771"/>
+        <entry endPc="268438235" name="i" stackId="14" startPc="268438132"/>
+        <entry endPc="268438225" name="nivel" stackId="15" startPc="268438132"/>
+        <entry endPc="268438225" name="a0" stackId="16" startPc="268438132"/>
+        <entry endPc="268439229" name="lim" stackId="17" startPc="268437771"/>
+        <entry endPc="268439229" name="y0" stackId="18" startPc="268437771"/>
+        <entry endPc="268439229" name="lh" stackId="19" startPc="268437771"/>
+        <entry endPc="268439229" name="cw" stackId="20" startPc="268437771"/>
+        <entry endPc="268439229" name="tm" stackId="21" startPc="268437771"/>
+        <entry arg="true" endPc="268439465" name="dc" stackId="1" startPc="268439231"/>
+        <entry arg="true" endPc="268439465" name="b" stackId="2" startPc="268439231"/>
+        <entry arg="true" endPc="268439465" name="w" stackId="3" startPc="268439231"/>
+        <entry arg="true" endPc="268439465" name="h" stackId="4" startPc="268439231"/>
+        <entry endPc="268439464" name="ok" stackId="5" startPc="268439234"/>
+        <entry endPc="268439464" name="p" stackId="6" startPc="268439234"/>
+        <entry arg="true" endPc="268439865" name="info" stackId="1" startPc="268439466"/>
+        <entry endPc="268439865" name="b" stackId="2" startPc="268439469"/>
+        <entry endPc="268439863" name="p" stackId="3" startPc="268439508"/>
+        <entry arg="true" endPc="268440055" name="dc" stackId="1" startPc="268439866"/>
+        <entry arg="true" endPc="268440055" name="x" stackId="2" startPc="268439866"/>
+        <entry arg="true" endPc="268440055" name="y" stackId="3" startPc="268439866"/>
+        <entry arg="true" endPc="268440055" name="cw" stackId="4" startPc="268439866"/>
+        <entry arg="true" endPc="268440055" name="ch" stackId="5" startPc="268439866"/>
+        <entry arg="true" endPc="268440055" name="rotulo" stackId="6" startPc="268439866"/>
+        <entry arg="true" endPc="268440055" name="valor" stackId="7" startPc="268439866"/>
+        <entry arg="true" endPc="268440055" name="extra" stackId="8" startPc="268439866"/>
+        <entry arg="true" endPc="268440707" name="dc" stackId="1" startPc="268440598"/>
+        <entry endPc="268440706" name="b" stackId="2" startPc="268440601"/>
+        <entry endPc="268440706" name="w" stackId="3" startPc="268440601"/>
+        <entry endPc="268440706" name="h" stackId="4" startPc="268440601"/>
+    </localVars>
+    <deviceInfo deviceVersion="3d0fb192a2cf01699aefd0f384af3f527e5885bd" partNumber="006-B4169-00"/>
+    <annotations>
+        <annotationEntry annotation="initialized" class="Strings" module="globals/Rez" symbol="uA"/>
+        <annotationEntry annotation="initialized" class="Drawables" module="globals/Rez" symbol="LauncherIcon"/>
+        <annotationEntry annotation="initialized" class="Strings" module="globals/Rez" symbol="uKmh"/>
+        <annotationEntry annotation="initialized" class="Strings" module="globals/Rez" symbol="uC"/>
+        <annotationEntry annotation="initialized" class="Strings" module="globals/Rez" symbol="fTempMotorMax"/>
+        <annotationEntry annotation="initialized" class="Strings" module="globals/Rez" symbol="uPct"/>
+        <annotationEntry annotation="initialized" class="Strings" module="globals/Rez" symbol="AppName"/>
+        <annotationEntry annotation="initialized" class="Strings" module="globals/Rez" symbol="fTempMotor"/>
+        <annotationEntry annotation="initialized" class="Strings" module="globals/Rez" symbol="fVelMax"/>
+        <annotationEntry annotation="initialized" class="Strings" module="globals/Rez" symbol="fPwm"/>
+        <annotationEntry annotation="initialized" class="Strings" module="globals/Rez" symbol="uW"/>
+        <annotationEntry annotation="initialized" class="Strings" module="globals/Rez" symbol="uV"/>
+        <annotationEntry annotation="initialized" class="Strings" module="globals/Rez" symbol="fTempPlaca"/>
+        <annotationEntry annotation="initialized" class="Strings" module="globals/Rez" symbol="fTensao"/>
+        <annotationEntry annotation="initialized" class="Strings" module="globals/Rez" symbol="fPwmMax"/>
+        <annotationEntry annotation="initialized" class="Strings" module="globals/Rez" symbol="fCorrente"/>
+        <annotationEntry annotation="initialized" class="Strings" module="globals/Rez" symbol="fPotencia"/>
+        <annotationEntry annotation="initialized" class="Strings" module="globals/Rez" symbol="fVel"/>
+        <annotationEntry annotation="initialized" class="Strings" module="globals/Rez" symbol="fBateria"/>
+    </annotations>
+    <dataEntryOffsetMappings>
+        <dataEntry label="globals" offset="49" parentId="" symbolId="globals" type="module"/>
+        <dataEntry label="globals/RodaBle" offset="125" parentId="globals" symbolId="RodaBle" type="class"/>
+        <dataEntry label="globals/Rez" offset="574" parentId="globals" symbolId="Rez" type="module"/>
+        <dataEntry label="globals/S16PainelApp" offset="618" parentId="globals" symbolId="S16PainelApp" type="class"/>
+        <dataEntry label="globals/PainelView" offset="698" parentId="globals" symbolId="PainelView" type="class"/>
+        <dataEntry label="globals/Rez/Drawables" offset="922" parentId="Rez" symbolId="Drawables" type="module"/>
+        <dataEntry label="globals/Rez/Strings" offset="957" parentId="Rez" symbolId="Strings" type="module"/>
+    </dataEntryOffsetMappings>
+    <functions>
+        <functionEntry accessMode="public" endPc="268435477" name="getApp" startPc="268435457">
+            <documentation/>
+        </functionEntry>
+        <functionEntry accessMode="public" endPc="268435498" name="&lt;init&gt;" parent="RodaBle" startPc="268435478">
+            <documentation/>
+        </functionEntry>
+        <functionEntry accessMode="public" endPc="268435518" name="&lt;init&gt;" parent="Rez" startPc="268435499">
+            <documentation/>
+        </functionEntry>
+        <functionEntry accessMode="public" endPc="268435530" name="&lt;init&gt;" parent="S16PainelApp" startPc="268435519">
+            <documentation/>
+        </functionEntry>
+        <functionEntry accessMode="public" endPc="268435542" name="&lt;init&gt;" parent="PainelView" startPc="268435531">
+            <documentation/>
+        </functionEntry>
+        <functionEntry accessMode="public" endPc="268435578" name="temCanal" parent="RodaBle" startPc="268435543">
+            <documentation/>
+        </functionEntry>
+        <functionEntry accessMode="public" endPc="268435631" name="parar" parent="RodaBle" startPc="268435579">
+            <documentation/>
+        </functionEntry>
+        <functionEntry accessMode="public" endPc="268435697" name="onProfileRegister" parent="RodaBle" startPc="268435632">
+            <param id="uuid"/>
+            <param id="status"/>
+            <documentation/>
+        </functionEntry>
+        <functionEntry accessMode="public" endPc="268436055" name="roda" parent="RodaBle" startPc="268435698">
+            <param id="v"/>
+            <documentation/>
+        </functionEntry>
+        <functionEntry accessMode="public" endPc="268436167" name="canal" parent="RodaBle" startPc="268436056">
+            <param id="v"/>
+            <documentation/>
+        </functionEntry>
+        <functionEntry accessMode="public" endPc="268436187" name="u16" parent="RodaBle" startPc="268436168">
+            <param id="v"/>
+            <param id="i"/>
+            <documentation/>
+        </functionEntry>
+        <functionEntry accessMode="public" endPc="268436446" name="onScanResults" parent="RodaBle" startPc="268436188">
+            <param id="resultados"/>
+            <documentation/>
+        </functionEntry>
+        <functionEntry accessMode="public" endPc="268436553" name="onCharacteristicChanged" parent="RodaBle" startPc="268436447">
+            <param id="characteristic"/>
+            <param id="v"/>
+            <documentation/>
+        </functionEntry>
+        <functionEntry accessMode="public" endPc="268436620" name="bateria" parent="RodaBle" startPc="268436554">
+            <documentation/>
+        </functionEntry>
+        <functionEntry accessMode="public" endPc="268436777" name="iniciar" parent="RodaBle" startPc="268436621">
+            <documentation/>
+        </functionEntry>
+        <functionEntry accessMode="public" endPc="268436813" name="temDados" parent="RodaBle" startPc="268436778">
+            <documentation/>
+        </functionEntry>
+        <functionEntry accessMode="public" endPc="268436895" name="onDescriptorWrite" parent="RodaBle" startPc="268436814">
+            <param id="descriptor"/>
+            <param id="status"/>
+            <documentation/>
+        </functionEntry>
+        <functionEntry accessMode="public" endPc="268436906" name="onCharacteristicWrite" parent="RodaBle" startPc="268436896">
+            <param id="characteristic"/>
+            <param id="status"/>
+            <documentation/>
+        </functionEntry>
+        <functionEntry accessMode="public" endPc="268437162" name="onConnectedStateChanged" parent="RodaBle" startPc="268436907">
+            <param id="device"/>
+            <param id="state"/>
+            <documentation/>
+        </functionEntry>
+        <functionEntry accessMode="public" endPc="268437294" name="tick" parent="RodaBle" startPc="268437163">
+            <documentation/>
+        </functionEntry>
+        <functionEntry accessMode="public" endPc="268437427" name="largarRoda" parent="RodaBle" startPc="268437295">
+            <documentation/>
+        </functionEntry>
+        <functionEntry accessMode="public" endPc="268437490" name="initialize" parent="RodaBle" startPc="268437428">
+            <documentation/>
+        </functionEntry>
+        <functionEntry accessMode="public" endPc="268437611" name="hello" parent="RodaBle" startPc="268437491">
+            <documentation/>
+        </functionEntry>
+        <functionEntry accessMode="public" name="&lt;init&gt;" parent="Drawables">
+            <documentation/>
+        </functionEntry>
+        <functionEntry accessMode="public" name="&lt;init&gt;" parent="Strings">
+            <documentation/>
+        </functionEntry>
+        <functionEntry accessMode="public" endPc="268437651" name="onStart" parent="S16PainelApp" startPc="268437612">
+            <param id="state"/>
+            <documentation/>
+        </functionEntry>
+        <functionEntry accessMode="public" endPc="268437679" name="getInitialView" parent="S16PainelApp" startPc="268437652">
+            <documentation/>
+        </functionEntry>
+        <functionEntry accessMode="public" endPc="268437694" name="initialize" parent="S16PainelApp" startPc="268437680">
+            <documentation/>
+        </functionEntry>
+        <functionEntry accessMode="public" endPc="268437718" name="onStop" parent="S16PainelApp" startPc="268437695">
+            <param id="state"/>
+            <documentation/>
+        </functionEntry>
+        <functionEntry accessMode="public" endPc="268437767" name="corPwm" parent="PainelView" startPc="268437719">
+            <param id="p"/>
+            <documentation/>
+        </functionEntry>
+        <functionEntry accessMode="public" endPc="268439230" name="cheio" parent="PainelView" startPc="268437768">
+            <param id="dc"/>
+            <param id="b"/>
+            <param id="w"/>
+            <param id="h"/>
+            <documentation/>
+        </functionEntry>
+        <functionEntry accessMode="public" endPc="268439465" name="compacto" parent="PainelView" startPc="268439231">
+            <param id="dc"/>
+            <param id="b"/>
+            <param id="w"/>
+            <param id="h"/>
+            <documentation/>
+        </functionEntry>
+        <functionEntry accessMode="public" endPc="268439865" name="compute" parent="PainelView" startPc="268439466">
+            <param id="info"/>
+            <documentation/>
+        </functionEntry>
+        <functionEntry accessMode="public" endPc="268440055" name="caixa" parent="PainelView" startPc="268439866">
+            <param id="dc"/>
+            <param id="x"/>
+            <param id="y"/>
+            <param id="cw"/>
+            <param id="ch"/>
+            <param id="rotulo"/>
+            <param id="valor"/>
+            <param id="extra"/>
+            <documentation/>
+        </functionEntry>
+        <functionEntry accessMode="public" endPc="268440597" name="initialize" parent="PainelView" startPc="268440056">
+            <documentation/>
+        </functionEntry>
+        <functionEntry accessMode="public" endPc="268440707" name="onUpdate" parent="PainelView" startPc="268440598">
+            <param id="dc"/>
+            <documentation/>
+        </functionEntry>
+    </functions>
+</debugInfo>

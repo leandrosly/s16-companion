@@ -1,4 +1,4 @@
-// VERSAO: c3v2-202612152215
+// VERSAO: c3v2-202612202250
 /*
   =====================================================================
    PONTE C3 v2 - S16 Companion: ponte BLE + radio 433 + luz de freio + fitas + SOM
@@ -174,7 +174,7 @@ struct Ev {
   }
 };
 
-static const char* VERSAO = "c3v2-202612152215";
+static const char* VERSAO = "c3v2-202612202250";
 
 // ================= Configuracao (muda pelo Serial: "NOME = valor"; salva na flash) =================
 static String NAME_FILTER = "KS";
@@ -316,6 +316,9 @@ struct WheelData {
   float voltage = 0, speed = 0, current = 0;
   int pwm = -1;
   uint32_t lastUpdate = 0;
+  float socPack[2] = {-1, -1};          // % de cada pack pelo BMS (-1 = ainda nao chegou)
+  float tempPack[2] = {-100, -100};     // C: maior sensor confiavel de cada pack (-100 = nao chegou)
+  uint32_t bmsQuando = 0;
 } wd;
 
 // Ha quanto tempo nao chega dado da roda (copia o lastUpdate ANTES do millis(): o
@@ -348,6 +351,38 @@ static int findIdxByLocal(NimBLECharacteristic* lc) {
   return -1;
 }
 
+// Temperatura de um pack: a maior entre os sensores, descartando o que estiver mais de 8 C acima da
+// mediana (o T1 do pack 2 da S16 ja ficou parado em ~46 C; mesma regra do display e do app)
+static float tempConfiavel(const float* t, int n) {
+  float v[8]; int k = 0;
+  for (int i = 0; i < n && k < 8; i++) if (t[i] > -30 && t[i] < 100) v[k++] = t[i];
+  if (k == 0) return -100;
+  float o[8]; memcpy(o, v, sizeof(float) * k);
+  for (int i = 1; i < k; i++) for (int j = i; j > 0 && o[j - 1] > o[j]; j--) { float x = o[j]; o[j] = o[j - 1]; o[j - 1] = x; }
+  float med = (k % 2) ? o[k / 2] : (o[k / 2 - 1] + o[k / 2]) / 2;
+  float mx = -100;
+  for (int i = 0; i < k; i++) if ((k < 3 || v[i] <= med + 8) && v[i] > mx) mx = v[i];
+  return mx;
+}
+
+// BMS de cada pack (F1 = pack 1, F2 = pack 2), quadro longo: [17]=D0 [21]=celulas, depois as tensoes,
+// [base]=quantos sensores, as temperaturas (0,1 K), e 4 bytes depois vem o % (0,1 %) - igual ao app
+static void bmsFrame(const uint8_t* d, size_t len) {
+  if (len <= 20 || d[17] != 0xD0) return;
+  int n = d[21] > 24 ? 24 : d[21];
+  size_t base = 22 + 2 * n;
+  if (len < base + 1) return;
+  int nt = d[base] > 8 ? 8 : d[base];
+  size_t depois = base + 1 + 2 * nt;
+  if (len < depois + 6) return;
+  int k = d[16] == 0xF1 ? 0 : 1;
+  float t[8]; int m = 0;
+  for (int i = 0; i < nt; i++) { uint16_t r = u16(d, base + 1 + 2 * i); if (r) t[m++] = (r - 2731) / 10.0f; }
+  wd.socPack[k] = u16(d, depois + 4) / 10.0f;
+  wd.tempPack[k] = tempConfiavel(t, m);
+  wd.bmsQuando = millis();
+}
+
 static void parseFrame(const uint8_t* d, size_t len) {
   if (len < 20 || d[0] != 0xAA || d[1] != 0x55) return;
   switch (d[16]) {
@@ -360,6 +395,10 @@ static void parseFrame(const uint8_t* d, size_t len) {
       break;
     case 0xF5:
       wd.pwm = d[15];
+      break;
+    case 0xF1:
+    case 0xF2:
+      bmsFrame(d, len);
       break;
   }
 }
@@ -454,15 +493,30 @@ class LocalChrCB : public NimBLECharacteristicCallbacks {
   }
 } localChrCB;
 
+// intervalo pedido aos apps (unidades de 1,25 ms) e tempo de queda (unidades de 10 ms)
+static const uint16_t APP_INTERVALO_MIN = 24;   // 30 ms
+static const uint16_t APP_INTERVALO_MAX = 40;   // 50 ms
+static const uint16_t APP_TIMEOUT       = 400;  // 4 s
 class ServerCB : public NimBLEServerCallbacks {
-  void onConnect(NimBLEServer*, NimBLEConnInfo& info) override {
+  void onConnect(NimBLEServer* s, NimBLEConnInfo& info) override {
     if (appConns == 0) phoneMtu = 247;
     appConns++;
     phoneConnT = millis();
-    Serial.printf("App conectou: %s (handle %u) - %d conectado(s)\n",
-                  info.getAddress().toString().c_str(), info.getConnHandle(), appConns);
-    Ev::add("app conectou %s (%d)", info.getAddress().toString().c_str(), appConns);
+    Serial.printf("App conectou: %s (handle %u) - %d conectado(s) | intervalo %.1f ms, latencia %u, timeout %u ms\n",
+                  info.getAddress().toString().c_str(), info.getConnHandle(), appConns,
+                  info.getConnInterval() * 1.25f, info.getConnLatency(), info.getConnTimeout() * 10);
+    Ev::add("app conectou %s (%d) %.1fms", info.getAddress().toString().c_str(), appConns, info.getConnInterval() * 1.25f);
+    // Com roda + display + celular + Garmin + controle + radar, intervalos curtos (7,5-15 ms) nao cabem na
+    // agenda do radio e as conexoes comecam a cair por tempo (0x208). Pede 30-50 ms a todo app que chegar
+    // mais apressado: sobra para os dados (a roda manda ~10 quadros/s) e alivia o radio.
+    if (info.getConnInterval() < APP_INTERVALO_MIN)
+      s->updateConnParams(info.getConnHandle(), APP_INTERVALO_MIN, APP_INTERVALO_MAX, 0, APP_TIMEOUT);
     advDirty = true;
+  }
+  void onConnParamsUpdate(NimBLEConnInfo& info) override {
+    Serial.printf("App %s: intervalo agora %.1f ms, latencia %u, timeout %u ms\n",
+                  info.getAddress().toString().c_str(), info.getConnInterval() * 1.25f,
+                  info.getConnLatency(), info.getConnTimeout() * 10);
   }
   void onDisconnect(NimBLEServer*, NimBLEConnInfo& info, int reason) override {
     if (appConns > 0) appConns--;
@@ -2068,6 +2122,35 @@ static void ledLoop() {
 // radar -> display/app: AA 55 07 [n] [dist m][vel km/h] x ate 6 (mais perto primeiro) ... EE 53 31 36
 //                  e   AA 55 08 [n] [id][dist m][vel km/h] x ate 4 (com o id: o app usa para o bipe "falta X s")
 // manda a cada pacote novo do radar (ate ~7/s com veiculo) e uma vez quando fica livre
+// BMS -> app/Garmin (o Garmin so le quadros de 20 bytes, entao nao ve o BMS da roda direto):
+//   AA 55 09 [3] % medio [4] % pack1 [5] % pack2 [6] temp max+40 [7] temp pack1+40 [8] temp pack2+40
+//   (255 = nao chegou) ... EE 53 31 36 - a cada 3 s, para quem esta no canal (menos o display, que le o BMS)
+static void bmsCanal() {
+  static uint32_t tUlt = 0;
+  if (millis() - tUlt < 3000 || wd.bmsQuando == 0 || canalQtd() == 0) return;
+  tUlt = millis();
+  NimBLECharacteristic* lc = nullptr;
+  for (auto& mp : maps) if (mp.isMain) lc = mp.local;
+  if (!lc) return;
+  uint8_t p[20] = {0xAA, 0x55, 0x09};
+  float soma = 0; int ns = 0; float tmax = -100;
+  for (int i = 0; i < 2; i++) {
+    float s = wd.socPack[i], t = wd.tempPack[i];
+    p[4 + i] = s >= 0 ? (uint8_t)(s + 0.5f) : 255;
+    p[7 + i] = t > -40 ? (uint8_t)(t + 40.5f) : 255;
+    if (s >= 0) { soma += s; ns++; }
+    if (t > tmax) tmax = t;
+  }
+  p[3] = ns ? (uint8_t)(soma / ns + 0.5f) : 255;
+  p[6] = tmax > -40 ? (uint8_t)(tmax + 40.5f) : 255;
+  memcpy(p + 16, C3_MARCA, 4);
+  for (int i = 0; i < MAX_CANAL; i++) {
+    uint16_t h = canalHandles[i];
+    if (h == BLE_HS_CONN_HANDLE_NONE || h == displayHandle) continue;
+    lc->notify(p, sizeof(p), h);
+  }
+}
+
 static void radarCanal() {
   static uint8_t ultN = 0xFF, ultD[6], ultV[6];
   uint8_t n = radarConectado() ? radarN : 0;
@@ -2151,6 +2234,7 @@ void loop() {
   ctrlLoop();                  // controle BLE de dedo
   radarLoop();                 // radar traseiro
   radarCanal();                // veiculos do radar -> display/app
+  bmsCanal();                  // % e temperatura dos packs -> app/Garmin
   ledLoop();
   delay(1);
 }

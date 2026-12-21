@@ -1,0 +1,2450 @@
+[ @file = "D:\Documents\Projetos\S16 Companion\garmin_painel\source\PainelView.mc"; @line = 2; @symbol_importdef<0> = [Toybox,2,7,13]; @symbol_importdef<1> = [Activity,2,14,22]; ]
+import Toybox.Activity;
+[ @file = "D:\Documents\Projetos\S16 Companion\garmin_painel\source\PainelView.mc"; @line = 3; @symbol_importdef<0> = [Toybox,3,7,13]; @symbol_importdef<1> = [FitContributor,3,14,28]; ]
+import Toybox.FitContributor;
+[ @file = "D:\Documents\Projetos\S16 Companion\garmin_painel\source\PainelView.mc"; @line = 4; @symbol_importdef<0> = [Toybox,4,7,13]; @symbol_importdef<1> = [Graphics,4,14,22]; ]
+import Toybox.Graphics;
+[ @file = "D:\Documents\Projetos\S16 Companion\garmin_painel\source\PainelView.mc"; @line = 5; @symbol_importdef<0> = [Toybox,5,7,13]; @symbol_importdef<1> = [Lang,5,14,18]; ]
+import Toybox.Lang;
+[ @file = "D:\Documents\Projetos\S16 Companion\garmin_painel\source\PainelView.mc"; @line = 6; @symbol_importdef<0> = [Toybox,6,7,13]; @symbol_importdef<1> = [System,6,14,20]; ]
+import Toybox.System;
+[ @file = "D:\Documents\Projetos\S16 Companion\garmin_painel\source\PainelView.mc"; @line = 7; @symbol_importdef<0> = [Toybox,7,7,13]; @symbol_importdef<1> = [WatchUi,7,14,21]; ]
+import Toybox.WatchUi;
+[ @file = "D:\Documents\Projetos\S16 Companion\garmin_painel\source\PainelView.mc"; @line = 9; @symbol_classdef = [PainelView,9,6,16]; @symbol_extends<0> = [WatchUi,9,25,32]; @symbol_extends<1> = [DataField,9,33,42]; ]
+class PainelView extends WatchUi.DataField {
+    [ @file = "D:\Documents\Projetos\S16 Companion\garmin_painel\source\PainelView.mc"; @line = 9; ]
+    <init> {
+    }
+    [ @file = "D:\Documents\Projetos\S16 Companion\garmin_painel\source\PainelView.mc"; @line = 9; ]
+    static
+    <init> {
+    }
+    [ @file = "D:\Documents\Projetos\S16 Companion\garmin_painel\source\PainelView.mc"; @line = 11; @position = 8; @symbol_vardef = [fVel,11,8,12]; ]
+    var fVel = null;
+    [ @file = "D:\Documents\Projetos\S16 Companion\garmin_painel\source\PainelView.mc"; @line = 12; @position = 8; @symbol_vardef = [fPwm,12,8,12]; ]
+    var fPwm = null;
+    [ @file = "D:\Documents\Projetos\S16 Companion\garmin_painel\source\PainelView.mc"; @line = 13; @position = 8; @symbol_vardef = [fTensao,13,8,15]; ]
+    var fTensao = null;
+    [ @file = "D:\Documents\Projetos\S16 Companion\garmin_painel\source\PainelView.mc"; @line = 14; @position = 8; @symbol_vardef = [fCorrente,14,8,17]; ]
+    var fCorrente = null;
+    [ @file = "D:\Documents\Projetos\S16 Companion\garmin_painel\source\PainelView.mc"; @line = 15; @position = 8; @symbol_vardef = [fBateria,15,8,16]; ]
+    var fBateria = null;
+    [ @file = "D:\Documents\Projetos\S16 Companion\garmin_painel\source\PainelView.mc"; @line = 16; @position = 8; @symbol_vardef = [fTempPlaca,16,8,18]; ]
+    var fTempPlaca = null;
+    [ @file = "D:\Documents\Projetos\S16 Companion\garmin_painel\source\PainelView.mc"; @line = 17; @position = 8; @symbol_vardef = [fTempMotor,17,8,18]; ]
+    var fTempMotor = null;
+    [ @file = "D:\Documents\Projetos\S16 Companion\garmin_painel\source\PainelView.mc"; @line = 18; @position = 8; @symbol_vardef = [fPotencia,18,8,17]; ]
+    var fPotencia = null;
+    [ @file = "D:\Documents\Projetos\S16 Companion\garmin_painel\source\PainelView.mc"; @line = 19; @position = 8; @symbol_vardef = [fTempBat,19,8,16]; ]
+    var fTempBat = null;
+    [ @file = "D:\Documents\Projetos\S16 Companion\garmin_painel\source\PainelView.mc"; @line = 20; @position = 8; @symbol_vardef = [fPwmMax,20,8,15]; ]
+    var fPwmMax = null;
+    [ @file = "D:\Documents\Projetos\S16 Companion\garmin_painel\source\PainelView.mc"; @line = 21; @position = 8; @symbol_vardef = [fTempMotorMax,21,8,21]; ]
+    var fTempMotorMax = null;
+    [ @file = "D:\Documents\Projetos\S16 Companion\garmin_painel\source\PainelView.mc"; @line = 22; @position = 8; @symbol_vardef = [fVelMax,22,8,15]; ]
+    var fVelMax = null;
+    [ @file = "D:\Documents\Projetos\S16 Companion\garmin_painel\source\PainelView.mc"; @line = 23; @position = 8; @symbol_vardef = [pwmMax,23,8,14]; ]
+    var pwmMax = 0;
+    [ @file = "D:\Documents\Projetos\S16 Companion\garmin_painel\source\PainelView.mc"; @line = 24; @position = 8; @symbol_vardef = [tempMotorMax,24,8,20]; ]
+    var tempMotorMax = 0;
+    [ @file = "D:\Documents\Projetos\S16 Companion\garmin_painel\source\PainelView.mc"; @line = 25; @position = 8; @symbol_vardef = [velMax,25,8,14]; ]
+    var velMax = 0.0;
+    [ @file = "D:\Documents\Projetos\S16 Companion\garmin_painel\source\PainelView.mc"; @line = 27; @symbol_functiondef = [initialize,27,13,23]; ]
+    function initialize() as Void {
+D__Documents_Projetos_S16_Companion_garmin_painel_source_PainelView_mc_27_26_41_4_start:
+[ "D:\Documents\Projetos\S16 Companion\garmin_painel\source\PainelView.mc" 28 8 ]
+        symbol [ DataField %tmp.2 28 8 17 ];
+        %tmp.2 = getv ? :DataField;
+        symbol [ initialize %tmp.3 28 18 28 ];
+        %tmp.3 = getv function %tmp.2 :initialize;
+        invoke %tmp.2 %tmp.3();
+[ "D:\Documents\Projetos\S16 Companion\garmin_painel\source\PainelView.mc" 29 8 ]
+        %tmp.4 = self;
+        symbol [ createField %tmp.5 29 21 32 ];
+        %tmp.5 = getv function %tmp.4 :createField;
+        %tmp.6 = "roda_vel";
+        %tmp.7 = 0;
+        symbol [ FitContributor %tmp.8 29 54 68 ];
+        %tmp.8 = getm $.Toybox.FitContributor;
+        symbol [ DATA_TYPE_FLOAT %tmp.9 29 69 84 ];
+        %tmp.9 = getv %tmp.8 :DATA_TYPE_FLOAT;
+        %tmp.10 = newd 2;
+        %tmp.12 = const :mesgType;
+        symbol [ mesgType %tmp.12 29 90 98 const ];
+        symbol [ FitContributor %tmp.13 29 102 116 ];
+        %tmp.13 = getm $.Toybox.FitContributor;
+        symbol [ MESG_TYPE_RECORD %tmp.14 29 117 133 ];
+        %tmp.14 = getv %tmp.13 :MESG_TYPE_RECORD;
+        %tmp.15 = dup %tmp.10;
+        %tmp.16 = aputv %tmp.15 %tmp.12 %tmp.14;
+        %tmp.18 = const :units;
+        symbol [ units %tmp.18 29 136 141 const ];
+        %tmp.19 = "km/h";
+        %tmp.20 = dup %tmp.16;
+        %tmp.21 = aputv %tmp.20 %tmp.18 %tmp.19;
+        %tmp.22 = invoke %tmp.4 %tmp.5(%tmp.6, %tmp.7, %tmp.9, %tmp.21);
+        symbol [ fVel ? 29 8 12 ];
+        putv self :fVel %tmp.22;
+[ "D:\Documents\Projetos\S16 Companion\garmin_painel\source\PainelView.mc" 30 8 ]
+        %tmp.23 = self;
+        symbol [ createField %tmp.24 30 21 32 ];
+        %tmp.24 = getv function %tmp.23 :createField;
+        %tmp.25 = "roda_pwm";
+        %tmp.26 = 1;
+        symbol [ FitContributor %tmp.27 30 54 68 ];
+        %tmp.27 = getm $.Toybox.FitContributor;
+        symbol [ DATA_TYPE_UINT8 %tmp.28 30 69 84 ];
+        %tmp.28 = getv %tmp.27 :DATA_TYPE_UINT8;
+        %tmp.29 = newd 2;
+        %tmp.31 = const :mesgType;
+        symbol [ mesgType %tmp.31 30 90 98 const ];
+        symbol [ FitContributor %tmp.32 30 102 116 ];
+        %tmp.32 = getm $.Toybox.FitContributor;
+        symbol [ MESG_TYPE_RECORD %tmp.33 30 117 133 ];
+        %tmp.33 = getv %tmp.32 :MESG_TYPE_RECORD;
+        %tmp.34 = dup %tmp.29;
+        %tmp.35 = aputv %tmp.34 %tmp.31 %tmp.33;
+        %tmp.37 = const :units;
+        symbol [ units %tmp.37 30 136 141 const ];
+        %tmp.38 = "%";
+        %tmp.39 = dup %tmp.35;
+        %tmp.40 = aputv %tmp.39 %tmp.37 %tmp.38;
+        %tmp.41 = invoke %tmp.23 %tmp.24(%tmp.25, %tmp.26, %tmp.28, %tmp.40);
+        symbol [ fPwm ? 30 8 12 ];
+        putv self :fPwm %tmp.41;
+[ "D:\Documents\Projetos\S16 Companion\garmin_painel\source\PainelView.mc" 31 8 ]
+        %tmp.42 = self;
+        symbol [ createField %tmp.43 31 21 32 ];
+        %tmp.43 = getv function %tmp.42 :createField;
+        %tmp.44 = "roda_tensao";
+        %tmp.45 = 2;
+        symbol [ FitContributor %tmp.46 31 54 68 ];
+        %tmp.46 = getm $.Toybox.FitContributor;
+        symbol [ DATA_TYPE_FLOAT %tmp.47 31 69 84 ];
+        %tmp.47 = getv %tmp.46 :DATA_TYPE_FLOAT;
+        %tmp.48 = newd 2;
+        %tmp.50 = const :mesgType;
+        symbol [ mesgType %tmp.50 31 90 98 const ];
+        symbol [ FitContributor %tmp.51 31 102 116 ];
+        %tmp.51 = getm $.Toybox.FitContributor;
+        symbol [ MESG_TYPE_RECORD %tmp.52 31 117 133 ];
+        %tmp.52 = getv %tmp.51 :MESG_TYPE_RECORD;
+        %tmp.53 = dup %tmp.48;
+        %tmp.54 = aputv %tmp.53 %tmp.50 %tmp.52;
+        %tmp.56 = const :units;
+        symbol [ units %tmp.56 31 136 141 const ];
+        %tmp.57 = "V";
+        %tmp.58 = dup %tmp.54;
+        %tmp.59 = aputv %tmp.58 %tmp.56 %tmp.57;
+        %tmp.60 = invoke %tmp.42 %tmp.43(%tmp.44, %tmp.45, %tmp.47, %tmp.59);
+        symbol [ fTensao ? 31 8 15 ];
+        putv self :fTensao %tmp.60;
+[ "D:\Documents\Projetos\S16 Companion\garmin_painel\source\PainelView.mc" 32 8 ]
+        %tmp.61 = self;
+        symbol [ createField %tmp.62 32 21 32 ];
+        %tmp.62 = getv function %tmp.61 :createField;
+        %tmp.63 = "roda_corrente";
+        %tmp.64 = 3;
+        symbol [ FitContributor %tmp.65 32 54 68 ];
+        %tmp.65 = getm $.Toybox.FitContributor;
+        symbol [ DATA_TYPE_FLOAT %tmp.66 32 69 84 ];
+        %tmp.66 = getv %tmp.65 :DATA_TYPE_FLOAT;
+        %tmp.67 = newd 2;
+        %tmp.69 = const :mesgType;
+        symbol [ mesgType %tmp.69 32 90 98 const ];
+        symbol [ FitContributor %tmp.70 32 102 116 ];
+        %tmp.70 = getm $.Toybox.FitContributor;
+        symbol [ MESG_TYPE_RECORD %tmp.71 32 117 133 ];
+        %tmp.71 = getv %tmp.70 :MESG_TYPE_RECORD;
+        %tmp.72 = dup %tmp.67;
+        %tmp.73 = aputv %tmp.72 %tmp.69 %tmp.71;
+        %tmp.75 = const :units;
+        symbol [ units %tmp.75 32 136 141 const ];
+        %tmp.76 = "A";
+        %tmp.77 = dup %tmp.73;
+        %tmp.78 = aputv %tmp.77 %tmp.75 %tmp.76;
+        %tmp.79 = invoke %tmp.61 %tmp.62(%tmp.63, %tmp.64, %tmp.66, %tmp.78);
+        symbol [ fCorrente ? 32 8 17 ];
+        putv self :fCorrente %tmp.79;
+[ "D:\Documents\Projetos\S16 Companion\garmin_painel\source\PainelView.mc" 33 8 ]
+        %tmp.80 = self;
+        symbol [ createField %tmp.81 33 21 32 ];
+        %tmp.81 = getv function %tmp.80 :createField;
+        %tmp.82 = "roda_bateria";
+        %tmp.83 = 4;
+        symbol [ FitContributor %tmp.84 33 54 68 ];
+        %tmp.84 = getm $.Toybox.FitContributor;
+        symbol [ DATA_TYPE_UINT8 %tmp.85 33 69 84 ];
+        %tmp.85 = getv %tmp.84 :DATA_TYPE_UINT8;
+        %tmp.86 = newd 2;
+        %tmp.88 = const :mesgType;
+        symbol [ mesgType %tmp.88 33 90 98 const ];
+        symbol [ FitContributor %tmp.89 33 102 116 ];
+        %tmp.89 = getm $.Toybox.FitContributor;
+        symbol [ MESG_TYPE_RECORD %tmp.90 33 117 133 ];
+        %tmp.90 = getv %tmp.89 :MESG_TYPE_RECORD;
+        %tmp.91 = dup %tmp.86;
+        %tmp.92 = aputv %tmp.91 %tmp.88 %tmp.90;
+        %tmp.94 = const :units;
+        symbol [ units %tmp.94 33 136 141 const ];
+        %tmp.95 = "%";
+        %tmp.96 = dup %tmp.92;
+        %tmp.97 = aputv %tmp.96 %tmp.94 %tmp.95;
+        %tmp.98 = invoke %tmp.80 %tmp.81(%tmp.82, %tmp.83, %tmp.85, %tmp.97);
+        symbol [ fBateria ? 33 8 16 ];
+        putv self :fBateria %tmp.98;
+[ "D:\Documents\Projetos\S16 Companion\garmin_painel\source\PainelView.mc" 34 8 ]
+        %tmp.99 = self;
+        symbol [ createField %tmp.100 34 21 32 ];
+        %tmp.100 = getv function %tmp.99 :createField;
+        %tmp.101 = "roda_temp_placa";
+        %tmp.102 = 5;
+        symbol [ FitContributor %tmp.103 34 54 68 ];
+        %tmp.103 = getm $.Toybox.FitContributor;
+        symbol [ DATA_TYPE_SINT8 %tmp.104 34 69 84 ];
+        %tmp.104 = getv %tmp.103 :DATA_TYPE_SINT8;
+        %tmp.105 = newd 2;
+        %tmp.107 = const :mesgType;
+        symbol [ mesgType %tmp.107 34 90 98 const ];
+        symbol [ FitContributor %tmp.108 34 102 116 ];
+        %tmp.108 = getm $.Toybox.FitContributor;
+        symbol [ MESG_TYPE_RECORD %tmp.109 34 117 133 ];
+        %tmp.109 = getv %tmp.108 :MESG_TYPE_RECORD;
+        %tmp.110 = dup %tmp.105;
+        %tmp.111 = aputv %tmp.110 %tmp.107 %tmp.109;
+        %tmp.113 = const :units;
+        symbol [ units %tmp.113 34 136 141 const ];
+        %tmp.114 = "C";
+        %tmp.115 = dup %tmp.111;
+        %tmp.116 = aputv %tmp.115 %tmp.113 %tmp.114;
+        %tmp.117 = invoke %tmp.99 %tmp.100(%tmp.101, %tmp.102, %tmp.104, %tmp.116);
+        symbol [ fTempPlaca ? 34 8 18 ];
+        putv self :fTempPlaca %tmp.117;
+[ "D:\Documents\Projetos\S16 Companion\garmin_painel\source\PainelView.mc" 35 8 ]
+        %tmp.118 = self;
+        symbol [ createField %tmp.119 35 21 32 ];
+        %tmp.119 = getv function %tmp.118 :createField;
+        %tmp.120 = "roda_temp_motor";
+        %tmp.121 = 6;
+        symbol [ FitContributor %tmp.122 35 54 68 ];
+        %tmp.122 = getm $.Toybox.FitContributor;
+        symbol [ DATA_TYPE_SINT8 %tmp.123 35 69 84 ];
+        %tmp.123 = getv %tmp.122 :DATA_TYPE_SINT8;
+        %tmp.124 = newd 2;
+        %tmp.126 = const :mesgType;
+        symbol [ mesgType %tmp.126 35 90 98 const ];
+        symbol [ FitContributor %tmp.127 35 102 116 ];
+        %tmp.127 = getm $.Toybox.FitContributor;
+        symbol [ MESG_TYPE_RECORD %tmp.128 35 117 133 ];
+        %tmp.128 = getv %tmp.127 :MESG_TYPE_RECORD;
+        %tmp.129 = dup %tmp.124;
+        %tmp.130 = aputv %tmp.129 %tmp.126 %tmp.128;
+        %tmp.132 = const :units;
+        symbol [ units %tmp.132 35 136 141 const ];
+        %tmp.133 = "C";
+        %tmp.134 = dup %tmp.130;
+        %tmp.135 = aputv %tmp.134 %tmp.132 %tmp.133;
+        %tmp.136 = invoke %tmp.118 %tmp.119(%tmp.120, %tmp.121, %tmp.123, %tmp.135);
+        symbol [ fTempMotor ? 35 8 18 ];
+        putv self :fTempMotor %tmp.136;
+[ "D:\Documents\Projetos\S16 Companion\garmin_painel\source\PainelView.mc" 36 8 ]
+        %tmp.137 = self;
+        symbol [ createField %tmp.138 36 21 32 ];
+        %tmp.138 = getv function %tmp.137 :createField;
+        %tmp.139 = "roda_potencia";
+        %tmp.140 = 7;
+        symbol [ FitContributor %tmp.141 36 54 68 ];
+        %tmp.141 = getm $.Toybox.FitContributor;
+        symbol [ DATA_TYPE_SINT16 %tmp.142 36 69 85 ];
+        %tmp.142 = getv %tmp.141 :DATA_TYPE_SINT16;
+        %tmp.143 = newd 2;
+        %tmp.145 = const :mesgType;
+        symbol [ mesgType %tmp.145 36 90 98 const ];
+        symbol [ FitContributor %tmp.146 36 102 116 ];
+        %tmp.146 = getm $.Toybox.FitContributor;
+        symbol [ MESG_TYPE_RECORD %tmp.147 36 117 133 ];
+        %tmp.147 = getv %tmp.146 :MESG_TYPE_RECORD;
+        %tmp.148 = dup %tmp.143;
+        %tmp.149 = aputv %tmp.148 %tmp.145 %tmp.147;
+        %tmp.151 = const :units;
+        symbol [ units %tmp.151 36 136 141 const ];
+        %tmp.152 = "W";
+        %tmp.153 = dup %tmp.149;
+        %tmp.154 = aputv %tmp.153 %tmp.151 %tmp.152;
+        %tmp.155 = invoke %tmp.137 %tmp.138(%tmp.139, %tmp.140, %tmp.142, %tmp.154);
+        symbol [ fPotencia ? 36 8 17 ];
+        putv self :fPotencia %tmp.155;
+[ "D:\Documents\Projetos\S16 Companion\garmin_painel\source\PainelView.mc" 37 8 ]
+        %tmp.156 = self;
+        symbol [ createField %tmp.157 37 21 32 ];
+        %tmp.157 = getv function %tmp.156 :createField;
+        %tmp.158 = "roda_temp_bateria";
+        %tmp.159 = 8;
+        symbol [ FitContributor %tmp.160 37 56 70 ];
+        %tmp.160 = getm $.Toybox.FitContributor;
+        symbol [ DATA_TYPE_SINT8 %tmp.161 37 71 86 ];
+        %tmp.161 = getv %tmp.160 :DATA_TYPE_SINT8;
+        %tmp.162 = newd 2;
+        %tmp.164 = const :mesgType;
+        symbol [ mesgType %tmp.164 37 91 99 const ];
+        symbol [ FitContributor %tmp.165 37 103 117 ];
+        %tmp.165 = getm $.Toybox.FitContributor;
+        symbol [ MESG_TYPE_RECORD %tmp.166 37 118 134 ];
+        %tmp.166 = getv %tmp.165 :MESG_TYPE_RECORD;
+        %tmp.167 = dup %tmp.162;
+        %tmp.168 = aputv %tmp.167 %tmp.164 %tmp.166;
+        %tmp.170 = const :units;
+        symbol [ units %tmp.170 37 137 142 const ];
+        %tmp.171 = "C";
+        %tmp.172 = dup %tmp.168;
+        %tmp.173 = aputv %tmp.172 %tmp.170 %tmp.171;
+        %tmp.174 = invoke %tmp.156 %tmp.157(%tmp.158, %tmp.159, %tmp.161, %tmp.173);
+        symbol [ fTempBat ? 37 8 16 ];
+        putv self :fTempBat %tmp.174;
+[ "D:\Documents\Projetos\S16 Companion\garmin_painel\source\PainelView.mc" 38 8 ]
+        %tmp.175 = self;
+        symbol [ createField %tmp.176 38 24 35 ];
+        %tmp.176 = getv function %tmp.175 :createField;
+        %tmp.177 = "roda_pwm_max";
+        %tmp.178 = 10;
+        symbol [ FitContributor %tmp.179 38 62 76 ];
+        %tmp.179 = getm $.Toybox.FitContributor;
+        symbol [ DATA_TYPE_UINT8 %tmp.180 38 77 92 ];
+        %tmp.180 = getv %tmp.179 :DATA_TYPE_UINT8;
+        %tmp.181 = newd 2;
+        %tmp.183 = const :mesgType;
+        symbol [ mesgType %tmp.183 38 97 105 const ];
+        symbol [ FitContributor %tmp.184 38 109 123 ];
+        %tmp.184 = getm $.Toybox.FitContributor;
+        symbol [ MESG_TYPE_SESSION %tmp.185 38 124 141 ];
+        %tmp.185 = getv %tmp.184 :MESG_TYPE_SESSION;
+        %tmp.186 = dup %tmp.181;
+        %tmp.187 = aputv %tmp.186 %tmp.183 %tmp.185;
+        %tmp.189 = const :units;
+        symbol [ units %tmp.189 38 144 149 const ];
+        %tmp.190 = "%";
+        %tmp.191 = dup %tmp.187;
+        %tmp.192 = aputv %tmp.191 %tmp.189 %tmp.190;
+        %tmp.193 = invoke %tmp.175 %tmp.176(%tmp.177, %tmp.178, %tmp.180, %tmp.192);
+        symbol [ fPwmMax ? 38 8 15 ];
+        putv self :fPwmMax %tmp.193;
+[ "D:\Documents\Projetos\S16 Companion\garmin_painel\source\PainelView.mc" 39 8 ]
+        %tmp.194 = self;
+        symbol [ createField %tmp.195 39 24 35 ];
+        %tmp.195 = getv function %tmp.194 :createField;
+        %tmp.196 = "roda_temp_motor_max";
+        %tmp.197 = 11;
+        symbol [ FitContributor %tmp.198 39 62 76 ];
+        %tmp.198 = getm $.Toybox.FitContributor;
+        symbol [ DATA_TYPE_SINT8 %tmp.199 39 77 92 ];
+        %tmp.199 = getv %tmp.198 :DATA_TYPE_SINT8;
+        %tmp.200 = newd 2;
+        %tmp.202 = const :mesgType;
+        symbol [ mesgType %tmp.202 39 97 105 const ];
+        symbol [ FitContributor %tmp.203 39 109 123 ];
+        %tmp.203 = getm $.Toybox.FitContributor;
+        symbol [ MESG_TYPE_SESSION %tmp.204 39 124 141 ];
+        %tmp.204 = getv %tmp.203 :MESG_TYPE_SESSION;
+        %tmp.205 = dup %tmp.200;
+        %tmp.206 = aputv %tmp.205 %tmp.202 %tmp.204;
+        %tmp.208 = const :units;
+        symbol [ units %tmp.208 39 144 149 const ];
+        %tmp.209 = "C";
+        %tmp.210 = dup %tmp.206;
+        %tmp.211 = aputv %tmp.210 %tmp.208 %tmp.209;
+        %tmp.212 = invoke %tmp.194 %tmp.195(%tmp.196, %tmp.197, %tmp.199, %tmp.211);
+        symbol [ fTempMotorMax ? 39 8 21 ];
+        putv self :fTempMotorMax %tmp.212;
+[ "D:\Documents\Projetos\S16 Companion\garmin_painel\source\PainelView.mc" 40 8 ]
+        %tmp.213 = self;
+        symbol [ createField %tmp.214 40 24 35 ];
+        %tmp.214 = getv function %tmp.213 :createField;
+        %tmp.215 = "roda_vel_max";
+        %tmp.216 = 12;
+        symbol [ FitContributor %tmp.217 40 62 76 ];
+        %tmp.217 = getm $.Toybox.FitContributor;
+        symbol [ DATA_TYPE_FLOAT %tmp.218 40 77 92 ];
+        %tmp.218 = getv %tmp.217 :DATA_TYPE_FLOAT;
+        %tmp.219 = newd 2;
+        %tmp.221 = const :mesgType;
+        symbol [ mesgType %tmp.221 40 97 105 const ];
+        symbol [ FitContributor %tmp.222 40 109 123 ];
+        %tmp.222 = getm $.Toybox.FitContributor;
+        symbol [ MESG_TYPE_SESSION %tmp.223 40 124 141 ];
+        %tmp.223 = getv %tmp.222 :MESG_TYPE_SESSION;
+        %tmp.224 = dup %tmp.219;
+        %tmp.225 = aputv %tmp.224 %tmp.221 %tmp.223;
+        %tmp.227 = const :units;
+        symbol [ units %tmp.227 40 144 149 const ];
+        %tmp.228 = "km/h";
+        %tmp.229 = dup %tmp.225;
+        %tmp.230 = aputv %tmp.229 %tmp.227 %tmp.228;
+        %tmp.231 = invoke %tmp.213 %tmp.214(%tmp.215, %tmp.216, %tmp.218, %tmp.230);
+        symbol [ fVelMax ? 40 8 15 ];
+        putv self :fVelMax %tmp.231;
+D__Documents_Projetos_S16_Companion_garmin_painel_source_PainelView_mc_27_26_41_4_stop:
+    }
+    [ @file = "D:\Documents\Projetos\S16 Companion\garmin_painel\source\PainelView.mc"; @line = 44; @symbol_functiondef = [compute,44,13,20]; @symbol_param<0> = [info,44,21,25]; ]
+    function compute(info) {
+D__Documents_Projetos_S16_Companion_garmin_painel_source_PainelView_mc_44_27_79_4_start:
+[ "D:\Documents\Projetos\S16 Companion\garmin_painel\source\PainelView.mc" 45 8 ]
+        [ "D__Documents_Projetos_S16_Companion_garmin_painel_source_PainelView_mc_44_27_79_4_start" "D__Documents_Projetos_S16_Companion_garmin_painel_source_PainelView_mc_44_27_79_4_stop" ]
+        %b.1 = local;
+        symbol [ b %b.1 45 12 13 ];
+        %tmp.1 = self;
+        symbol [ getApp %tmp.2 45 16 22 ];
+        %tmp.2 = getv function %tmp.1 :getApp;
+        %tmp.3 = invoke %tmp.1 %tmp.2();
+        symbol [ ble %tmp.4 45 25 28 ];
+        %tmp.4 = getv %tmp.3 :ble;
+        lputv %b.1 %tmp.4;
+        symbol [ b %b.1 45 12 13 ];
+[ "D:\Documents\Projetos\S16 Companion\garmin_painel\source\PainelView.mc" 46 8 ]
+D__Documents_Projetos_S16_Companion_garmin_painel_source_PainelView_mc_46_8_48_8_if_stmt:
+        %tmp.5 = lgetv %b.1;
+        symbol [ b %tmp.5 46 12 13 ];
+        %tmp.6 = null;
+        %tmp.7 = eq %tmp.5 %tmp.6;
+        bf %tmp.7 @D__Documents_Projetos_S16_Companion_garmin_painel_source_PainelView_mc_46_8_48_8_if_end;
+D__Documents_Projetos_S16_Companion_garmin_painel_source_PainelView_mc_46_8_48_8_if_true:
+D__Documents_Projetos_S16_Companion_garmin_painel_source_PainelView_mc_46_23_48_8_start:
+[ "D:\Documents\Projetos\S16 Companion\garmin_painel\source\PainelView.mc" 47 12 ]
+        %tmp.8 = null;
+        ret %tmp.8;
+D__Documents_Projetos_S16_Companion_garmin_painel_source_PainelView_mc_46_23_48_8_stop:
+        goto @D__Documents_Projetos_S16_Companion_garmin_painel_source_PainelView_mc_46_8_48_8_if_end;
+D__Documents_Projetos_S16_Companion_garmin_painel_source_PainelView_mc_46_8_48_8_if_end:
+[ "D:\Documents\Projetos\S16 Companion\garmin_painel\source\PainelView.mc" 49 8 ]
+        %tmp.9 = lgetv %b.1;
+        symbol [ b %tmp.9 49 8 9 ];
+        symbol [ tick %tmp.10 49 10 14 ];
+        %tmp.10 = getv function %tmp.9 :tick;
+        invoke %tmp.9 %tmp.10();
+[ "D:\Documents\Projetos\S16 Companion\garmin_painel\source\PainelView.mc" 50 8 ]
+D__Documents_Projetos_S16_Companion_garmin_painel_source_PainelView_mc_50_8_77_8_if_stmt:
+        %tmp.11 = lgetv %b.1;
+        symbol [ b %tmp.11 50 12 13 ];
+        symbol [ temDados %tmp.12 50 14 22 ];
+        %tmp.12 = getv function %tmp.11 :temDados;
+        %tmp.13 = invoke %tmp.11 %tmp.12();
+        bf %tmp.13 @D__Documents_Projetos_S16_Companion_garmin_painel_source_PainelView_mc_50_8_77_8_if_end;
+D__Documents_Projetos_S16_Companion_garmin_painel_source_PainelView_mc_50_8_77_8_if_true:
+D__Documents_Projetos_S16_Companion_garmin_painel_source_PainelView_mc_50_26_77_8_start:
+[ "D:\Documents\Projetos\S16 Companion\garmin_painel\source\PainelView.mc" 51 12 ]
+        [ "D__Documents_Projetos_S16_Companion_garmin_painel_source_PainelView_mc_50_26_77_8_start" "D__Documents_Projetos_S16_Companion_garmin_painel_source_PainelView_mc_50_26_77_8_stop" ]
+        %p.2 = local;
+        symbol [ p %p.2 51 16 17 ];
+D__Documents_Projetos_S16_Companion_garmin_painel_source_PainelView_mc_51_20_51_40_begin:
+        %tmp.14 = lgetv %b.1;
+        symbol [ b %tmp.14 51 21 22 ];
+        symbol [ pwm %tmp.15 51 23 26 ];
+        %tmp.15 = getv %tmp.14 :pwm;
+        %tmp.16 = 0;
+        %tmp.17 = lt %tmp.15 %tmp.16;
+        bf %tmp.17 @D__Documents_Projetos_S16_Companion_garmin_painel_source_PainelView_mc_51_20_51_40_else_false;
+D__Documents_Projetos_S16_Companion_garmin_painel_source_PainelView_mc_51_20_51_40_true:
+        %tmp.18 = 0;
+        push %tmp.18;
+        goto @D__Documents_Projetos_S16_Companion_garmin_painel_source_PainelView_mc_51_20_51_40_end;
+D__Documents_Projetos_S16_Companion_garmin_painel_source_PainelView_mc_51_20_51_40_else_false:
+        %tmp.19 = lgetv %b.1;
+        symbol [ b %tmp.19 51 38 39 ];
+        symbol [ pwm %tmp.20 51 40 43 ];
+        %tmp.20 = getv %tmp.19 :pwm;
+        push %tmp.20;
+D__Documents_Projetos_S16_Companion_garmin_painel_source_PainelView_mc_51_20_51_40_end:
+        %tmp.21 = phi [%tmp.17 @D__Documents_Projetos_S16_Companion_garmin_painel_source_PainelView_mc_51_20_51_40_begin] [%tmp.18 @D__Documents_Projetos_S16_Companion_garmin_painel_source_PainelView_mc_51_20_51_40_true] [%tmp.20 @D__Documents_Projetos_S16_Companion_garmin_painel_source_PainelView_mc_51_20_51_40_else_false] [%tmp.21 @D__Documents_Projetos_S16_Companion_garmin_painel_source_PainelView_mc_51_20_51_40_end];
+        lputv %p.2 %tmp.21;
+        symbol [ p %p.2 51 16 17 ];
+[ "D:\Documents\Projetos\S16 Companion\garmin_painel\source\PainelView.mc" 52 12 ]
+        symbol [ fVel %tmp.23 52 12 16 ];
+        %tmp.23 = getv ? :fVel;
+        symbol [ setData %tmp.24 52 17 24 ];
+        %tmp.24 = getv function %tmp.23 :setData;
+        %tmp.25 = lgetv %b.1;
+        symbol [ b %tmp.25 52 25 26 ];
+        symbol [ vel %tmp.26 52 27 30 ];
+        %tmp.26 = getv %tmp.25 :vel;
+        invoke %tmp.23 %tmp.24(%tmp.26);
+[ "D:\Documents\Projetos\S16 Companion\garmin_painel\source\PainelView.mc" 53 12 ]
+        symbol [ fPwm %tmp.28 53 12 16 ];
+        %tmp.28 = getv ? :fPwm;
+        symbol [ setData %tmp.29 53 17 24 ];
+        %tmp.29 = getv function %tmp.28 :setData;
+        %tmp.30 = lgetv %p.2;
+        symbol [ p %tmp.30 53 25 26 ];
+        invoke %tmp.28 %tmp.29(%tmp.30);
+[ "D:\Documents\Projetos\S16 Companion\garmin_painel\source\PainelView.mc" 54 12 ]
+        symbol [ fTensao %tmp.32 54 12 19 ];
+        %tmp.32 = getv ? :fTensao;
+        symbol [ setData %tmp.33 54 20 27 ];
+        %tmp.33 = getv function %tmp.32 :setData;
+        %tmp.34 = lgetv %b.1;
+        symbol [ b %tmp.34 54 28 29 ];
+        symbol [ tensao %tmp.35 54 30 36 ];
+        %tmp.35 = getv %tmp.34 :tensao;
+        invoke %tmp.32 %tmp.33(%tmp.35);
+[ "D:\Documents\Projetos\S16 Companion\garmin_painel\source\PainelView.mc" 55 12 ]
+        symbol [ fCorrente %tmp.37 55 12 21 ];
+        %tmp.37 = getv ? :fCorrente;
+        symbol [ setData %tmp.38 55 22 29 ];
+        %tmp.38 = getv function %tmp.37 :setData;
+        %tmp.39 = lgetv %b.1;
+        symbol [ b %tmp.39 55 30 31 ];
+        symbol [ corrente %tmp.40 55 32 40 ];
+        %tmp.40 = getv %tmp.39 :corrente;
+        invoke %tmp.37 %tmp.38(%tmp.40);
+[ "D:\Documents\Projetos\S16 Companion\garmin_painel\source\PainelView.mc" 56 12 ]
+        symbol [ fBateria %tmp.42 56 12 20 ];
+        %tmp.42 = getv ? :fBateria;
+        symbol [ setData %tmp.43 56 21 28 ];
+        %tmp.43 = getv function %tmp.42 :setData;
+        %tmp.44 = lgetv %b.1;
+        symbol [ b %tmp.44 56 29 30 ];
+        symbol [ bateria %tmp.45 56 31 38 ];
+        %tmp.45 = getv function %tmp.44 :bateria;
+        %tmp.46 = invoke %tmp.44 %tmp.45();
+        invoke %tmp.42 %tmp.43(%tmp.46);
+[ "D:\Documents\Projetos\S16 Companion\garmin_painel\source\PainelView.mc" 57 12 ]
+        symbol [ fTempPlaca %tmp.48 57 12 22 ];
+        %tmp.48 = getv ? :fTempPlaca;
+        symbol [ setData %tmp.49 57 23 30 ];
+        %tmp.49 = getv function %tmp.48 :setData;
+        %tmp.50 = lgetv %b.1;
+        symbol [ b %tmp.50 57 31 32 ];
+        symbol [ tempPlaca %tmp.51 57 33 42 ];
+        %tmp.51 = getv %tmp.50 :tempPlaca;
+        symbol [ toNumber %tmp.52 57 43 51 ];
+        %tmp.52 = getv function %tmp.51 :toNumber;
+        %tmp.53 = invoke %tmp.51 %tmp.52();
+        invoke %tmp.48 %tmp.49(%tmp.53);
+[ "D:\Documents\Projetos\S16 Companion\garmin_painel\source\PainelView.mc" 58 12 ]
+D__Documents_Projetos_S16_Companion_garmin_painel_source_PainelView_mc_58_12_64_12_if_stmt:
+        %tmp.54 = lgetv %b.1;
+        symbol [ b %tmp.54 58 16 17 ];
+        symbol [ tempMotor %tmp.55 58 18 27 ];
+        %tmp.55 = getv %tmp.54 :tempMotor;
+        %tmp.56 = -100;
+        %tmp.57 = gt %tmp.55 %tmp.56;
+        bf %tmp.57 @D__Documents_Projetos_S16_Companion_garmin_painel_source_PainelView_mc_58_12_64_12_if_end;
+D__Documents_Projetos_S16_Companion_garmin_painel_source_PainelView_mc_58_12_64_12_if_true:
+D__Documents_Projetos_S16_Companion_garmin_painel_source_PainelView_mc_58_36_64_12_start:
+[ "D:\Documents\Projetos\S16 Companion\garmin_painel\source\PainelView.mc" 59 16 ]
+        symbol [ fTempMotor %tmp.59 59 16 26 ];
+        %tmp.59 = getv ? :fTempMotor;
+        symbol [ setData %tmp.60 59 27 34 ];
+        %tmp.60 = getv function %tmp.59 :setData;
+        %tmp.61 = lgetv %b.1;
+        symbol [ b %tmp.61 59 35 36 ];
+        symbol [ tempMotor %tmp.62 59 37 46 ];
+        %tmp.62 = getv %tmp.61 :tempMotor;
+        symbol [ toNumber %tmp.63 59 47 55 ];
+        %tmp.63 = getv function %tmp.62 :toNumber;
+        %tmp.64 = invoke %tmp.62 %tmp.63();
+        invoke %tmp.59 %tmp.60(%tmp.64);
+[ "D:\Documents\Projetos\S16 Companion\garmin_painel\source\PainelView.mc" 60 16 ]
+D__Documents_Projetos_S16_Companion_garmin_painel_source_PainelView_mc_60_16_63_16_if_stmt:
+        %tmp.65 = lgetv %b.1;
+        symbol [ b %tmp.65 60 20 21 ];
+        symbol [ tempMotor %tmp.66 60 22 31 ];
+        %tmp.66 = getv %tmp.65 :tempMotor;
+        symbol [ tempMotorMax %tmp.68 60 34 46 ];
+        %tmp.68 = getv ? :tempMotorMax;
+        %tmp.69 = gt %tmp.66 %tmp.68;
+        bf %tmp.69 @D__Documents_Projetos_S16_Companion_garmin_painel_source_PainelView_mc_60_16_63_16_if_end;
+D__Documents_Projetos_S16_Companion_garmin_painel_source_PainelView_mc_60_16_63_16_if_true:
+D__Documents_Projetos_S16_Companion_garmin_painel_source_PainelView_mc_60_48_63_16_start:
+[ "D:\Documents\Projetos\S16 Companion\garmin_painel\source\PainelView.mc" 61 20 ]
+        %tmp.70 = lgetv %b.1;
+        symbol [ b %tmp.70 61 35 36 ];
+        symbol [ tempMotor %tmp.71 61 37 46 ];
+        %tmp.71 = getv %tmp.70 :tempMotor;
+        symbol [ toNumber %tmp.72 61 47 55 ];
+        %tmp.72 = getv function %tmp.71 :toNumber;
+        %tmp.73 = invoke %tmp.71 %tmp.72();
+        symbol [ tempMotorMax ? 61 20 32 ];
+        putv self :tempMotorMax %tmp.73;
+[ "D:\Documents\Projetos\S16 Companion\garmin_painel\source\PainelView.mc" 62 20 ]
+        symbol [ fTempMotorMax %tmp.75 62 20 33 ];
+        %tmp.75 = getv ? :fTempMotorMax;
+        symbol [ setData %tmp.76 62 34 41 ];
+        %tmp.76 = getv function %tmp.75 :setData;
+        symbol [ tempMotorMax %tmp.78 62 42 54 ];
+        %tmp.78 = getv ? :tempMotorMax;
+        invoke %tmp.75 %tmp.76(%tmp.78);
+D__Documents_Projetos_S16_Companion_garmin_painel_source_PainelView_mc_60_48_63_16_stop:
+        goto @D__Documents_Projetos_S16_Companion_garmin_painel_source_PainelView_mc_60_16_63_16_if_end;
+D__Documents_Projetos_S16_Companion_garmin_painel_source_PainelView_mc_60_16_63_16_if_end:
+D__Documents_Projetos_S16_Companion_garmin_painel_source_PainelView_mc_58_36_64_12_stop:
+        goto @D__Documents_Projetos_S16_Companion_garmin_painel_source_PainelView_mc_58_12_64_12_if_end;
+D__Documents_Projetos_S16_Companion_garmin_painel_source_PainelView_mc_58_12_64_12_if_end:
+[ "D:\Documents\Projetos\S16 Companion\garmin_painel\source\PainelView.mc" 65 12 ]
+        symbol [ fPotencia %tmp.80 65 12 21 ];
+        %tmp.80 = getv ? :fPotencia;
+        symbol [ setData %tmp.81 65 22 29 ];
+        %tmp.81 = getv function %tmp.80 :setData;
+        %tmp.82 = lgetv %b.1;
+        symbol [ b %tmp.82 65 31 32 ];
+        symbol [ tensao %tmp.83 65 33 39 ];
+        %tmp.83 = getv %tmp.82 :tensao;
+        %tmp.84 = lgetv %b.1;
+        symbol [ b %tmp.84 65 42 43 ];
+        symbol [ corrente %tmp.85 65 44 52 ];
+        %tmp.85 = getv %tmp.84 :corrente;
+        %tmp.86 = mul %tmp.83 %tmp.85;
+        symbol [ toNumber %tmp.87 65 54 62 ];
+        %tmp.87 = getv function %tmp.86 :toNumber;
+        %tmp.88 = invoke %tmp.86 %tmp.87();
+        invoke %tmp.80 %tmp.81(%tmp.88);
+[ "D:\Documents\Projetos\S16 Companion\garmin_painel\source\PainelView.mc" 66 12 ]
+D__Documents_Projetos_S16_Companion_garmin_painel_source_PainelView_mc_66_12_68_12_if_stmt:
+        %tmp.89 = lgetv %b.1;
+        symbol [ b %tmp.89 66 16 17 ];
+        symbol [ tempBat %tmp.90 66 18 25 ];
+        %tmp.90 = getv %tmp.89 :tempBat;
+        %tmp.91 = -100;
+        %tmp.92 = gt %tmp.90 %tmp.91;
+        bf %tmp.92 @D__Documents_Projetos_S16_Companion_garmin_painel_source_PainelView_mc_66_12_68_12_if_end;
+D__Documents_Projetos_S16_Companion_garmin_painel_source_PainelView_mc_66_12_68_12_if_true:
+D__Documents_Projetos_S16_Companion_garmin_painel_source_PainelView_mc_66_34_68_12_start:
+[ "D:\Documents\Projetos\S16 Companion\garmin_painel\source\PainelView.mc" 67 16 ]
+        symbol [ fTempBat %tmp.94 67 16 24 ];
+        %tmp.94 = getv ? :fTempBat;
+        symbol [ setData %tmp.95 67 25 32 ];
+        %tmp.95 = getv function %tmp.94 :setData;
+        %tmp.96 = lgetv %b.1;
+        symbol [ b %tmp.96 67 33 34 ];
+        symbol [ tempBat %tmp.97 67 35 42 ];
+        %tmp.97 = getv %tmp.96 :tempBat;
+        invoke %tmp.94 %tmp.95(%tmp.97);
+D__Documents_Projetos_S16_Companion_garmin_painel_source_PainelView_mc_66_34_68_12_stop:
+        goto @D__Documents_Projetos_S16_Companion_garmin_painel_source_PainelView_mc_66_12_68_12_if_end;
+D__Documents_Projetos_S16_Companion_garmin_painel_source_PainelView_mc_66_12_68_12_if_end:
+[ "D:\Documents\Projetos\S16 Companion\garmin_painel\source\PainelView.mc" 69 12 ]
+D__Documents_Projetos_S16_Companion_garmin_painel_source_PainelView_mc_69_12_72_12_if_stmt:
+        %tmp.98 = lgetv %p.2;
+        symbol [ p %tmp.98 69 16 17 ];
+        symbol [ pwmMax %tmp.100 69 20 26 ];
+        %tmp.100 = getv ? :pwmMax;
+        %tmp.101 = gt %tmp.98 %tmp.100;
+        bf %tmp.101 @D__Documents_Projetos_S16_Companion_garmin_painel_source_PainelView_mc_69_12_72_12_if_end;
+D__Documents_Projetos_S16_Companion_garmin_painel_source_PainelView_mc_69_12_72_12_if_true:
+D__Documents_Projetos_S16_Companion_garmin_painel_source_PainelView_mc_69_28_72_12_start:
+[ "D:\Documents\Projetos\S16 Companion\garmin_painel\source\PainelView.mc" 70 16 ]
+        %tmp.102 = lgetv %p.2;
+        symbol [ p %tmp.102 70 25 26 ];
+        symbol [ pwmMax ? 70 16 22 ];
+        putv self :pwmMax %tmp.102;
+[ "D:\Documents\Projetos\S16 Companion\garmin_painel\source\PainelView.mc" 71 16 ]
+        symbol [ fPwmMax %tmp.104 71 16 23 ];
+        %tmp.104 = getv ? :fPwmMax;
+        symbol [ setData %tmp.105 71 24 31 ];
+        %tmp.105 = getv function %tmp.104 :setData;
+        symbol [ pwmMax %tmp.107 71 32 38 ];
+        %tmp.107 = getv ? :pwmMax;
+        invoke %tmp.104 %tmp.105(%tmp.107);
+D__Documents_Projetos_S16_Companion_garmin_painel_source_PainelView_mc_69_28_72_12_stop:
+        goto @D__Documents_Projetos_S16_Companion_garmin_painel_source_PainelView_mc_69_12_72_12_if_end;
+D__Documents_Projetos_S16_Companion_garmin_painel_source_PainelView_mc_69_12_72_12_if_end:
+[ "D:\Documents\Projetos\S16 Companion\garmin_painel\source\PainelView.mc" 73 12 ]
+D__Documents_Projetos_S16_Companion_garmin_painel_source_PainelView_mc_73_12_76_12_if_stmt:
+        %tmp.108 = lgetv %b.1;
+        symbol [ b %tmp.108 73 16 17 ];
+        symbol [ vel %tmp.109 73 18 21 ];
+        %tmp.109 = getv %tmp.108 :vel;
+        symbol [ velMax %tmp.111 73 24 30 ];
+        %tmp.111 = getv ? :velMax;
+        %tmp.112 = gt %tmp.109 %tmp.111;
+        bf %tmp.112 @D__Documents_Projetos_S16_Companion_garmin_painel_source_PainelView_mc_73_12_76_12_if_end;
+D__Documents_Projetos_S16_Companion_garmin_painel_source_PainelView_mc_73_12_76_12_if_true:
+D__Documents_Projetos_S16_Companion_garmin_painel_source_PainelView_mc_73_32_76_12_start:
+[ "D:\Documents\Projetos\S16 Companion\garmin_painel\source\PainelView.mc" 74 16 ]
+        %tmp.113 = lgetv %b.1;
+        symbol [ b %tmp.113 74 25 26 ];
+        symbol [ vel %tmp.114 74 27 30 ];
+        %tmp.114 = getv %tmp.113 :vel;
+        symbol [ velMax ? 74 16 22 ];
+        putv self :velMax %tmp.114;
+[ "D:\Documents\Projetos\S16 Companion\garmin_painel\source\PainelView.mc" 75 16 ]
+        symbol [ fVelMax %tmp.116 75 16 23 ];
+        %tmp.116 = getv ? :fVelMax;
+        symbol [ setData %tmp.117 75 24 31 ];
+        %tmp.117 = getv function %tmp.116 :setData;
+        symbol [ velMax %tmp.119 75 32 38 ];
+        %tmp.119 = getv ? :velMax;
+        invoke %tmp.116 %tmp.117(%tmp.119);
+D__Documents_Projetos_S16_Companion_garmin_painel_source_PainelView_mc_73_32_76_12_stop:
+        goto @D__Documents_Projetos_S16_Companion_garmin_painel_source_PainelView_mc_73_12_76_12_if_end;
+D__Documents_Projetos_S16_Companion_garmin_painel_source_PainelView_mc_73_12_76_12_if_end:
+D__Documents_Projetos_S16_Companion_garmin_painel_source_PainelView_mc_50_26_77_8_stop:
+        goto @D__Documents_Projetos_S16_Companion_garmin_painel_source_PainelView_mc_50_8_77_8_if_end;
+D__Documents_Projetos_S16_Companion_garmin_painel_source_PainelView_mc_50_8_77_8_if_end:
+[ "D:\Documents\Projetos\S16 Companion\garmin_painel\source\PainelView.mc" 78 8 ]
+        %tmp.120 = null;
+        ret %tmp.120;
+D__Documents_Projetos_S16_Companion_garmin_painel_source_PainelView_mc_44_27_79_4_stop:
+    }
+    [ @file = "D:\Documents\Projetos\S16 Companion\garmin_painel\source\PainelView.mc"; @line = 83; @symbol_functiondef = [corPwm,83,13,19]; @symbol_param<0> = [p,83,20,21]; ]
+    function corPwm(p) {
+D__Documents_Projetos_S16_Companion_garmin_painel_source_PainelView_mc_83_23_88_4_start:
+[ "D:\Documents\Projetos\S16 Companion\garmin_painel\source\PainelView.mc" 84 8 ]
+D__Documents_Projetos_S16_Companion_garmin_painel_source_PainelView_mc_84_8_84_39_if_stmt:
+        %tmp.1 = lgetv %p;
+        symbol [ p %tmp.1 84 12 13 ];
+        %tmp.2 = 50;
+        %tmp.3 = lt %tmp.1 %tmp.2;
+        bf %tmp.3 @D__Documents_Projetos_S16_Companion_garmin_painel_source_PainelView_mc_84_8_84_39_if_end;
+D__Documents_Projetos_S16_Companion_garmin_painel_source_PainelView_mc_84_8_84_39_if_true:
+D__Documents_Projetos_S16_Companion_garmin_painel_source_PainelView_mc_84_20_84_39_start:
+[ "D:\Documents\Projetos\S16 Companion\garmin_painel\source\PainelView.mc" 84 22 ]
+        %tmp.4 = 0x00C040;
+        ret %tmp.4;
+D__Documents_Projetos_S16_Companion_garmin_painel_source_PainelView_mc_84_20_84_39_stop:
+        goto @D__Documents_Projetos_S16_Companion_garmin_painel_source_PainelView_mc_84_8_84_39_if_end;
+D__Documents_Projetos_S16_Companion_garmin_painel_source_PainelView_mc_84_8_84_39_if_end:
+[ "D:\Documents\Projetos\S16 Companion\garmin_painel\source\PainelView.mc" 85 8 ]
+D__Documents_Projetos_S16_Companion_garmin_painel_source_PainelView_mc_85_8_85_39_if_stmt:
+        %tmp.5 = lgetv %p;
+        symbol [ p %tmp.5 85 12 13 ];
+        %tmp.6 = 65;
+        %tmp.7 = lt %tmp.5 %tmp.6;
+        bf %tmp.7 @D__Documents_Projetos_S16_Companion_garmin_painel_source_PainelView_mc_85_8_85_39_if_end;
+D__Documents_Projetos_S16_Companion_garmin_painel_source_PainelView_mc_85_8_85_39_if_true:
+D__Documents_Projetos_S16_Companion_garmin_painel_source_PainelView_mc_85_20_85_39_start:
+[ "D:\Documents\Projetos\S16 Companion\garmin_painel\source\PainelView.mc" 85 22 ]
+        %tmp.8 = 0xC0C000;
+        ret %tmp.8;
+D__Documents_Projetos_S16_Companion_garmin_painel_source_PainelView_mc_85_20_85_39_stop:
+        goto @D__Documents_Projetos_S16_Companion_garmin_painel_source_PainelView_mc_85_8_85_39_if_end;
+D__Documents_Projetos_S16_Companion_garmin_painel_source_PainelView_mc_85_8_85_39_if_end:
+[ "D:\Documents\Projetos\S16 Companion\garmin_painel\source\PainelView.mc" 86 8 ]
+D__Documents_Projetos_S16_Companion_garmin_painel_source_PainelView_mc_86_8_86_39_if_stmt:
+        %tmp.9 = lgetv %p;
+        symbol [ p %tmp.9 86 12 13 ];
+        %tmp.10 = 80;
+        %tmp.11 = lt %tmp.9 %tmp.10;
+        bf %tmp.11 @D__Documents_Projetos_S16_Companion_garmin_painel_source_PainelView_mc_86_8_86_39_if_end;
+D__Documents_Projetos_S16_Companion_garmin_painel_source_PainelView_mc_86_8_86_39_if_true:
+D__Documents_Projetos_S16_Companion_garmin_painel_source_PainelView_mc_86_20_86_39_start:
+[ "D:\Documents\Projetos\S16 Companion\garmin_painel\source\PainelView.mc" 86 22 ]
+        %tmp.12 = 0xFF8000;
+        ret %tmp.12;
+D__Documents_Projetos_S16_Companion_garmin_painel_source_PainelView_mc_86_20_86_39_stop:
+        goto @D__Documents_Projetos_S16_Companion_garmin_painel_source_PainelView_mc_86_8_86_39_if_end;
+D__Documents_Projetos_S16_Companion_garmin_painel_source_PainelView_mc_86_8_86_39_if_end:
+[ "D:\Documents\Projetos\S16 Companion\garmin_painel\source\PainelView.mc" 87 8 ]
+        %tmp.13 = 0xFF0000;
+        ret %tmp.13;
+D__Documents_Projetos_S16_Companion_garmin_painel_source_PainelView_mc_83_23_88_4_stop:
+    }
+    [ @file = "D:\Documents\Projetos\S16 Companion\garmin_painel\source\PainelView.mc"; @line = 90; @symbol_functiondef = [onUpdate,90,13,21]; @symbol_param<0> = [dc,90,22,24]; ]
+    function onUpdate(dc) {
+D__Documents_Projetos_S16_Companion_garmin_painel_source_PainelView_mc_90_26_104_4_start:
+[ "D:\Documents\Projetos\S16 Companion\garmin_painel\source\PainelView.mc" 91 8 ]
+        [ "D__Documents_Projetos_S16_Companion_garmin_painel_source_PainelView_mc_90_26_104_4_start" "D__Documents_Projetos_S16_Companion_garmin_painel_source_PainelView_mc_90_26_104_4_stop" ]
+        %b.1 = local;
+        symbol [ b %b.1 91 12 13 ];
+        %tmp.1 = self;
+        symbol [ getApp %tmp.2 91 16 22 ];
+        %tmp.2 = getv function %tmp.1 :getApp;
+        %tmp.3 = invoke %tmp.1 %tmp.2();
+        symbol [ ble %tmp.4 91 25 28 ];
+        %tmp.4 = getv %tmp.3 :ble;
+        lputv %b.1 %tmp.4;
+        symbol [ b %b.1 91 12 13 ];
+[ "D:\Documents\Projetos\S16 Companion\garmin_painel\source\PainelView.mc" 92 8 ]
+        [ "D__Documents_Projetos_S16_Companion_garmin_painel_source_PainelView_mc_90_26_104_4_start" "D__Documents_Projetos_S16_Companion_garmin_painel_source_PainelView_mc_90_26_104_4_stop" ]
+        %w.2 = local;
+        symbol [ w %w.2 92 12 13 ];
+        %tmp.5 = lgetv %dc;
+        symbol [ dc %tmp.5 92 16 18 ];
+        symbol [ getWidth %tmp.6 92 19 27 ];
+        %tmp.6 = getv function %tmp.5 :getWidth;
+        %tmp.7 = invoke %tmp.5 %tmp.6();
+        lputv %w.2 %tmp.7;
+        symbol [ w %w.2 92 12 13 ];
+[ "D:\Documents\Projetos\S16 Companion\garmin_painel\source\PainelView.mc" 93 8 ]
+        [ "D__Documents_Projetos_S16_Companion_garmin_painel_source_PainelView_mc_90_26_104_4_start" "D__Documents_Projetos_S16_Companion_garmin_painel_source_PainelView_mc_90_26_104_4_stop" ]
+        %h.3 = local;
+        symbol [ h %h.3 93 12 13 ];
+        %tmp.8 = lgetv %dc;
+        symbol [ dc %tmp.8 93 16 18 ];
+        symbol [ getHeight %tmp.9 93 19 28 ];
+        %tmp.9 = getv function %tmp.8 :getHeight;
+        %tmp.10 = invoke %tmp.8 %tmp.9();
+        lputv %h.3 %tmp.10;
+        symbol [ h %h.3 93 12 13 ];
+[ "D:\Documents\Projetos\S16 Companion\garmin_painel\source\PainelView.mc" 94 8 ]
+        %tmp.11 = lgetv %dc;
+        symbol [ dc %tmp.11 94 8 10 ];
+        symbol [ setColor %tmp.12 94 11 19 ];
+        %tmp.12 = getv function %tmp.11 :setColor;
+        symbol [ Graphics %tmp.13 94 20 28 ];
+        %tmp.13 = getm $.Toybox.Graphics;
+        symbol [ COLOR_WHITE %tmp.14 94 29 40 ];
+        %tmp.14 = getv %tmp.13 :COLOR_WHITE;
+        symbol [ Graphics %tmp.15 94 42 50 ];
+        %tmp.15 = getm $.Toybox.Graphics;
+        symbol [ COLOR_BLACK %tmp.16 94 51 62 ];
+        %tmp.16 = getv %tmp.15 :COLOR_BLACK;
+        invoke %tmp.11 %tmp.12(%tmp.14, %tmp.16);
+[ "D:\Documents\Projetos\S16 Companion\garmin_painel\source\PainelView.mc" 95 8 ]
+        %tmp.17 = lgetv %dc;
+        symbol [ dc %tmp.17 95 8 10 ];
+        symbol [ clear %tmp.18 95 11 16 ];
+        %tmp.18 = getv function %tmp.17 :clear;
+        invoke %tmp.17 %tmp.18();
+[ "D:\Documents\Projetos\S16 Companion\garmin_painel\source\PainelView.mc" 96 8 ]
+D__Documents_Projetos_S16_Companion_garmin_painel_source_PainelView_mc_96_8_98_8_if_stmt:
+        %tmp.19 = lgetv %b.1;
+        symbol [ b %tmp.19 96 12 13 ];
+        %tmp.20 = null;
+        %tmp.21 = eq %tmp.19 %tmp.20;
+        bf %tmp.21 @D__Documents_Projetos_S16_Companion_garmin_painel_source_PainelView_mc_96_8_98_8_if_end;
+D__Documents_Projetos_S16_Companion_garmin_painel_source_PainelView_mc_96_8_98_8_if_true:
+D__Documents_Projetos_S16_Companion_garmin_painel_source_PainelView_mc_96_23_98_8_start:
+[ "D:\Documents\Projetos\S16 Companion\garmin_painel\source\PainelView.mc" 97 12 ]
+        ret ?;
+D__Documents_Projetos_S16_Companion_garmin_painel_source_PainelView_mc_96_23_98_8_stop:
+        goto @D__Documents_Projetos_S16_Companion_garmin_painel_source_PainelView_mc_96_8_98_8_if_end;
+D__Documents_Projetos_S16_Companion_garmin_painel_source_PainelView_mc_96_8_98_8_if_end:
+[ "D:\Documents\Projetos\S16 Companion\garmin_painel\source\PainelView.mc" 99 8 ]
+D__Documents_Projetos_S16_Companion_garmin_painel_source_PainelView_mc_99_8_103_8_if_stmt:
+        %tmp.22 = lgetv %h.3;
+        symbol [ h %tmp.22 99 12 13 ];
+        %tmp.23 = 300;
+        %tmp.24 = lt %tmp.22 %tmp.23;
+        bf %tmp.24 @D__Documents_Projetos_S16_Companion_garmin_painel_source_PainelView_mc_99_8_103_8_if_else_false;
+D__Documents_Projetos_S16_Companion_garmin_painel_source_PainelView_mc_99_8_103_8_if_true:
+D__Documents_Projetos_S16_Companion_garmin_painel_source_PainelView_mc_99_21_101_8_start:
+[ "D:\Documents\Projetos\S16 Companion\garmin_painel\source\PainelView.mc" 100 12 ]
+        %tmp.25 = self;
+        symbol [ compacto %tmp.26 100 12 20 ];
+        %tmp.26 = getv function %tmp.25 :compacto;
+        %tmp.27 = lgetv %dc;
+        symbol [ dc %tmp.27 100 21 23 ];
+        %tmp.28 = lgetv %b.1;
+        symbol [ b %tmp.28 100 25 26 ];
+        %tmp.29 = lgetv %w.2;
+        symbol [ w %tmp.29 100 28 29 ];
+        %tmp.30 = lgetv %h.3;
+        symbol [ h %tmp.30 100 31 32 ];
+        invoke %tmp.25 %tmp.26(%tmp.27, %tmp.28, %tmp.29, %tmp.30);
+D__Documents_Projetos_S16_Companion_garmin_painel_source_PainelView_mc_99_21_101_8_stop:
+        goto @D__Documents_Projetos_S16_Companion_garmin_painel_source_PainelView_mc_99_8_103_8_if_end;
+D__Documents_Projetos_S16_Companion_garmin_painel_source_PainelView_mc_99_8_103_8_if_else_false:
+D__Documents_Projetos_S16_Companion_garmin_painel_source_PainelView_mc_101_15_103_8_start:
+[ "D:\Documents\Projetos\S16 Companion\garmin_painel\source\PainelView.mc" 102 12 ]
+        %tmp.31 = self;
+        symbol [ cheio %tmp.32 102 12 17 ];
+        %tmp.32 = getv function %tmp.31 :cheio;
+        %tmp.33 = lgetv %dc;
+        symbol [ dc %tmp.33 102 18 20 ];
+        %tmp.34 = lgetv %b.1;
+        symbol [ b %tmp.34 102 22 23 ];
+        %tmp.35 = lgetv %w.2;
+        symbol [ w %tmp.35 102 25 26 ];
+        %tmp.36 = lgetv %h.3;
+        symbol [ h %tmp.36 102 28 29 ];
+        invoke %tmp.31 %tmp.32(%tmp.33, %tmp.34, %tmp.35, %tmp.36);
+D__Documents_Projetos_S16_Companion_garmin_painel_source_PainelView_mc_101_15_103_8_stop:
+D__Documents_Projetos_S16_Companion_garmin_painel_source_PainelView_mc_99_8_103_8_if_end:
+D__Documents_Projetos_S16_Companion_garmin_painel_source_PainelView_mc_90_26_104_4_stop:
+    }
+    [ @file = "D:\Documents\Projetos\S16 Companion\garmin_painel\source\PainelView.mc"; @line = 107; @symbol_functiondef = [compacto,107,13,21]; @symbol_param<0> = [dc,107,22,24]; @symbol_param<1> = [b,107,26,27]; @symbol_param<2> = [w,107,29,30]; @symbol_param<3> = [h,107,32,33]; ]
+    function compacto(dc, b, w, h) {
+D__Documents_Projetos_S16_Companion_garmin_painel_source_PainelView_mc_107_35_119_4_start:
+[ "D:\Documents\Projetos\S16 Companion\garmin_painel\source\PainelView.mc" 108 8 ]
+        [ "D__Documents_Projetos_S16_Companion_garmin_painel_source_PainelView_mc_107_35_119_4_start" "D__Documents_Projetos_S16_Companion_garmin_painel_source_PainelView_mc_107_35_119_4_stop" ]
+        %ok.1 = local;
+        symbol [ ok %ok.1 108 12 14 ];
+        %tmp.1 = lgetv %b;
+        symbol [ b %tmp.1 108 17 18 ];
+        symbol [ temDados %tmp.2 108 19 27 ];
+        %tmp.2 = getv function %tmp.1 :temDados;
+        %tmp.3 = invoke %tmp.1 %tmp.2();
+        lputv %ok.1 %tmp.3;
+        symbol [ ok %ok.1 108 12 14 ];
+[ "D:\Documents\Projetos\S16 Companion\garmin_painel\source\PainelView.mc" 109 8 ]
+        %tmp.4 = lgetv %dc;
+        symbol [ dc %tmp.4 109 8 10 ];
+        symbol [ setColor %tmp.5 109 11 19 ];
+        %tmp.5 = getv function %tmp.4 :setColor;
+        symbol [ Graphics %tmp.6 109 20 28 ];
+        %tmp.6 = getm $.Toybox.Graphics;
+        symbol [ COLOR_WHITE %tmp.7 109 29 40 ];
+        %tmp.7 = getv %tmp.6 :COLOR_WHITE;
+        symbol [ Graphics %tmp.8 109 42 50 ];
+        %tmp.8 = getm $.Toybox.Graphics;
+        symbol [ COLOR_TRANSPARENT %tmp.9 109 51 68 ];
+        %tmp.9 = getv %tmp.8 :COLOR_TRANSPARENT;
+        invoke %tmp.4 %tmp.5(%tmp.7, %tmp.9);
+[ "D:\Documents\Projetos\S16 Companion\garmin_painel\source\PainelView.mc" 110 8 ]
+        %tmp.10 = lgetv %dc;
+        symbol [ dc %tmp.10 110 8 10 ];
+        symbol [ drawText %tmp.11 110 11 19 ];
+        %tmp.11 = getv function %tmp.10 :drawText;
+        %tmp.12 = lgetv %w;
+        symbol [ w %tmp.12 110 20 21 ];
+        %tmp.13 = 2;
+        %tmp.14 = div %tmp.12 %tmp.13;
+        %tmp.15 = lgetv %h;
+        symbol [ h %tmp.15 110 27 28 ];
+        %tmp.16 = 2;
+        %tmp.17 = div %tmp.15 %tmp.16;
+        symbol [ Graphics %tmp.18 110 34 42 ];
+        %tmp.18 = getm $.Toybox.Graphics;
+        symbol [ FONT_NUMBER_MEDIUM %tmp.19 110 43 61 ];
+        %tmp.19 = getv %tmp.18 :FONT_NUMBER_MEDIUM;
+D__Documents_Projetos_S16_Companion_garmin_painel_source_PainelView_mc_110_63_110_91_begin:
+        %tmp.20 = lgetv %ok.1;
+        symbol [ ok %tmp.20 110 63 65 ];
+        bf %tmp.20 @D__Documents_Projetos_S16_Companion_garmin_painel_source_PainelView_mc_110_63_110_91_else_false;
+D__Documents_Projetos_S16_Companion_garmin_painel_source_PainelView_mc_110_63_110_91_true:
+        %tmp.21 = lgetv %b;
+        symbol [ b %tmp.21 110 68 69 ];
+        symbol [ vel %tmp.22 110 70 73 ];
+        %tmp.22 = getv %tmp.21 :vel;
+        symbol [ format %tmp.23 110 74 80 ];
+        %tmp.23 = getv function %tmp.22 :format;
+        %tmp.24 = "%.0f";
+        %tmp.25 = invoke %tmp.22 %tmp.23(%tmp.24);
+        push %tmp.25;
+        goto @D__Documents_Projetos_S16_Companion_garmin_painel_source_PainelView_mc_110_63_110_91_end;
+D__Documents_Projetos_S16_Companion_garmin_painel_source_PainelView_mc_110_63_110_91_else_false:
+        %tmp.26 = "--";
+        push %tmp.26;
+D__Documents_Projetos_S16_Companion_garmin_painel_source_PainelView_mc_110_63_110_91_end:
+        %tmp.27 = phi [%tmp.20 @D__Documents_Projetos_S16_Companion_garmin_painel_source_PainelView_mc_110_63_110_91_begin] [%tmp.25 @D__Documents_Projetos_S16_Companion_garmin_painel_source_PainelView_mc_110_63_110_91_true] [%tmp.26 @D__Documents_Projetos_S16_Companion_garmin_painel_source_PainelView_mc_110_63_110_91_else_false] [%tmp.27 @D__Documents_Projetos_S16_Companion_garmin_painel_source_PainelView_mc_110_63_110_91_end];
+        symbol [ Graphics %tmp.28 111 12 20 ];
+        %tmp.28 = getm $.Toybox.Graphics;
+        symbol [ TEXT_JUSTIFY_CENTER %tmp.29 111 21 40 ];
+        %tmp.29 = getv %tmp.28 :TEXT_JUSTIFY_CENTER;
+        symbol [ Graphics %tmp.30 111 43 51 ];
+        %tmp.30 = getm $.Toybox.Graphics;
+        symbol [ TEXT_JUSTIFY_VCENTER %tmp.31 111 52 72 ];
+        %tmp.31 = getv %tmp.30 :TEXT_JUSTIFY_VCENTER;
+        %tmp.32 = bitor %tmp.29 %tmp.31;
+        invoke %tmp.10 %tmp.11(%tmp.14, %tmp.17, %tmp.19, %tmp.27, %tmp.32);
+[ "D:\Documents\Projetos\S16 Companion\garmin_painel\source\PainelView.mc" 112 8 ]
+        [ "D__Documents_Projetos_S16_Companion_garmin_painel_source_PainelView_mc_107_35_119_4_start" "D__Documents_Projetos_S16_Companion_garmin_painel_source_PainelView_mc_107_35_119_4_stop" ]
+        %p.2 = local;
+        symbol [ p %p.2 112 12 13 ];
+D__Documents_Projetos_S16_Companion_garmin_painel_source_PainelView_mc_112_16_112_45_begin:
+D__Documents_Projetos_S16_Companion_garmin_painel_source_PainelView_mc_112_17_112_32_begin:
+        %tmp.33 = lgetv %ok.1;
+        symbol [ ok %tmp.33 112 17 19 ];
+        bf %tmp.33 @D__Documents_Projetos_S16_Companion_garmin_painel_source_PainelView_mc_112_16_112_45_else_false;
+D__Documents_Projetos_S16_Companion_garmin_painel_source_PainelView_mc_112_23_112_32_true:
+        %tmp.34 = lgetv %b;
+        symbol [ b %tmp.34 112 23 24 ];
+        symbol [ pwm %tmp.35 112 25 28 ];
+        %tmp.35 = getv %tmp.34 :pwm;
+        %tmp.36 = 0;
+        %tmp.37 = gte %tmp.35 %tmp.36;
+        push %tmp.37;
+D__Documents_Projetos_S16_Companion_garmin_painel_source_PainelView_mc_112_23_112_32_end:
+        %tmp.38 = phi [%tmp.33 @D__Documents_Projetos_S16_Companion_garmin_painel_source_PainelView_mc_112_17_112_32_begin] [%tmp.37 @D__Documents_Projetos_S16_Companion_garmin_painel_source_PainelView_mc_112_23_112_32_true] [%tmp.38 @D__Documents_Projetos_S16_Companion_garmin_painel_source_PainelView_mc_112_23_112_32_end];
+        bf %tmp.38 @D__Documents_Projetos_S16_Companion_garmin_painel_source_PainelView_mc_112_16_112_45_else_false;
+D__Documents_Projetos_S16_Companion_garmin_painel_source_PainelView_mc_112_16_112_45_true:
+        %tmp.39 = lgetv %b;
+        symbol [ b %tmp.39 112 37 38 ];
+        symbol [ pwm %tmp.40 112 39 42 ];
+        %tmp.40 = getv %tmp.39 :pwm;
+        push %tmp.40;
+        goto @D__Documents_Projetos_S16_Companion_garmin_painel_source_PainelView_mc_112_16_112_45_end;
+D__Documents_Projetos_S16_Companion_garmin_painel_source_PainelView_mc_112_16_112_45_else_false:
+        %tmp.41 = 0;
+        push %tmp.41;
+D__Documents_Projetos_S16_Companion_garmin_painel_source_PainelView_mc_112_16_112_45_end:
+        %tmp.42 = phi [%tmp.38 @D__Documents_Projetos_S16_Companion_garmin_painel_source_PainelView_mc_112_16_112_45_begin] [%tmp.40 @D__Documents_Projetos_S16_Companion_garmin_painel_source_PainelView_mc_112_16_112_45_true] [%tmp.41 @D__Documents_Projetos_S16_Companion_garmin_painel_source_PainelView_mc_112_16_112_45_else_false] [%tmp.42 @D__Documents_Projetos_S16_Companion_garmin_painel_source_PainelView_mc_112_16_112_45_end];
+        lputv %p.2 %tmp.42;
+        symbol [ p %p.2 112 12 13 ];
+[ "D:\Documents\Projetos\S16 Companion\garmin_painel\source\PainelView.mc" 113 8 ]
+        %tmp.43 = lgetv %dc;
+        symbol [ dc %tmp.43 113 8 10 ];
+        symbol [ setColor %tmp.44 113 11 19 ];
+        %tmp.44 = getv function %tmp.43 :setColor;
+        %tmp.45 = self;
+        symbol [ corPwm %tmp.46 113 20 26 ];
+        %tmp.46 = getv function %tmp.45 :corPwm;
+        %tmp.47 = lgetv %p.2;
+        symbol [ p %tmp.47 113 27 28 ];
+        %tmp.48 = invoke %tmp.45 %tmp.46(%tmp.47);
+        symbol [ Graphics %tmp.49 113 31 39 ];
+        %tmp.49 = getm $.Toybox.Graphics;
+        symbol [ COLOR_TRANSPARENT %tmp.50 113 40 57 ];
+        %tmp.50 = getv %tmp.49 :COLOR_TRANSPARENT;
+        invoke %tmp.43 %tmp.44(%tmp.48, %tmp.50);
+[ "D:\Documents\Projetos\S16 Companion\garmin_painel\source\PainelView.mc" 114 8 ]
+        %tmp.51 = lgetv %dc;
+        symbol [ dc %tmp.51 114 8 10 ];
+        symbol [ drawText %tmp.52 114 11 19 ];
+        %tmp.52 = getv function %tmp.51 :drawText;
+        %tmp.53 = 4;
+        %tmp.54 = 2;
+        symbol [ Graphics %tmp.55 114 26 34 ];
+        %tmp.55 = getm $.Toybox.Graphics;
+        symbol [ FONT_XTINY %tmp.56 114 35 45 ];
+        %tmp.56 = getv %tmp.55 :FONT_XTINY;
+D__Documents_Projetos_S16_Companion_garmin_painel_source_PainelView_mc_114_47_114_75_begin:
+        %tmp.57 = lgetv %ok.1;
+        symbol [ ok %tmp.57 114 47 49 ];
+        bf %tmp.57 @D__Documents_Projetos_S16_Companion_garmin_painel_source_PainelView_mc_114_47_114_75_else_false;
+D__Documents_Projetos_S16_Companion_garmin_painel_source_PainelView_mc_114_47_114_75_true:
+        %tmp.58 = "PWM ";
+        %tmp.59 = lgetv %p.2;
+        symbol [ p %tmp.59 114 62 63 ];
+        %tmp.60 = add %tmp.58 %tmp.59;
+        %tmp.61 = "%";
+        %tmp.62 = add %tmp.60 %tmp.61;
+        push %tmp.62;
+        goto @D__Documents_Projetos_S16_Companion_garmin_painel_source_PainelView_mc_114_47_114_75_end;
+D__Documents_Projetos_S16_Companion_garmin_painel_source_PainelView_mc_114_47_114_75_else_false:
+        %tmp.63 = lgetv %b;
+        symbol [ b %tmp.63 114 73 74 ];
+        symbol [ estado %tmp.64 114 75 81 ];
+        %tmp.64 = getv %tmp.63 :estado;
+        push %tmp.64;
+D__Documents_Projetos_S16_Companion_garmin_painel_source_PainelView_mc_114_47_114_75_end:
+        %tmp.65 = phi [%tmp.57 @D__Documents_Projetos_S16_Companion_garmin_painel_source_PainelView_mc_114_47_114_75_begin] [%tmp.62 @D__Documents_Projetos_S16_Companion_garmin_painel_source_PainelView_mc_114_47_114_75_true] [%tmp.64 @D__Documents_Projetos_S16_Companion_garmin_painel_source_PainelView_mc_114_47_114_75_else_false] [%tmp.65 @D__Documents_Projetos_S16_Companion_garmin_painel_source_PainelView_mc_114_47_114_75_end];
+        symbol [ Graphics %tmp.66 114 83 91 ];
+        %tmp.66 = getm $.Toybox.Graphics;
+        symbol [ TEXT_JUSTIFY_LEFT %tmp.67 114 92 109 ];
+        %tmp.67 = getv %tmp.66 :TEXT_JUSTIFY_LEFT;
+        invoke %tmp.51 %tmp.52(%tmp.53, %tmp.54, %tmp.56, %tmp.65, %tmp.67);
+[ "D:\Documents\Projetos\S16 Companion\garmin_painel\source\PainelView.mc" 115 8 ]
+        %tmp.68 = lgetv %dc;
+        symbol [ dc %tmp.68 115 8 10 ];
+        symbol [ setColor %tmp.69 115 11 19 ];
+        %tmp.69 = getv function %tmp.68 :setColor;
+        symbol [ Graphics %tmp.70 115 20 28 ];
+        %tmp.70 = getm $.Toybox.Graphics;
+        symbol [ COLOR_WHITE %tmp.71 115 29 40 ];
+        %tmp.71 = getv %tmp.70 :COLOR_WHITE;
+        symbol [ Graphics %tmp.72 115 42 50 ];
+        %tmp.72 = getm $.Toybox.Graphics;
+        symbol [ COLOR_TRANSPARENT %tmp.73 115 51 68 ];
+        %tmp.73 = getv %tmp.72 :COLOR_TRANSPARENT;
+        invoke %tmp.68 %tmp.69(%tmp.71, %tmp.73);
+[ "D:\Documents\Projetos\S16 Companion\garmin_painel\source\PainelView.mc" 116 8 ]
+D__Documents_Projetos_S16_Companion_garmin_painel_source_PainelView_mc_116_8_118_8_if_stmt:
+        %tmp.74 = lgetv %ok.1;
+        symbol [ ok %tmp.74 116 12 14 ];
+        bf %tmp.74 @D__Documents_Projetos_S16_Companion_garmin_painel_source_PainelView_mc_116_8_118_8_if_end;
+D__Documents_Projetos_S16_Companion_garmin_painel_source_PainelView_mc_116_8_118_8_if_true:
+D__Documents_Projetos_S16_Companion_garmin_painel_source_PainelView_mc_116_16_118_8_start:
+[ "D:\Documents\Projetos\S16 Companion\garmin_painel\source\PainelView.mc" 117 12 ]
+        %tmp.75 = lgetv %dc;
+        symbol [ dc %tmp.75 117 12 14 ];
+        symbol [ drawText %tmp.76 117 15 23 ];
+        %tmp.76 = getv function %tmp.75 :drawText;
+        %tmp.77 = lgetv %w;
+        symbol [ w %tmp.77 117 24 25 ];
+        %tmp.78 = 4;
+        %tmp.79 = sub %tmp.77 %tmp.78;
+        %tmp.80 = 2;
+        symbol [ Graphics %tmp.81 117 34 42 ];
+        %tmp.81 = getm $.Toybox.Graphics;
+        symbol [ FONT_XTINY %tmp.82 117 43 53 ];
+        %tmp.82 = getv %tmp.81 :FONT_XTINY;
+        %tmp.83 = lgetv %b;
+        symbol [ b %tmp.83 117 55 56 ];
+        symbol [ bateria %tmp.84 117 57 64 ];
+        %tmp.84 = getv function %tmp.83 :bateria;
+        %tmp.85 = invoke %tmp.83 %tmp.84();
+        %tmp.86 = "%";
+        %tmp.87 = add %tmp.85 %tmp.86;
+        symbol [ Graphics %tmp.88 117 74 82 ];
+        %tmp.88 = getm $.Toybox.Graphics;
+        symbol [ TEXT_JUSTIFY_RIGHT %tmp.89 117 83 101 ];
+        %tmp.89 = getv %tmp.88 :TEXT_JUSTIFY_RIGHT;
+        invoke %tmp.75 %tmp.76(%tmp.79, %tmp.80, %tmp.82, %tmp.87, %tmp.89);
+D__Documents_Projetos_S16_Companion_garmin_painel_source_PainelView_mc_116_16_118_8_stop:
+        goto @D__Documents_Projetos_S16_Companion_garmin_painel_source_PainelView_mc_116_8_118_8_if_end;
+D__Documents_Projetos_S16_Companion_garmin_painel_source_PainelView_mc_116_8_118_8_if_end:
+D__Documents_Projetos_S16_Companion_garmin_painel_source_PainelView_mc_107_35_119_4_stop:
+    }
+    [ @file = "D:\Documents\Projetos\S16 Companion\garmin_painel\source\PainelView.mc"; @line = 122; @symbol_functiondef = [cheio,122,13,18]; @symbol_param<0> = [dc,122,19,21]; @symbol_param<1> = [b,122,23,24]; @symbol_param<2> = [w,122,26,27]; @symbol_param<3> = [h,122,29,30]; ]
+    function cheio(dc, b, w, h) {
+D__Documents_Projetos_S16_Companion_garmin_painel_source_PainelView_mc_122_32_193_4_start:
+[ "D:\Documents\Projetos\S16 Companion\garmin_painel\source\PainelView.mc" 123 8 ]
+        [ "D__Documents_Projetos_S16_Companion_garmin_painel_source_PainelView_mc_122_32_193_4_start" "D__Documents_Projetos_S16_Companion_garmin_painel_source_PainelView_mc_122_32_193_4_stop" ]
+        %ok.1 = local;
+        symbol [ ok %ok.1 123 12 14 ];
+        %tmp.1 = lgetv %b;
+        symbol [ b %tmp.1 123 17 18 ];
+        symbol [ temDados %tmp.2 123 19 27 ];
+        %tmp.2 = getv function %tmp.1 :temDados;
+        %tmp.3 = invoke %tmp.1 %tmp.2();
+        lputv %ok.1 %tmp.3;
+        symbol [ ok %ok.1 123 12 14 ];
+[ "D:\Documents\Projetos\S16 Companion\garmin_painel\source\PainelView.mc" 124 8 ]
+        [ "D__Documents_Projetos_S16_Companion_garmin_painel_source_PainelView_mc_122_32_193_4_start" "D__Documents_Projetos_S16_Companion_garmin_painel_source_PainelView_mc_122_32_193_4_stop" ]
+        %p.2 = local;
+        symbol [ p %p.2 124 12 13 ];
+D__Documents_Projetos_S16_Companion_garmin_painel_source_PainelView_mc_124_16_124_45_begin:
+D__Documents_Projetos_S16_Companion_garmin_painel_source_PainelView_mc_124_17_124_32_begin:
+        %tmp.4 = lgetv %ok.1;
+        symbol [ ok %tmp.4 124 17 19 ];
+        bf %tmp.4 @D__Documents_Projetos_S16_Companion_garmin_painel_source_PainelView_mc_124_16_124_45_else_false;
+D__Documents_Projetos_S16_Companion_garmin_painel_source_PainelView_mc_124_23_124_32_true:
+        %tmp.5 = lgetv %b;
+        symbol [ b %tmp.5 124 23 24 ];
+        symbol [ pwm %tmp.6 124 25 28 ];
+        %tmp.6 = getv %tmp.5 :pwm;
+        %tmp.7 = 0;
+        %tmp.8 = gte %tmp.6 %tmp.7;
+        push %tmp.8;
+D__Documents_Projetos_S16_Companion_garmin_painel_source_PainelView_mc_124_23_124_32_end:
+        %tmp.9 = phi [%tmp.4 @D__Documents_Projetos_S16_Companion_garmin_painel_source_PainelView_mc_124_17_124_32_begin] [%tmp.8 @D__Documents_Projetos_S16_Companion_garmin_painel_source_PainelView_mc_124_23_124_32_true] [%tmp.9 @D__Documents_Projetos_S16_Companion_garmin_painel_source_PainelView_mc_124_23_124_32_end];
+        bf %tmp.9 @D__Documents_Projetos_S16_Companion_garmin_painel_source_PainelView_mc_124_16_124_45_else_false;
+D__Documents_Projetos_S16_Companion_garmin_painel_source_PainelView_mc_124_16_124_45_true:
+        %tmp.10 = lgetv %b;
+        symbol [ b %tmp.10 124 37 38 ];
+        symbol [ pwm %tmp.11 124 39 42 ];
+        %tmp.11 = getv %tmp.10 :pwm;
+        push %tmp.11;
+        goto @D__Documents_Projetos_S16_Companion_garmin_painel_source_PainelView_mc_124_16_124_45_end;
+D__Documents_Projetos_S16_Companion_garmin_painel_source_PainelView_mc_124_16_124_45_else_false:
+        %tmp.12 = 0;
+        push %tmp.12;
+D__Documents_Projetos_S16_Companion_garmin_painel_source_PainelView_mc_124_16_124_45_end:
+        %tmp.13 = phi [%tmp.9 @D__Documents_Projetos_S16_Companion_garmin_painel_source_PainelView_mc_124_16_124_45_begin] [%tmp.11 @D__Documents_Projetos_S16_Companion_garmin_painel_source_PainelView_mc_124_16_124_45_true] [%tmp.12 @D__Documents_Projetos_S16_Companion_garmin_painel_source_PainelView_mc_124_16_124_45_else_false] [%tmp.13 @D__Documents_Projetos_S16_Companion_garmin_painel_source_PainelView_mc_124_16_124_45_end];
+        lputv %p.2 %tmp.13;
+        symbol [ p %p.2 124 12 13 ];
+[ "D:\Documents\Projetos\S16 Companion\garmin_painel\source\PainelView.mc" 125 8 ]
+        [ "D__Documents_Projetos_S16_Companion_garmin_painel_source_PainelView_mc_122_32_193_4_start" "D__Documents_Projetos_S16_Companion_garmin_painel_source_PainelView_mc_122_32_193_4_stop" ]
+        %piscaFase.3 = local;
+        symbol [ piscaFase %piscaFase.3 125 12 21 ];
+        symbol [ System %tmp.14 125 25 31 ];
+        %tmp.14 = getm $.Toybox.System;
+        symbol [ getTimer %tmp.15 125 32 40 ];
+        %tmp.15 = getv function %tmp.14 :getTimer;
+        %tmp.16 = invoke %tmp.14 %tmp.15();
+        %tmp.17 = 1000;
+        %tmp.18 = div %tmp.16 %tmp.17;
+        %tmp.19 = 2;
+        %tmp.20 = mod %tmp.18 %tmp.19;
+        %tmp.21 = 0;
+        %tmp.22 = eq %tmp.20 %tmp.21;
+        lputv %piscaFase.3 %tmp.22;
+        symbol [ piscaFase %piscaFase.3 125 12 21 ];
+[ "D:\Documents\Projetos\S16 Companion\garmin_painel\source\PainelView.mc" 128 8 ]
+        [ "D__Documents_Projetos_S16_Companion_garmin_painel_source_PainelView_mc_122_32_193_4_start" "D__Documents_Projetos_S16_Companion_garmin_painel_source_PainelView_mc_122_32_193_4_stop" ]
+        %cor.4 = local;
+        symbol [ cor %cor.4 128 12 15 ];
+D__Documents_Projetos_S16_Companion_garmin_painel_source_PainelView_mc_128_18_128_68_begin:
+        %tmp.23 = lgetv %ok.1;
+        symbol [ ok %tmp.23 128 18 20 ];
+        bf %tmp.23 @D__Documents_Projetos_S16_Companion_garmin_painel_source_PainelView_mc_128_18_128_68_else_false;
+D__Documents_Projetos_S16_Companion_garmin_painel_source_PainelView_mc_128_18_128_68_true:
+        %tmp.24 = 0x00C040;
+        push %tmp.24;
+        goto @D__Documents_Projetos_S16_Companion_garmin_painel_source_PainelView_mc_128_18_128_68_end;
+D__Documents_Projetos_S16_Companion_garmin_painel_source_PainelView_mc_128_18_128_68_else_false:
+D__Documents_Projetos_S16_Companion_garmin_painel_source_PainelView_mc_128_35_128_60_begin:
+        %tmp.25 = lgetv %b;
+        symbol [ b %tmp.25 128 35 36 ];
+        symbol [ conectado %tmp.26 128 37 46 ];
+        %tmp.26 = getv %tmp.25 :conectado;
+        bf %tmp.26 @D__Documents_Projetos_S16_Companion_garmin_painel_source_PainelView_mc_128_35_128_60_else_false;
+D__Documents_Projetos_S16_Companion_garmin_painel_source_PainelView_mc_128_35_128_60_true:
+        %tmp.27 = 0xFF8000;
+        push %tmp.27;
+        goto @D__Documents_Projetos_S16_Companion_garmin_painel_source_PainelView_mc_128_35_128_60_end;
+D__Documents_Projetos_S16_Companion_garmin_painel_source_PainelView_mc_128_35_128_60_else_false:
+        %tmp.28 = 0xFF0000;
+        push %tmp.28;
+D__Documents_Projetos_S16_Companion_garmin_painel_source_PainelView_mc_128_35_128_60_end:
+        %tmp.29 = phi [%tmp.26 @D__Documents_Projetos_S16_Companion_garmin_painel_source_PainelView_mc_128_35_128_60_begin] [%tmp.27 @D__Documents_Projetos_S16_Companion_garmin_painel_source_PainelView_mc_128_35_128_60_true] [%tmp.28 @D__Documents_Projetos_S16_Companion_garmin_painel_source_PainelView_mc_128_35_128_60_else_false] [%tmp.29 @D__Documents_Projetos_S16_Companion_garmin_painel_source_PainelView_mc_128_35_128_60_end];
+        push %tmp.29;
+D__Documents_Projetos_S16_Companion_garmin_painel_source_PainelView_mc_128_18_128_68_end:
+        %tmp.30 = phi [%tmp.23 @D__Documents_Projetos_S16_Companion_garmin_painel_source_PainelView_mc_128_18_128_68_begin] [%tmp.24 @D__Documents_Projetos_S16_Companion_garmin_painel_source_PainelView_mc_128_18_128_68_true] [%tmp.29 @D__Documents_Projetos_S16_Companion_garmin_painel_source_PainelView_mc_128_18_128_68_else_false] [%tmp.30 @D__Documents_Projetos_S16_Companion_garmin_painel_source_PainelView_mc_128_18_128_68_end];
+        lputv %cor.4 %tmp.30;
+        symbol [ cor %cor.4 128 12 15 ];
+[ "D:\Documents\Projetos\S16 Companion\garmin_painel\source\PainelView.mc" 129 8 ]
+        %tmp.31 = lgetv %dc;
+        symbol [ dc %tmp.31 129 8 10 ];
+        symbol [ setColor %tmp.32 129 11 19 ];
+        %tmp.32 = getv function %tmp.31 :setColor;
+        %tmp.33 = lgetv %cor.4;
+        symbol [ cor %tmp.33 129 20 23 ];
+        symbol [ Graphics %tmp.34 129 25 33 ];
+        %tmp.34 = getm $.Toybox.Graphics;
+        symbol [ COLOR_TRANSPARENT %tmp.35 129 34 51 ];
+        %tmp.35 = getv %tmp.34 :COLOR_TRANSPARENT;
+        invoke %tmp.31 %tmp.32(%tmp.33, %tmp.35);
+[ "D:\Documents\Projetos\S16 Companion\garmin_painel\source\PainelView.mc" 130 8 ]
+        %tmp.36 = lgetv %dc;
+        symbol [ dc %tmp.36 130 8 10 ];
+        symbol [ fillCircle %tmp.37 130 11 21 ];
+        %tmp.37 = getv function %tmp.36 :fillCircle;
+        %tmp.38 = 10;
+        %tmp.39 = 12;
+        %tmp.40 = 5;
+        invoke %tmp.36 %tmp.37(%tmp.38, %tmp.39, %tmp.40);
+[ "D:\Documents\Projetos\S16 Companion\garmin_painel\source\PainelView.mc" 131 8 ]
+        %tmp.41 = lgetv %dc;
+        symbol [ dc %tmp.41 131 8 10 ];
+        symbol [ setColor %tmp.42 131 11 19 ];
+        %tmp.42 = getv function %tmp.41 :setColor;
+        symbol [ Graphics %tmp.43 131 20 28 ];
+        %tmp.43 = getm $.Toybox.Graphics;
+        symbol [ COLOR_LT_GRAY %tmp.44 131 29 42 ];
+        %tmp.44 = getv %tmp.43 :COLOR_LT_GRAY;
+        symbol [ Graphics %tmp.45 131 44 52 ];
+        %tmp.45 = getm $.Toybox.Graphics;
+        symbol [ COLOR_TRANSPARENT %tmp.46 131 53 70 ];
+        %tmp.46 = getv %tmp.45 :COLOR_TRANSPARENT;
+        invoke %tmp.41 %tmp.42(%tmp.44, %tmp.46);
+[ "D:\Documents\Projetos\S16 Companion\garmin_painel\source\PainelView.mc" 132 8 ]
+        [ "D__Documents_Projetos_S16_Companion_garmin_painel_source_PainelView_mc_122_32_193_4_start" "D__Documents_Projetos_S16_Companion_garmin_painel_source_PainelView_mc_122_32_193_4_stop" ]
+        %txt.5 = local;
+        symbol [ txt %txt.5 132 12 15 ];
+D__Documents_Projetos_S16_Companion_garmin_painel_source_PainelView_mc_132_18_132_75_begin:
+        %tmp.47 = lgetv %ok.1;
+        symbol [ ok %tmp.47 132 18 20 ];
+        bf %tmp.47 @D__Documents_Projetos_S16_Companion_garmin_painel_source_PainelView_mc_132_18_132_75_else_false;
+D__Documents_Projetos_S16_Companion_garmin_painel_source_PainelView_mc_132_18_132_75_true:
+D__Documents_Projetos_S16_Companion_garmin_painel_source_PainelView_mc_132_24_132_52_begin:
+        %tmp.48 = lgetv %b;
+        symbol [ b %tmp.48 132 24 25 ];
+        symbol [ temCanal %tmp.49 132 26 34 ];
+        %tmp.49 = getv function %tmp.48 :temCanal;
+        %tmp.50 = invoke %tmp.48 %tmp.49();
+        bf %tmp.50 @D__Documents_Projetos_S16_Companion_garmin_painel_source_PainelView_mc_132_24_132_52_else_false;
+D__Documents_Projetos_S16_Companion_garmin_painel_source_PainelView_mc_132_24_132_52_true:
+        %tmp.51 = "S16 + C3";
+        push %tmp.51;
+        goto @D__Documents_Projetos_S16_Companion_garmin_painel_source_PainelView_mc_132_24_132_52_end;
+D__Documents_Projetos_S16_Companion_garmin_painel_source_PainelView_mc_132_24_132_52_else_false:
+        %tmp.52 = "S16 (sem canal)";
+        push %tmp.52;
+D__Documents_Projetos_S16_Companion_garmin_painel_source_PainelView_mc_132_24_132_52_end:
+        %tmp.53 = phi [%tmp.50 @D__Documents_Projetos_S16_Companion_garmin_painel_source_PainelView_mc_132_24_132_52_begin] [%tmp.51 @D__Documents_Projetos_S16_Companion_garmin_painel_source_PainelView_mc_132_24_132_52_true] [%tmp.52 @D__Documents_Projetos_S16_Companion_garmin_painel_source_PainelView_mc_132_24_132_52_else_false] [%tmp.53 @D__Documents_Projetos_S16_Companion_garmin_painel_source_PainelView_mc_132_24_132_52_end];
+        push %tmp.53;
+        goto @D__Documents_Projetos_S16_Companion_garmin_painel_source_PainelView_mc_132_18_132_75_end;
+D__Documents_Projetos_S16_Companion_garmin_painel_source_PainelView_mc_132_18_132_75_else_false:
+        %tmp.54 = lgetv %b;
+        symbol [ b %tmp.54 132 73 74 ];
+        symbol [ estado %tmp.55 132 75 81 ];
+        %tmp.55 = getv %tmp.54 :estado;
+        push %tmp.55;
+D__Documents_Projetos_S16_Companion_garmin_painel_source_PainelView_mc_132_18_132_75_end:
+        %tmp.56 = phi [%tmp.47 @D__Documents_Projetos_S16_Companion_garmin_painel_source_PainelView_mc_132_18_132_75_begin] [%tmp.53 @D__Documents_Projetos_S16_Companion_garmin_painel_source_PainelView_mc_132_18_132_75_true] [%tmp.55 @D__Documents_Projetos_S16_Companion_garmin_painel_source_PainelView_mc_132_18_132_75_else_false] [%tmp.56 @D__Documents_Projetos_S16_Companion_garmin_painel_source_PainelView_mc_132_18_132_75_end];
+        lputv %txt.5 %tmp.56;
+        symbol [ txt %txt.5 132 12 15 ];
+[ "D:\Documents\Projetos\S16 Companion\garmin_painel\source\PainelView.mc" 133 8 ]
+        %tmp.57 = lgetv %dc;
+        symbol [ dc %tmp.57 133 8 10 ];
+        symbol [ drawText %tmp.58 133 11 19 ];
+        %tmp.58 = getv function %tmp.57 :drawText;
+        %tmp.59 = 20;
+        %tmp.60 = 2;
+        symbol [ Graphics %tmp.61 133 27 35 ];
+        %tmp.61 = getm $.Toybox.Graphics;
+        symbol [ FONT_XTINY %tmp.62 133 36 46 ];
+        %tmp.62 = getv %tmp.61 :FONT_XTINY;
+        %tmp.63 = lgetv %txt.5;
+        symbol [ txt %tmp.63 133 48 51 ];
+        symbol [ Graphics %tmp.64 133 53 61 ];
+        %tmp.64 = getm $.Toybox.Graphics;
+        symbol [ TEXT_JUSTIFY_LEFT %tmp.65 133 62 79 ];
+        %tmp.65 = getv %tmp.64 :TEXT_JUSTIFY_LEFT;
+        invoke %tmp.57 %tmp.58(%tmp.59, %tmp.60, %tmp.62, %tmp.63, %tmp.65);
+[ "D:\Documents\Projetos\S16 Companion\garmin_painel\source\PainelView.mc" 134 8 ]
+D__Documents_Projetos_S16_Companion_garmin_painel_source_PainelView_mc_134_8_138_8_if_stmt:
+        %tmp.66 = lgetv %ok.1;
+        symbol [ ok %tmp.66 134 12 14 ];
+        bf %tmp.66 @D__Documents_Projetos_S16_Companion_garmin_painel_source_PainelView_mc_134_8_138_8_if_end;
+D__Documents_Projetos_S16_Companion_garmin_painel_source_PainelView_mc_134_8_138_8_if_true:
+D__Documents_Projetos_S16_Companion_garmin_painel_source_PainelView_mc_134_16_138_8_start:
+[ "D:\Documents\Projetos\S16 Companion\garmin_painel\source\PainelView.mc" 135 12 ]
+        [ "D__Documents_Projetos_S16_Companion_garmin_painel_source_PainelView_mc_134_16_138_8_start" "D__Documents_Projetos_S16_Companion_garmin_painel_source_PainelView_mc_134_16_138_8_stop" ]
+        %bat.6 = local;
+        symbol [ bat %bat.6 135 16 19 ];
+        %tmp.67 = lgetv %b;
+        symbol [ b %tmp.67 135 22 23 ];
+        symbol [ bateria %tmp.68 135 24 31 ];
+        %tmp.68 = getv function %tmp.67 :bateria;
+        %tmp.69 = invoke %tmp.67 %tmp.68();
+        lputv %bat.6 %tmp.69;
+        symbol [ bat %bat.6 135 16 19 ];
+[ "D:\Documents\Projetos\S16 Companion\garmin_painel\source\PainelView.mc" 136 12 ]
+        %tmp.70 = lgetv %dc;
+        symbol [ dc %tmp.70 136 12 14 ];
+        symbol [ setColor %tmp.71 136 15 23 ];
+        %tmp.71 = getv function %tmp.70 :setColor;
+D__Documents_Projetos_S16_Companion_garmin_painel_source_PainelView_mc_136_24_136_77_begin:
+        %tmp.72 = lgetv %bat.6;
+        symbol [ bat %tmp.72 136 24 27 ];
+        %tmp.73 = 30;
+        %tmp.74 = gt %tmp.72 %tmp.73;
+        bf %tmp.74 @D__Documents_Projetos_S16_Companion_garmin_painel_source_PainelView_mc_136_24_136_77_else_false;
+D__Documents_Projetos_S16_Companion_garmin_painel_source_PainelView_mc_136_24_136_77_true:
+        %tmp.75 = 0x00C040;
+        push %tmp.75;
+        goto @D__Documents_Projetos_S16_Companion_garmin_painel_source_PainelView_mc_136_24_136_77_end;
+D__Documents_Projetos_S16_Companion_garmin_painel_source_PainelView_mc_136_24_136_77_else_false:
+D__Documents_Projetos_S16_Companion_garmin_painel_source_PainelView_mc_136_47_136_69_begin:
+        %tmp.76 = lgetv %bat.6;
+        symbol [ bat %tmp.76 136 47 50 ];
+        %tmp.77 = 15;
+        %tmp.78 = gt %tmp.76 %tmp.77;
+        bf %tmp.78 @D__Documents_Projetos_S16_Companion_garmin_painel_source_PainelView_mc_136_47_136_69_else_false;
+D__Documents_Projetos_S16_Companion_garmin_painel_source_PainelView_mc_136_47_136_69_true:
+        %tmp.79 = 0xFF8000;
+        push %tmp.79;
+        goto @D__Documents_Projetos_S16_Companion_garmin_painel_source_PainelView_mc_136_47_136_69_end;
+D__Documents_Projetos_S16_Companion_garmin_painel_source_PainelView_mc_136_47_136_69_else_false:
+        %tmp.80 = 0xFF0000;
+        push %tmp.80;
+D__Documents_Projetos_S16_Companion_garmin_painel_source_PainelView_mc_136_47_136_69_end:
+        %tmp.81 = phi [%tmp.78 @D__Documents_Projetos_S16_Companion_garmin_painel_source_PainelView_mc_136_47_136_69_begin] [%tmp.79 @D__Documents_Projetos_S16_Companion_garmin_painel_source_PainelView_mc_136_47_136_69_true] [%tmp.80 @D__Documents_Projetos_S16_Companion_garmin_painel_source_PainelView_mc_136_47_136_69_else_false] [%tmp.81 @D__Documents_Projetos_S16_Companion_garmin_painel_source_PainelView_mc_136_47_136_69_end];
+        push %tmp.81;
+D__Documents_Projetos_S16_Companion_garmin_painel_source_PainelView_mc_136_24_136_77_end:
+        %tmp.82 = phi [%tmp.74 @D__Documents_Projetos_S16_Companion_garmin_painel_source_PainelView_mc_136_24_136_77_begin] [%tmp.75 @D__Documents_Projetos_S16_Companion_garmin_painel_source_PainelView_mc_136_24_136_77_true] [%tmp.81 @D__Documents_Projetos_S16_Companion_garmin_painel_source_PainelView_mc_136_24_136_77_else_false] [%tmp.82 @D__Documents_Projetos_S16_Companion_garmin_painel_source_PainelView_mc_136_24_136_77_end];
+        symbol [ Graphics %tmp.83 136 80 88 ];
+        %tmp.83 = getm $.Toybox.Graphics;
+        symbol [ COLOR_TRANSPARENT %tmp.84 136 89 106 ];
+        %tmp.84 = getv %tmp.83 :COLOR_TRANSPARENT;
+        invoke %tmp.70 %tmp.71(%tmp.82, %tmp.84);
+[ "D:\Documents\Projetos\S16 Companion\garmin_painel\source\PainelView.mc" 137 12 ]
+        %tmp.85 = lgetv %dc;
+        symbol [ dc %tmp.85 137 12 14 ];
+        symbol [ drawText %tmp.86 137 15 23 ];
+        %tmp.86 = getv function %tmp.85 :drawText;
+        %tmp.87 = lgetv %w;
+        symbol [ w %tmp.87 137 24 25 ];
+        %tmp.88 = 4;
+        %tmp.89 = sub %tmp.87 %tmp.88;
+        %tmp.90 = 2;
+        symbol [ Graphics %tmp.91 137 34 42 ];
+        %tmp.91 = getm $.Toybox.Graphics;
+        symbol [ FONT_XTINY %tmp.92 137 43 53 ];
+        %tmp.92 = getv %tmp.91 :FONT_XTINY;
+        %tmp.93 = lgetv %bat.6;
+        symbol [ bat %tmp.93 137 55 58 ];
+D__Documents_Projetos_S16_Companion_garmin_painel_source_PainelView_mc_137_62_137_87_begin:
+        %tmp.94 = lgetv %b;
+        symbol [ b %tmp.94 137 62 63 ];
+        symbol [ bateriaBms %tmp.95 137 64 74 ];
+        %tmp.95 = getv function %tmp.94 :bateriaBms;
+        %tmp.96 = invoke %tmp.94 %tmp.95();
+        bf %tmp.96 @D__Documents_Projetos_S16_Companion_garmin_painel_source_PainelView_mc_137_62_137_87_else_false;
+D__Documents_Projetos_S16_Companion_garmin_painel_source_PainelView_mc_137_62_137_87_true:
+        %tmp.97 = "%  ";
+        push %tmp.97;
+        goto @D__Documents_Projetos_S16_Companion_garmin_painel_source_PainelView_mc_137_62_137_87_end;
+D__Documents_Projetos_S16_Companion_garmin_painel_source_PainelView_mc_137_62_137_87_else_false:
+        %tmp.98 = "%~ ";
+        push %tmp.98;
+D__Documents_Projetos_S16_Companion_garmin_painel_source_PainelView_mc_137_62_137_87_end:
+        %tmp.99 = phi [%tmp.96 @D__Documents_Projetos_S16_Companion_garmin_painel_source_PainelView_mc_137_62_137_87_begin] [%tmp.97 @D__Documents_Projetos_S16_Companion_garmin_painel_source_PainelView_mc_137_62_137_87_true] [%tmp.98 @D__Documents_Projetos_S16_Companion_garmin_painel_source_PainelView_mc_137_62_137_87_else_false] [%tmp.99 @D__Documents_Projetos_S16_Companion_garmin_painel_source_PainelView_mc_137_62_137_87_end];
+        %tmp.100 = add %tmp.93 %tmp.99;
+        %tmp.101 = lgetv %b;
+        symbol [ b %tmp.101 137 96 97 ];
+        symbol [ tensao %tmp.102 137 98 104 ];
+        %tmp.102 = getv %tmp.101 :tensao;
+        symbol [ format %tmp.103 137 105 111 ];
+        %tmp.103 = getv function %tmp.102 :format;
+        %tmp.104 = "%.1f";
+        %tmp.105 = invoke %tmp.102 %tmp.103(%tmp.104);
+        %tmp.106 = add %tmp.100 %tmp.105;
+        %tmp.107 = "V";
+        %tmp.108 = add %tmp.106 %tmp.107;
+        symbol [ Graphics %tmp.109 137 127 135 ];
+        %tmp.109 = getm $.Toybox.Graphics;
+        symbol [ TEXT_JUSTIFY_RIGHT %tmp.110 137 136 154 ];
+        %tmp.110 = getv %tmp.109 :TEXT_JUSTIFY_RIGHT;
+        invoke %tmp.85 %tmp.86(%tmp.89, %tmp.90, %tmp.92, %tmp.108, %tmp.110);
+D__Documents_Projetos_S16_Companion_garmin_painel_source_PainelView_mc_134_16_138_8_stop:
+        goto @D__Documents_Projetos_S16_Companion_garmin_painel_source_PainelView_mc_134_8_138_8_if_end;
+D__Documents_Projetos_S16_Companion_garmin_painel_source_PainelView_mc_134_8_138_8_if_end:
+[ "D:\Documents\Projetos\S16 Companion\garmin_painel\source\PainelView.mc" 141 8 ]
+        [ "D__Documents_Projetos_S16_Companion_garmin_painel_source_PainelView_mc_122_32_193_4_start" "D__Documents_Projetos_S16_Companion_garmin_painel_source_PainelView_mc_122_32_193_4_stop" ]
+        %r.7 = local;
+        symbol [ r %r.7 141 12 13 ];
+        %tmp.111 = lgetv %w;
+        symbol [ w %tmp.111 141 16 17 ];
+        %tmp.112 = 2;
+        %tmp.113 = div %tmp.111 %tmp.112;
+        %tmp.114 = 14;
+        %tmp.115 = sub %tmp.113 %tmp.114;
+        lputv %r.7 %tmp.115;
+        symbol [ r %r.7 141 12 13 ];
+[ "D:\Documents\Projetos\S16 Companion\garmin_painel\source\PainelView.mc" 142 8 ]
+        [ "D__Documents_Projetos_S16_Companion_garmin_painel_source_PainelView_mc_122_32_193_4_start" "D__Documents_Projetos_S16_Companion_garmin_painel_source_PainelView_mc_122_32_193_4_stop" ]
+        %cx.8 = local;
+        symbol [ cx %cx.8 142 12 14 ];
+        %tmp.116 = lgetv %w;
+        symbol [ w %tmp.116 142 17 18 ];
+        %tmp.117 = 2;
+        %tmp.118 = div %tmp.116 %tmp.117;
+        lputv %cx.8 %tmp.118;
+        symbol [ cx %cx.8 142 12 14 ];
+[ "D:\Documents\Projetos\S16 Companion\garmin_painel\source\PainelView.mc" 143 8 ]
+        [ "D__Documents_Projetos_S16_Companion_garmin_painel_source_PainelView_mc_122_32_193_4_start" "D__Documents_Projetos_S16_Companion_garmin_painel_source_PainelView_mc_122_32_193_4_stop" ]
+        %cy.9 = local;
+        symbol [ cy %cy.9 143 12 14 ];
+        %tmp.119 = 28;
+        %tmp.120 = lgetv %r.7;
+        symbol [ r %tmp.120 143 22 23 ];
+        %tmp.121 = add %tmp.119 %tmp.120;
+        lputv %cy.9 %tmp.121;
+        symbol [ cy %cy.9 143 12 14 ];
+[ "D:\Documents\Projetos\S16 Companion\garmin_painel\source\PainelView.mc" 144 8 ]
+        %tmp.122 = lgetv %dc;
+        symbol [ dc %tmp.122 144 8 10 ];
+        symbol [ setPenWidth %tmp.123 144 11 22 ];
+        %tmp.123 = getv function %tmp.122 :setPenWidth;
+        %tmp.124 = 16;
+        invoke %tmp.122 %tmp.123(%tmp.124);
+[ "D:\Documents\Projetos\S16 Companion\garmin_painel\source\PainelView.mc" 145 8 ]
+        for @D__Documents_Projetos_S16_Companion_garmin_painel_source_PainelView_mc_145_8_150_8_for_test @D__Documents_Projetos_S16_Companion_garmin_painel_source_PainelView_mc_145_8_150_8_for_incr @D__Documents_Projetos_S16_Companion_garmin_painel_source_PainelView_mc_145_8_150_8_for_end;
+D__Documents_Projetos_S16_Companion_garmin_painel_source_PainelView_mc_145_8_150_8_for_init:
+        [ "D__Documents_Projetos_S16_Companion_garmin_painel_source_PainelView_mc_145_8_150_8_for_begin" "D__Documents_Projetos_S16_Companion_garmin_painel_source_PainelView_mc_145_8_150_8_for_end" ]
+        %i.10 = local;
+        symbol [ i %i.10 145 17 18 ];
+        %tmp.125 = 0;
+        lputv %i.10 %tmp.125;
+        symbol [ i %i.10 145 17 18 ];
+D__Documents_Projetos_S16_Companion_garmin_painel_source_PainelView_mc_145_8_150_8_for_test:
+        %tmp.126 = lgetv %i.10;
+        symbol [ i %tmp.126 145 24 25 ];
+        %tmp.127 = 20;
+        %tmp.128 = lt %tmp.126 %tmp.127;
+        bf %tmp.128 @D__Documents_Projetos_S16_Companion_garmin_painel_source_PainelView_mc_145_8_150_8_for_end;
+D__Documents_Projetos_S16_Companion_garmin_painel_source_PainelView_mc_145_8_150_8_for_begin:
+D__Documents_Projetos_S16_Companion_garmin_painel_source_PainelView_mc_145_37_150_8_start:
+[ "D:\Documents\Projetos\S16 Companion\garmin_painel\source\PainelView.mc" 146 12 ]
+        [ "D__Documents_Projetos_S16_Companion_garmin_painel_source_PainelView_mc_145_37_150_8_start" "D__Documents_Projetos_S16_Companion_garmin_painel_source_PainelView_mc_145_37_150_8_stop" ]
+        %nivel.11 = local;
+        symbol [ nivel %nivel.11 146 16 21 ];
+        %tmp.129 = lgetv %i.10;
+        symbol [ i %tmp.129 146 25 26 ];
+        %tmp.130 = 1;
+        %tmp.131 = add %tmp.129 %tmp.130;
+        %tmp.132 = 5;
+        %tmp.133 = mul %tmp.131 %tmp.132;
+        lputv %nivel.11 %tmp.133;
+        symbol [ nivel %nivel.11 146 16 21 ];
+[ "D:\Documents\Projetos\S16 Companion\garmin_painel\source\PainelView.mc" 147 12 ]
+        [ "D__Documents_Projetos_S16_Companion_garmin_painel_source_PainelView_mc_145_37_150_8_start" "D__Documents_Projetos_S16_Companion_garmin_painel_source_PainelView_mc_145_37_150_8_stop" ]
+        %a0.12 = local;
+        symbol [ a0 %a0.12 147 16 18 ];
+        %tmp.134 = 180;
+        %tmp.135 = lgetv %i.10;
+        symbol [ i %tmp.135 147 27 28 ];
+        %tmp.136 = 9;
+        %tmp.137 = mul %tmp.135 %tmp.136;
+        %tmp.138 = sub %tmp.134 %tmp.137;
+        lputv %a0.12 %tmp.138;
+        symbol [ a0 %a0.12 147 16 18 ];
+[ "D:\Documents\Projetos\S16 Companion\garmin_painel\source\PainelView.mc" 148 12 ]
+        %tmp.139 = lgetv %dc;
+        symbol [ dc %tmp.139 148 12 14 ];
+        symbol [ setColor %tmp.140 148 15 23 ];
+        %tmp.140 = getv function %tmp.139 :setColor;
+D__Documents_Projetos_S16_Companion_garmin_painel_source_PainelView_mc_148_24_148_69_begin:
+D__Documents_Projetos_S16_Companion_garmin_painel_source_PainelView_mc_148_25_148_44_begin:
+        %tmp.141 = lgetv %ok.1;
+        symbol [ ok %tmp.141 148 25 27 ];
+        bf %tmp.141 @D__Documents_Projetos_S16_Companion_garmin_painel_source_PainelView_mc_148_24_148_69_else_false;
+D__Documents_Projetos_S16_Companion_garmin_painel_source_PainelView_mc_148_31_148_44_true:
+        %tmp.142 = lgetv %p.2;
+        symbol [ p %tmp.142 148 31 32 ];
+        %tmp.143 = lgetv %nivel.11;
+        symbol [ nivel %tmp.143 148 36 41 ];
+        %tmp.144 = 2;
+        %tmp.145 = sub %tmp.143 %tmp.144;
+        %tmp.146 = gte %tmp.142 %tmp.145;
+        push %tmp.146;
+D__Documents_Projetos_S16_Companion_garmin_painel_source_PainelView_mc_148_31_148_44_end:
+        %tmp.147 = phi [%tmp.141 @D__Documents_Projetos_S16_Companion_garmin_painel_source_PainelView_mc_148_25_148_44_begin] [%tmp.146 @D__Documents_Projetos_S16_Companion_garmin_painel_source_PainelView_mc_148_31_148_44_true] [%tmp.147 @D__Documents_Projetos_S16_Companion_garmin_painel_source_PainelView_mc_148_31_148_44_end];
+        bf %tmp.147 @D__Documents_Projetos_S16_Companion_garmin_painel_source_PainelView_mc_148_24_148_69_else_false;
+D__Documents_Projetos_S16_Companion_garmin_painel_source_PainelView_mc_148_24_148_69_true:
+        %tmp.148 = self;
+        symbol [ corPwm %tmp.149 148 49 55 ];
+        %tmp.149 = getv function %tmp.148 :corPwm;
+        %tmp.150 = lgetv %nivel.11;
+        symbol [ nivel %tmp.150 148 56 61 ];
+        %tmp.151 = 5;
+        %tmp.152 = sub %tmp.150 %tmp.151;
+        %tmp.153 = invoke %tmp.148 %tmp.149(%tmp.152);
+        push %tmp.153;
+        goto @D__Documents_Projetos_S16_Companion_garmin_painel_source_PainelView_mc_148_24_148_69_end;
+D__Documents_Projetos_S16_Companion_garmin_painel_source_PainelView_mc_148_24_148_69_else_false:
+        %tmp.154 = 0x282828;
+        push %tmp.154;
+D__Documents_Projetos_S16_Companion_garmin_painel_source_PainelView_mc_148_24_148_69_end:
+        %tmp.155 = phi [%tmp.147 @D__Documents_Projetos_S16_Companion_garmin_painel_source_PainelView_mc_148_24_148_69_begin] [%tmp.153 @D__Documents_Projetos_S16_Companion_garmin_painel_source_PainelView_mc_148_24_148_69_true] [%tmp.154 @D__Documents_Projetos_S16_Companion_garmin_painel_source_PainelView_mc_148_24_148_69_else_false] [%tmp.155 @D__Documents_Projetos_S16_Companion_garmin_painel_source_PainelView_mc_148_24_148_69_end];
+        symbol [ Graphics %tmp.156 148 79 87 ];
+        %tmp.156 = getm $.Toybox.Graphics;
+        symbol [ COLOR_TRANSPARENT %tmp.157 148 88 105 ];
+        %tmp.157 = getv %tmp.156 :COLOR_TRANSPARENT;
+        invoke %tmp.139 %tmp.140(%tmp.155, %tmp.157);
+[ "D:\Documents\Projetos\S16 Companion\garmin_painel\source\PainelView.mc" 149 12 ]
+        %tmp.158 = lgetv %dc;
+        symbol [ dc %tmp.158 149 12 14 ];
+        symbol [ drawArc %tmp.159 149 15 22 ];
+        %tmp.159 = getv function %tmp.158 :drawArc;
+        %tmp.160 = lgetv %cx.8;
+        symbol [ cx %tmp.160 149 23 25 ];
+        %tmp.161 = lgetv %cy.9;
+        symbol [ cy %tmp.161 149 27 29 ];
+        %tmp.162 = lgetv %r.7;
+        symbol [ r %tmp.162 149 31 32 ];
+        symbol [ Graphics %tmp.163 149 34 42 ];
+        %tmp.163 = getm $.Toybox.Graphics;
+        symbol [ ARC_CLOCKWISE %tmp.164 149 43 56 ];
+        %tmp.164 = getv %tmp.163 :ARC_CLOCKWISE;
+        %tmp.165 = lgetv %a0.12;
+        symbol [ a0 %tmp.165 149 58 60 ];
+        %tmp.166 = lgetv %a0.12;
+        symbol [ a0 %tmp.166 149 62 64 ];
+        %tmp.167 = 7;
+        %tmp.168 = sub %tmp.166 %tmp.167;
+        invoke %tmp.158 %tmp.159(%tmp.160, %tmp.161, %tmp.162, %tmp.164, %tmp.165, %tmp.168);
+D__Documents_Projetos_S16_Companion_garmin_painel_source_PainelView_mc_145_37_150_8_stop:
+D__Documents_Projetos_S16_Companion_garmin_painel_source_PainelView_mc_145_8_150_8_for_incr:
+[ "D:\Documents\Projetos\S16 Companion\garmin_painel\source\PainelView.mc" 145 ]
+        %tmp.171 = lgetv %i.10;
+        symbol [ i %tmp.171 145 32 33 ];
+        %tmp.172 = add %tmp.171 1;
+        lputv %i.10 %tmp.172;
+        symbol [ i %i.10 145 32 33 ];
+        goto @D__Documents_Projetos_S16_Companion_garmin_painel_source_PainelView_mc_145_8_150_8_for_test;
+D__Documents_Projetos_S16_Companion_garmin_painel_source_PainelView_mc_145_8_150_8_for_end:
+[ "D:\Documents\Projetos\S16 Companion\garmin_painel\source\PainelView.mc" 151 8 ]
+        %tmp.173 = lgetv %dc;
+        symbol [ dc %tmp.173 151 8 10 ];
+        symbol [ setPenWidth %tmp.174 151 11 22 ];
+        %tmp.174 = getv function %tmp.173 :setPenWidth;
+        %tmp.175 = 1;
+        invoke %tmp.173 %tmp.174(%tmp.175);
+[ "D:\Documents\Projetos\S16 Companion\garmin_painel\source\PainelView.mc" 154 8 ]
+        %tmp.176 = lgetv %dc;
+        symbol [ dc %tmp.176 154 8 10 ];
+        symbol [ setColor %tmp.177 154 11 19 ];
+        %tmp.177 = getv function %tmp.176 :setColor;
+        symbol [ Graphics %tmp.178 154 20 28 ];
+        %tmp.178 = getm $.Toybox.Graphics;
+        symbol [ COLOR_WHITE %tmp.179 154 29 40 ];
+        %tmp.179 = getv %tmp.178 :COLOR_WHITE;
+        symbol [ Graphics %tmp.180 154 42 50 ];
+        %tmp.180 = getm $.Toybox.Graphics;
+        symbol [ COLOR_TRANSPARENT %tmp.181 154 51 68 ];
+        %tmp.181 = getv %tmp.180 :COLOR_TRANSPARENT;
+        invoke %tmp.176 %tmp.177(%tmp.179, %tmp.181);
+[ "D:\Documents\Projetos\S16 Companion\garmin_painel\source\PainelView.mc" 155 8 ]
+        %tmp.182 = lgetv %dc;
+        symbol [ dc %tmp.182 155 8 10 ];
+        symbol [ drawText %tmp.183 155 11 19 ];
+        %tmp.183 = getv function %tmp.182 :drawText;
+        %tmp.184 = lgetv %cx.8;
+        symbol [ cx %tmp.184 155 20 22 ];
+        %tmp.185 = lgetv %cy.9;
+        symbol [ cy %tmp.185 155 24 26 ];
+        %tmp.186 = lgetv %r.7;
+        symbol [ r %tmp.186 155 29 30 ];
+        %tmp.187 = 2;
+        %tmp.188 = div %tmp.186 %tmp.187;
+        %tmp.189 = sub %tmp.185 %tmp.188;
+        %tmp.190 = 8;
+        %tmp.191 = sub %tmp.189 %tmp.190;
+        symbol [ Graphics %tmp.192 155 40 48 ];
+        %tmp.192 = getm $.Toybox.Graphics;
+        symbol [ FONT_NUMBER_THAI_HOT %tmp.193 155 49 69 ];
+        %tmp.193 = getv %tmp.192 :FONT_NUMBER_THAI_HOT;
+D__Documents_Projetos_S16_Companion_garmin_painel_source_PainelView_mc_155_71_155_99_begin:
+        %tmp.194 = lgetv %ok.1;
+        symbol [ ok %tmp.194 155 71 73 ];
+        bf %tmp.194 @D__Documents_Projetos_S16_Companion_garmin_painel_source_PainelView_mc_155_71_155_99_else_false;
+D__Documents_Projetos_S16_Companion_garmin_painel_source_PainelView_mc_155_71_155_99_true:
+        %tmp.195 = lgetv %b;
+        symbol [ b %tmp.195 155 76 77 ];
+        symbol [ vel %tmp.196 155 78 81 ];
+        %tmp.196 = getv %tmp.195 :vel;
+        symbol [ format %tmp.197 155 82 88 ];
+        %tmp.197 = getv function %tmp.196 :format;
+        %tmp.198 = "%.0f";
+        %tmp.199 = invoke %tmp.196 %tmp.197(%tmp.198);
+        push %tmp.199;
+        goto @D__Documents_Projetos_S16_Companion_garmin_painel_source_PainelView_mc_155_71_155_99_end;
+D__Documents_Projetos_S16_Companion_garmin_painel_source_PainelView_mc_155_71_155_99_else_false:
+        %tmp.200 = "--";
+        push %tmp.200;
+D__Documents_Projetos_S16_Companion_garmin_painel_source_PainelView_mc_155_71_155_99_end:
+        %tmp.201 = phi [%tmp.194 @D__Documents_Projetos_S16_Companion_garmin_painel_source_PainelView_mc_155_71_155_99_begin] [%tmp.199 @D__Documents_Projetos_S16_Companion_garmin_painel_source_PainelView_mc_155_71_155_99_true] [%tmp.200 @D__Documents_Projetos_S16_Companion_garmin_painel_source_PainelView_mc_155_71_155_99_else_false] [%tmp.201 @D__Documents_Projetos_S16_Companion_garmin_painel_source_PainelView_mc_155_71_155_99_end];
+        symbol [ Graphics %tmp.202 156 12 20 ];
+        %tmp.202 = getm $.Toybox.Graphics;
+        symbol [ TEXT_JUSTIFY_CENTER %tmp.203 156 21 40 ];
+        %tmp.203 = getv %tmp.202 :TEXT_JUSTIFY_CENTER;
+        symbol [ Graphics %tmp.204 156 43 51 ];
+        %tmp.204 = getm $.Toybox.Graphics;
+        symbol [ TEXT_JUSTIFY_VCENTER %tmp.205 156 52 72 ];
+        %tmp.205 = getv %tmp.204 :TEXT_JUSTIFY_VCENTER;
+        %tmp.206 = bitor %tmp.203 %tmp.205;
+        invoke %tmp.182 %tmp.183(%tmp.184, %tmp.191, %tmp.193, %tmp.201, %tmp.206);
+[ "D:\Documents\Projetos\S16 Companion\garmin_painel\source\PainelView.mc" 157 8 ]
+        %tmp.207 = lgetv %dc;
+        symbol [ dc %tmp.207 157 8 10 ];
+        symbol [ setColor %tmp.208 157 11 19 ];
+        %tmp.208 = getv function %tmp.207 :setColor;
+        symbol [ Graphics %tmp.209 157 20 28 ];
+        %tmp.209 = getm $.Toybox.Graphics;
+        symbol [ COLOR_LT_GRAY %tmp.210 157 29 42 ];
+        %tmp.210 = getv %tmp.209 :COLOR_LT_GRAY;
+        symbol [ Graphics %tmp.211 157 44 52 ];
+        %tmp.211 = getm $.Toybox.Graphics;
+        symbol [ COLOR_TRANSPARENT %tmp.212 157 53 70 ];
+        %tmp.212 = getv %tmp.211 :COLOR_TRANSPARENT;
+        invoke %tmp.207 %tmp.208(%tmp.210, %tmp.212);
+[ "D:\Documents\Projetos\S16 Companion\garmin_painel\source\PainelView.mc" 158 8 ]
+        [ "D__Documents_Projetos_S16_Companion_garmin_painel_source_PainelView_mc_122_32_193_4_start" "D__Documents_Projetos_S16_Companion_garmin_painel_source_PainelView_mc_122_32_193_4_stop" ]
+        %lim.13 = local;
+        symbol [ lim %lim.13 158 12 15 ];
+D__Documents_Projetos_S16_Companion_garmin_painel_source_PainelView_mc_158_18_158_74_begin:
+        %tmp.213 = lgetv %b;
+        symbol [ b %tmp.213 158 19 20 ];
+        symbol [ limite %tmp.214 158 21 27 ];
+        %tmp.214 = getv %tmp.213 :limite;
+        %tmp.215 = 0;
+        %tmp.216 = gt %tmp.214 %tmp.215;
+        bf %tmp.216 @D__Documents_Projetos_S16_Companion_garmin_painel_source_PainelView_mc_158_18_158_74_else_false;
+D__Documents_Projetos_S16_Companion_garmin_painel_source_PainelView_mc_158_18_158_74_true:
+        %tmp.217 = "  lim ";
+        %tmp.218 = lgetv %b;
+        symbol [ b %tmp.218 158 47 48 ];
+        symbol [ limite %tmp.219 158 49 55 ];
+        %tmp.219 = getv %tmp.218 :limite;
+        symbol [ format %tmp.220 158 56 62 ];
+        %tmp.220 = getv function %tmp.219 :format;
+        %tmp.221 = "%.0f";
+        %tmp.222 = invoke %tmp.219 %tmp.220(%tmp.221);
+        %tmp.223 = add %tmp.217 %tmp.222;
+        push %tmp.223;
+        goto @D__Documents_Projetos_S16_Companion_garmin_painel_source_PainelView_mc_158_18_158_74_end;
+D__Documents_Projetos_S16_Companion_garmin_painel_source_PainelView_mc_158_18_158_74_else_false:
+        %tmp.224 = "";
+        push %tmp.224;
+D__Documents_Projetos_S16_Companion_garmin_painel_source_PainelView_mc_158_18_158_74_end:
+        %tmp.225 = phi [%tmp.216 @D__Documents_Projetos_S16_Companion_garmin_painel_source_PainelView_mc_158_18_158_74_begin] [%tmp.223 @D__Documents_Projetos_S16_Companion_garmin_painel_source_PainelView_mc_158_18_158_74_true] [%tmp.224 @D__Documents_Projetos_S16_Companion_garmin_painel_source_PainelView_mc_158_18_158_74_else_false] [%tmp.225 @D__Documents_Projetos_S16_Companion_garmin_painel_source_PainelView_mc_158_18_158_74_end];
+        lputv %lim.13 %tmp.225;
+        symbol [ lim %lim.13 158 12 15 ];
+[ "D:\Documents\Projetos\S16 Companion\garmin_painel\source\PainelView.mc" 159 8 ]
+        %tmp.226 = lgetv %dc;
+        symbol [ dc %tmp.226 159 8 10 ];
+        symbol [ drawText %tmp.227 159 11 19 ];
+        %tmp.227 = getv function %tmp.226 :drawText;
+        %tmp.228 = lgetv %cx.8;
+        symbol [ cx %tmp.228 159 20 22 ];
+        %tmp.229 = lgetv %cy.9;
+        symbol [ cy %tmp.229 159 24 26 ];
+        %tmp.230 = 22;
+        %tmp.231 = sub %tmp.229 %tmp.230;
+        symbol [ Graphics %tmp.232 159 33 41 ];
+        %tmp.232 = getm $.Toybox.Graphics;
+        symbol [ FONT_XTINY %tmp.233 159 42 52 ];
+        %tmp.233 = getv %tmp.232 :FONT_XTINY;
+        %tmp.234 = "km/h";
+        %tmp.235 = lgetv %lim.13;
+        symbol [ lim %tmp.235 159 63 66 ];
+        %tmp.236 = add %tmp.234 %tmp.235;
+        symbol [ Graphics %tmp.237 159 68 76 ];
+        %tmp.237 = getm $.Toybox.Graphics;
+        symbol [ TEXT_JUSTIFY_CENTER %tmp.238 159 77 96 ];
+        %tmp.238 = getv %tmp.237 :TEXT_JUSTIFY_CENTER;
+        symbol [ Graphics %tmp.239 159 99 107 ];
+        %tmp.239 = getm $.Toybox.Graphics;
+        symbol [ TEXT_JUSTIFY_VCENTER %tmp.240 159 108 128 ];
+        %tmp.240 = getv %tmp.239 :TEXT_JUSTIFY_VCENTER;
+        %tmp.241 = bitor %tmp.238 %tmp.240;
+        invoke %tmp.226 %tmp.227(%tmp.228, %tmp.231, %tmp.233, %tmp.236, %tmp.241);
+[ "D:\Documents\Projetos\S16 Companion\garmin_painel\source\PainelView.mc" 161 8 ]
+        %tmp.242 = lgetv %dc;
+        symbol [ dc %tmp.242 161 8 10 ];
+        symbol [ setColor %tmp.243 161 11 19 ];
+        %tmp.243 = getv function %tmp.242 :setColor;
+        %tmp.244 = self;
+        symbol [ corPwm %tmp.245 161 20 26 ];
+        %tmp.245 = getv function %tmp.244 :corPwm;
+        %tmp.246 = lgetv %p.2;
+        symbol [ p %tmp.246 161 27 28 ];
+        %tmp.247 = invoke %tmp.244 %tmp.245(%tmp.246);
+        symbol [ Graphics %tmp.248 161 31 39 ];
+        %tmp.248 = getm $.Toybox.Graphics;
+        symbol [ COLOR_TRANSPARENT %tmp.249 161 40 57 ];
+        %tmp.249 = getv %tmp.248 :COLOR_TRANSPARENT;
+        invoke %tmp.242 %tmp.243(%tmp.247, %tmp.249);
+[ "D:\Documents\Projetos\S16 Companion\garmin_painel\source\PainelView.mc" 162 8 ]
+        %tmp.250 = lgetv %dc;
+        symbol [ dc %tmp.250 162 8 10 ];
+        symbol [ drawText %tmp.251 162 11 19 ];
+        %tmp.251 = getv function %tmp.250 :drawText;
+        %tmp.252 = lgetv %cx.8;
+        symbol [ cx %tmp.252 162 20 22 ];
+        %tmp.253 = lgetv %cy.9;
+        symbol [ cy %tmp.253 162 24 26 ];
+        %tmp.254 = 2;
+        %tmp.255 = add %tmp.253 %tmp.254;
+        symbol [ Graphics %tmp.256 162 32 40 ];
+        %tmp.256 = getm $.Toybox.Graphics;
+        symbol [ FONT_MEDIUM %tmp.257 162 41 52 ];
+        %tmp.257 = getv %tmp.256 :FONT_MEDIUM;
+D__Documents_Projetos_S16_Companion_garmin_painel_source_PainelView_mc_162_54_162_80_begin:
+        %tmp.258 = lgetv %ok.1;
+        symbol [ ok %tmp.258 162 54 56 ];
+        bf %tmp.258 @D__Documents_Projetos_S16_Companion_garmin_painel_source_PainelView_mc_162_54_162_80_else_false;
+D__Documents_Projetos_S16_Companion_garmin_painel_source_PainelView_mc_162_54_162_80_true:
+        %tmp.259 = "PWM ";
+        %tmp.260 = lgetv %p.2;
+        symbol [ p %tmp.260 162 69 70 ];
+        %tmp.261 = add %tmp.259 %tmp.260;
+        %tmp.262 = "%";
+        %tmp.263 = add %tmp.261 %tmp.262;
+        push %tmp.263;
+        goto @D__Documents_Projetos_S16_Companion_garmin_painel_source_PainelView_mc_162_54_162_80_end;
+D__Documents_Projetos_S16_Companion_garmin_painel_source_PainelView_mc_162_54_162_80_else_false:
+        %tmp.264 = "PWM --";
+        push %tmp.264;
+D__Documents_Projetos_S16_Companion_garmin_painel_source_PainelView_mc_162_54_162_80_end:
+        %tmp.265 = phi [%tmp.258 @D__Documents_Projetos_S16_Companion_garmin_painel_source_PainelView_mc_162_54_162_80_begin] [%tmp.263 @D__Documents_Projetos_S16_Companion_garmin_painel_source_PainelView_mc_162_54_162_80_true] [%tmp.264 @D__Documents_Projetos_S16_Companion_garmin_painel_source_PainelView_mc_162_54_162_80_else_false] [%tmp.265 @D__Documents_Projetos_S16_Companion_garmin_painel_source_PainelView_mc_162_54_162_80_end];
+        symbol [ Graphics %tmp.266 163 12 20 ];
+        %tmp.266 = getm $.Toybox.Graphics;
+        symbol [ TEXT_JUSTIFY_CENTER %tmp.267 163 21 40 ];
+        %tmp.267 = getv %tmp.266 :TEXT_JUSTIFY_CENTER;
+        symbol [ Graphics %tmp.268 163 43 51 ];
+        %tmp.268 = getm $.Toybox.Graphics;
+        symbol [ TEXT_JUSTIFY_VCENTER %tmp.269 163 52 72 ];
+        %tmp.269 = getv %tmp.268 :TEXT_JUSTIFY_VCENTER;
+        %tmp.270 = bitor %tmp.267 %tmp.269;
+        invoke %tmp.250 %tmp.251(%tmp.252, %tmp.255, %tmp.257, %tmp.265, %tmp.270);
+[ "D:\Documents\Projetos\S16 Companion\garmin_painel\source\PainelView.mc" 166 8 ]
+D__Documents_Projetos_S16_Companion_garmin_painel_source_PainelView_mc_166_8_169_8_if_stmt:
+D__Documents_Projetos_S16_Companion_garmin_painel_source_PainelView_mc_166_12_166_28_begin:
+        %tmp.271 = lgetv %b;
+        symbol [ b %tmp.271 166 12 13 ];
+        symbol [ pisca %tmp.272 166 14 19 ];
+        %tmp.272 = getv %tmp.271 :pisca;
+        %tmp.273 = 1;
+        %tmp.274 = eq %tmp.272 %tmp.273;
+        bf %tmp.274 @D__Documents_Projetos_S16_Companion_garmin_painel_source_PainelView_mc_166_8_169_8_if_end;
+D__Documents_Projetos_S16_Companion_garmin_painel_source_PainelView_mc_166_28_166_28_true:
+        %tmp.275 = lgetv %piscaFase.3;
+        symbol [ piscaFase %tmp.275 166 28 37 ];
+        push %tmp.275;
+D__Documents_Projetos_S16_Companion_garmin_painel_source_PainelView_mc_166_28_166_28_end:
+        %tmp.276 = phi [%tmp.274 @D__Documents_Projetos_S16_Companion_garmin_painel_source_PainelView_mc_166_12_166_28_begin] [%tmp.275 @D__Documents_Projetos_S16_Companion_garmin_painel_source_PainelView_mc_166_28_166_28_true] [%tmp.276 @D__Documents_Projetos_S16_Companion_garmin_painel_source_PainelView_mc_166_28_166_28_end];
+        bf %tmp.276 @D__Documents_Projetos_S16_Companion_garmin_painel_source_PainelView_mc_166_8_169_8_if_end;
+D__Documents_Projetos_S16_Companion_garmin_painel_source_PainelView_mc_166_8_169_8_if_true:
+D__Documents_Projetos_S16_Companion_garmin_painel_source_PainelView_mc_166_39_169_8_start:
+[ "D:\Documents\Projetos\S16 Companion\garmin_painel\source\PainelView.mc" 167 12 ]
+        %tmp.277 = lgetv %dc;
+        symbol [ dc %tmp.277 167 12 14 ];
+        symbol [ setColor %tmp.278 167 15 23 ];
+        %tmp.278 = getv function %tmp.277 :setColor;
+        %tmp.279 = 0x00E040;
+        symbol [ Graphics %tmp.280 167 34 42 ];
+        %tmp.280 = getm $.Toybox.Graphics;
+        symbol [ COLOR_TRANSPARENT %tmp.281 167 43 60 ];
+        %tmp.281 = getv %tmp.280 :COLOR_TRANSPARENT;
+        invoke %tmp.277 %tmp.278(%tmp.279, %tmp.281);
+[ "D:\Documents\Projetos\S16 Companion\garmin_painel\source\PainelView.mc" 168 12 ]
+        %tmp.282 = lgetv %dc;
+        symbol [ dc %tmp.282 168 12 14 ];
+        symbol [ fillPolygon %tmp.283 168 15 26 ];
+        %tmp.283 = getv function %tmp.282 :fillPolygon;
+        %tmp.284 = newa 3;
+        %tmp.285 = newa 2;
+        %tmp.286 = 28;
+        %tmp.287 = dup %tmp.285;
+        %tmp.288 = aputv %tmp.287 0 %tmp.286;
+        %tmp.289 = lgetv %cy.9;
+        symbol [ cy %tmp.289 168 33 35 ];
+        %tmp.290 = 12;
+        %tmp.291 = sub %tmp.289 %tmp.290;
+        %tmp.292 = dup %tmp.288;
+        %tmp.293 = aputv %tmp.292 1 %tmp.291;
+        %tmp.294 = dup %tmp.284;
+        %tmp.295 = aputv %tmp.294 0 %tmp.293;
+        %tmp.296 = newa 2;
+        %tmp.297 = 50;
+        %tmp.298 = dup %tmp.296;
+        %tmp.299 = aputv %tmp.298 0 %tmp.297;
+        %tmp.300 = lgetv %cy.9;
+        symbol [ cy %tmp.300 168 48 50 ];
+        %tmp.301 = 26;
+        %tmp.302 = sub %tmp.300 %tmp.301;
+        %tmp.303 = dup %tmp.299;
+        %tmp.304 = aputv %tmp.303 1 %tmp.302;
+        %tmp.305 = dup %tmp.295;
+        %tmp.306 = aputv %tmp.305 1 %tmp.304;
+        %tmp.307 = newa 2;
+        %tmp.308 = 50;
+        %tmp.309 = dup %tmp.307;
+        %tmp.310 = aputv %tmp.309 0 %tmp.308;
+        %tmp.311 = lgetv %cy.9;
+        symbol [ cy %tmp.311 168 63 65 ];
+        %tmp.312 = 2;
+        %tmp.313 = add %tmp.311 %tmp.312;
+        %tmp.314 = dup %tmp.310;
+        %tmp.315 = aputv %tmp.314 1 %tmp.313;
+        %tmp.316 = dup %tmp.306;
+        %tmp.317 = aputv %tmp.316 2 %tmp.315;
+        invoke %tmp.282 %tmp.283(%tmp.317);
+D__Documents_Projetos_S16_Companion_garmin_painel_source_PainelView_mc_166_39_169_8_stop:
+        goto @D__Documents_Projetos_S16_Companion_garmin_painel_source_PainelView_mc_166_8_169_8_if_end;
+D__Documents_Projetos_S16_Companion_garmin_painel_source_PainelView_mc_166_8_169_8_if_end:
+[ "D:\Documents\Projetos\S16 Companion\garmin_painel\source\PainelView.mc" 170 8 ]
+D__Documents_Projetos_S16_Companion_garmin_painel_source_PainelView_mc_170_8_173_8_if_stmt:
+D__Documents_Projetos_S16_Companion_garmin_painel_source_PainelView_mc_170_12_170_28_begin:
+        %tmp.318 = lgetv %b;
+        symbol [ b %tmp.318 170 12 13 ];
+        symbol [ pisca %tmp.319 170 14 19 ];
+        %tmp.319 = getv %tmp.318 :pisca;
+        %tmp.320 = 2;
+        %tmp.321 = eq %tmp.319 %tmp.320;
+        bf %tmp.321 @D__Documents_Projetos_S16_Companion_garmin_painel_source_PainelView_mc_170_8_173_8_if_end;
+D__Documents_Projetos_S16_Companion_garmin_painel_source_PainelView_mc_170_28_170_28_true:
+        %tmp.322 = lgetv %piscaFase.3;
+        symbol [ piscaFase %tmp.322 170 28 37 ];
+        push %tmp.322;
+D__Documents_Projetos_S16_Companion_garmin_painel_source_PainelView_mc_170_28_170_28_end:
+        %tmp.323 = phi [%tmp.321 @D__Documents_Projetos_S16_Companion_garmin_painel_source_PainelView_mc_170_12_170_28_begin] [%tmp.322 @D__Documents_Projetos_S16_Companion_garmin_painel_source_PainelView_mc_170_28_170_28_true] [%tmp.323 @D__Documents_Projetos_S16_Companion_garmin_painel_source_PainelView_mc_170_28_170_28_end];
+        bf %tmp.323 @D__Documents_Projetos_S16_Companion_garmin_painel_source_PainelView_mc_170_8_173_8_if_end;
+D__Documents_Projetos_S16_Companion_garmin_painel_source_PainelView_mc_170_8_173_8_if_true:
+D__Documents_Projetos_S16_Companion_garmin_painel_source_PainelView_mc_170_39_173_8_start:
+[ "D:\Documents\Projetos\S16 Companion\garmin_painel\source\PainelView.mc" 171 12 ]
+        %tmp.324 = lgetv %dc;
+        symbol [ dc %tmp.324 171 12 14 ];
+        symbol [ setColor %tmp.325 171 15 23 ];
+        %tmp.325 = getv function %tmp.324 :setColor;
+        %tmp.326 = 0x00E040;
+        symbol [ Graphics %tmp.327 171 34 42 ];
+        %tmp.327 = getm $.Toybox.Graphics;
+        symbol [ COLOR_TRANSPARENT %tmp.328 171 43 60 ];
+        %tmp.328 = getv %tmp.327 :COLOR_TRANSPARENT;
+        invoke %tmp.324 %tmp.325(%tmp.326, %tmp.328);
+[ "D:\Documents\Projetos\S16 Companion\garmin_painel\source\PainelView.mc" 172 12 ]
+        %tmp.329 = lgetv %dc;
+        symbol [ dc %tmp.329 172 12 14 ];
+        symbol [ fillPolygon %tmp.330 172 15 26 ];
+        %tmp.330 = getv function %tmp.329 :fillPolygon;
+        %tmp.331 = newa 3;
+        %tmp.332 = newa 2;
+        %tmp.333 = lgetv %w;
+        symbol [ w %tmp.333 172 29 30 ];
+        %tmp.334 = 28;
+        %tmp.335 = sub %tmp.333 %tmp.334;
+        %tmp.336 = dup %tmp.332;
+        %tmp.337 = aputv %tmp.336 0 %tmp.335;
+        %tmp.338 = lgetv %cy.9;
+        symbol [ cy %tmp.338 172 37 39 ];
+        %tmp.339 = 12;
+        %tmp.340 = sub %tmp.338 %tmp.339;
+        %tmp.341 = dup %tmp.337;
+        %tmp.342 = aputv %tmp.341 1 %tmp.340;
+        %tmp.343 = dup %tmp.331;
+        %tmp.344 = aputv %tmp.343 0 %tmp.342;
+        %tmp.345 = newa 2;
+        %tmp.346 = lgetv %w;
+        symbol [ w %tmp.346 172 48 49 ];
+        %tmp.347 = 50;
+        %tmp.348 = sub %tmp.346 %tmp.347;
+        %tmp.349 = dup %tmp.345;
+        %tmp.350 = aputv %tmp.349 0 %tmp.348;
+        %tmp.351 = lgetv %cy.9;
+        symbol [ cy %tmp.351 172 56 58 ];
+        %tmp.352 = 26;
+        %tmp.353 = sub %tmp.351 %tmp.352;
+        %tmp.354 = dup %tmp.350;
+        %tmp.355 = aputv %tmp.354 1 %tmp.353;
+        %tmp.356 = dup %tmp.344;
+        %tmp.357 = aputv %tmp.356 1 %tmp.355;
+        %tmp.358 = newa 2;
+        %tmp.359 = lgetv %w;
+        symbol [ w %tmp.359 172 67 68 ];
+        %tmp.360 = 50;
+        %tmp.361 = sub %tmp.359 %tmp.360;
+        %tmp.362 = dup %tmp.358;
+        %tmp.363 = aputv %tmp.362 0 %tmp.361;
+        %tmp.364 = lgetv %cy.9;
+        symbol [ cy %tmp.364 172 75 77 ];
+        %tmp.365 = 2;
+        %tmp.366 = add %tmp.364 %tmp.365;
+        %tmp.367 = dup %tmp.363;
+        %tmp.368 = aputv %tmp.367 1 %tmp.366;
+        %tmp.369 = dup %tmp.357;
+        %tmp.370 = aputv %tmp.369 2 %tmp.368;
+        invoke %tmp.329 %tmp.330(%tmp.370);
+D__Documents_Projetos_S16_Companion_garmin_painel_source_PainelView_mc_170_39_173_8_stop:
+        goto @D__Documents_Projetos_S16_Companion_garmin_painel_source_PainelView_mc_170_8_173_8_if_end;
+D__Documents_Projetos_S16_Companion_garmin_painel_source_PainelView_mc_170_8_173_8_if_end:
+[ "D:\Documents\Projetos\S16 Companion\garmin_painel\source\PainelView.mc" 174 8 ]
+D__Documents_Projetos_S16_Companion_garmin_painel_source_PainelView_mc_174_8_177_8_if_stmt:
+        %tmp.371 = lgetv %b;
+        symbol [ b %tmp.371 174 12 13 ];
+        symbol [ freio %tmp.372 174 14 19 ];
+        %tmp.372 = getv %tmp.371 :freio;
+        bf %tmp.372 @D__Documents_Projetos_S16_Companion_garmin_painel_source_PainelView_mc_174_8_177_8_if_end;
+D__Documents_Projetos_S16_Companion_garmin_painel_source_PainelView_mc_174_8_177_8_if_true:
+D__Documents_Projetos_S16_Companion_garmin_painel_source_PainelView_mc_174_21_177_8_start:
+[ "D:\Documents\Projetos\S16 Companion\garmin_painel\source\PainelView.mc" 175 12 ]
+        %tmp.373 = lgetv %dc;
+        symbol [ dc %tmp.373 175 12 14 ];
+        symbol [ setColor %tmp.374 175 15 23 ];
+        %tmp.374 = getv function %tmp.373 :setColor;
+        %tmp.375 = 0xFF0000;
+        symbol [ Graphics %tmp.376 175 34 42 ];
+        %tmp.376 = getm $.Toybox.Graphics;
+        symbol [ COLOR_TRANSPARENT %tmp.377 175 43 60 ];
+        %tmp.377 = getv %tmp.376 :COLOR_TRANSPARENT;
+        invoke %tmp.373 %tmp.374(%tmp.375, %tmp.377);
+[ "D:\Documents\Projetos\S16 Companion\garmin_painel\source\PainelView.mc" 176 12 ]
+        %tmp.378 = lgetv %dc;
+        symbol [ dc %tmp.378 176 12 14 ];
+        symbol [ fillRectangle %tmp.379 176 15 28 ];
+        %tmp.379 = getv function %tmp.378 :fillRectangle;
+        %tmp.380 = 30;
+        %tmp.381 = lgetv %cy.9;
+        symbol [ cy %tmp.381 176 33 35 ];
+        %tmp.382 = 18;
+        %tmp.383 = add %tmp.381 %tmp.382;
+        %tmp.384 = lgetv %w;
+        symbol [ w %tmp.384 176 42 43 ];
+        %tmp.385 = 60;
+        %tmp.386 = sub %tmp.384 %tmp.385;
+        %tmp.387 = 5;
+        invoke %tmp.378 %tmp.379(%tmp.380, %tmp.383, %tmp.386, %tmp.387);
+D__Documents_Projetos_S16_Companion_garmin_painel_source_PainelView_mc_174_21_177_8_stop:
+        goto @D__Documents_Projetos_S16_Companion_garmin_painel_source_PainelView_mc_174_8_177_8_if_end;
+D__Documents_Projetos_S16_Companion_garmin_painel_source_PainelView_mc_174_8_177_8_if_end:
+[ "D:\Documents\Projetos\S16 Companion\garmin_painel\source\PainelView.mc" 180 8 ]
+        [ "D__Documents_Projetos_S16_Companion_garmin_painel_source_PainelView_mc_122_32_193_4_start" "D__Documents_Projetos_S16_Companion_garmin_painel_source_PainelView_mc_122_32_193_4_stop" ]
+        %y0.14 = local;
+        symbol [ y0 %y0.14 180 12 14 ];
+        %tmp.388 = lgetv %cy.9;
+        symbol [ cy %tmp.388 180 17 19 ];
+        %tmp.389 = 28;
+        %tmp.390 = add %tmp.388 %tmp.389;
+        lputv %y0.14 %tmp.390;
+        symbol [ y0 %y0.14 180 12 14 ];
+[ "D:\Documents\Projetos\S16 Companion\garmin_painel\source\PainelView.mc" 181 8 ]
+        [ "D__Documents_Projetos_S16_Companion_garmin_painel_source_PainelView_mc_122_32_193_4_start" "D__Documents_Projetos_S16_Companion_garmin_painel_source_PainelView_mc_122_32_193_4_stop" ]
+        %lh.15 = local;
+        symbol [ lh %lh.15 181 12 14 ];
+        %tmp.391 = lgetv %h;
+        symbol [ h %tmp.391 181 18 19 ];
+        %tmp.392 = lgetv %y0.14;
+        symbol [ y0 %tmp.392 181 22 24 ];
+        %tmp.393 = sub %tmp.391 %tmp.392;
+        %tmp.394 = 2;
+        %tmp.395 = sub %tmp.393 %tmp.394;
+        %tmp.396 = 3;
+        %tmp.397 = div %tmp.395 %tmp.396;
+        lputv %lh.15 %tmp.397;
+        symbol [ lh %lh.15 181 12 14 ];
+[ "D:\Documents\Projetos\S16 Companion\garmin_painel\source\PainelView.mc" 182 8 ]
+        [ "D__Documents_Projetos_S16_Companion_garmin_painel_source_PainelView_mc_122_32_193_4_start" "D__Documents_Projetos_S16_Companion_garmin_painel_source_PainelView_mc_122_32_193_4_stop" ]
+        %cw.16 = local;
+        symbol [ cw %cw.16 182 12 14 ];
+        %tmp.398 = lgetv %w;
+        symbol [ w %tmp.398 182 17 18 ];
+        %tmp.399 = 2;
+        %tmp.400 = div %tmp.398 %tmp.399;
+        lputv %cw.16 %tmp.400;
+        symbol [ cw %cw.16 182 12 14 ];
+[ "D:\Documents\Projetos\S16 Companion\garmin_painel\source\PainelView.mc" 183 8 ]
+        [ "D__Documents_Projetos_S16_Companion_garmin_painel_source_PainelView_mc_122_32_193_4_start" "D__Documents_Projetos_S16_Companion_garmin_painel_source_PainelView_mc_122_32_193_4_stop" ]
+        %tm.17 = local;
+        symbol [ tm %tm.17 183 12 14 ];
+D__Documents_Projetos_S16_Companion_garmin_painel_source_PainelView_mc_183_17_183_77_begin:
+        %tmp.401 = lgetv %b;
+        symbol [ b %tmp.401 183 18 19 ];
+        symbol [ tempMotor %tmp.402 183 20 29 ];
+        %tmp.402 = getv %tmp.401 :tempMotor;
+        %tmp.403 = -100;
+        %tmp.404 = gt %tmp.402 %tmp.403;
+        bf %tmp.404 @D__Documents_Projetos_S16_Companion_garmin_painel_source_PainelView_mc_183_17_183_77_else_false;
+D__Documents_Projetos_S16_Companion_garmin_painel_source_PainelView_mc_183_17_183_77_true:
+        %tmp.405 = lgetv %b;
+        symbol [ b %tmp.405 183 41 42 ];
+        symbol [ tempMotor %tmp.406 183 43 52 ];
+        %tmp.406 = getv %tmp.405 :tempMotor;
+        symbol [ format %tmp.407 183 53 59 ];
+        %tmp.407 = getv function %tmp.406 :format;
+        %tmp.408 = "%.0f";
+        %tmp.409 = invoke %tmp.406 %tmp.407(%tmp.408);
+        %tmp.410 = "°";
+        %tmp.411 = add %tmp.409 %tmp.410;
+        push %tmp.411;
+        goto @D__Documents_Projetos_S16_Companion_garmin_painel_source_PainelView_mc_183_17_183_77_end;
+D__Documents_Projetos_S16_Companion_garmin_painel_source_PainelView_mc_183_17_183_77_else_false:
+        %tmp.412 = "--";
+        push %tmp.412;
+D__Documents_Projetos_S16_Companion_garmin_painel_source_PainelView_mc_183_17_183_77_end:
+        %tmp.413 = phi [%tmp.404 @D__Documents_Projetos_S16_Companion_garmin_painel_source_PainelView_mc_183_17_183_77_begin] [%tmp.411 @D__Documents_Projetos_S16_Companion_garmin_painel_source_PainelView_mc_183_17_183_77_true] [%tmp.412 @D__Documents_Projetos_S16_Companion_garmin_painel_source_PainelView_mc_183_17_183_77_else_false] [%tmp.413 @D__Documents_Projetos_S16_Companion_garmin_painel_source_PainelView_mc_183_17_183_77_end];
+        lputv %tm.17 %tmp.413;
+        symbol [ tm %tm.17 183 12 14 ];
+[ "D:\Documents\Projetos\S16 Companion\garmin_painel\source\PainelView.mc" 184 8 ]
+        %tmp.414 = self;
+        symbol [ caixa %tmp.415 184 8 13 ];
+        %tmp.415 = getv function %tmp.414 :caixa;
+        %tmp.416 = lgetv %dc;
+        symbol [ dc %tmp.416 184 14 16 ];
+        %tmp.417 = 0;
+        %tmp.418 = lgetv %y0.14;
+        symbol [ y0 %tmp.418 184 22 24 ];
+        %tmp.419 = lgetv %cw.16;
+        symbol [ cw %tmp.419 184 35 37 ];
+        %tmp.420 = lgetv %lh.15;
+        symbol [ lh %tmp.420 184 39 41 ];
+        %tmp.421 = "BATERIA";
+D__Documents_Projetos_S16_Companion_garmin_painel_source_PainelView_mc_184_55_184_82_begin:
+        %tmp.422 = lgetv %ok.1;
+        symbol [ ok %tmp.422 184 55 57 ];
+        bf %tmp.422 @D__Documents_Projetos_S16_Companion_garmin_painel_source_PainelView_mc_184_55_184_82_else_false;
+D__Documents_Projetos_S16_Companion_garmin_painel_source_PainelView_mc_184_55_184_82_true:
+        %tmp.423 = lgetv %b;
+        symbol [ b %tmp.423 184 61 62 ];
+        symbol [ bateria %tmp.424 184 63 70 ];
+        %tmp.424 = getv function %tmp.423 :bateria;
+        %tmp.425 = invoke %tmp.423 %tmp.424();
+        %tmp.426 = "%";
+        %tmp.427 = add %tmp.425 %tmp.426;
+        push %tmp.427;
+        goto @D__Documents_Projetos_S16_Companion_garmin_painel_source_PainelView_mc_184_55_184_82_end;
+D__Documents_Projetos_S16_Companion_garmin_painel_source_PainelView_mc_184_55_184_82_else_false:
+        %tmp.428 = "--";
+        push %tmp.428;
+D__Documents_Projetos_S16_Companion_garmin_painel_source_PainelView_mc_184_55_184_82_end:
+        %tmp.429 = phi [%tmp.422 @D__Documents_Projetos_S16_Companion_garmin_painel_source_PainelView_mc_184_55_184_82_begin] [%tmp.427 @D__Documents_Projetos_S16_Companion_garmin_painel_source_PainelView_mc_184_55_184_82_true] [%tmp.428 @D__Documents_Projetos_S16_Companion_garmin_painel_source_PainelView_mc_184_55_184_82_else_false] [%tmp.429 @D__Documents_Projetos_S16_Companion_garmin_painel_source_PainelView_mc_184_55_184_82_end];
+D__Documents_Projetos_S16_Companion_garmin_painel_source_PainelView_mc_185_12_185_83_begin:
+        %tmp.430 = lgetv %ok.1;
+        symbol [ ok %tmp.430 185 12 14 ];
+        bf %tmp.430 @D__Documents_Projetos_S16_Companion_garmin_painel_source_PainelView_mc_185_12_185_83_else_false;
+D__Documents_Projetos_S16_Companion_garmin_painel_source_PainelView_mc_185_12_185_83_true:
+D__Documents_Projetos_S16_Companion_garmin_painel_source_PainelView_mc_185_19_185_41_begin:
+        %tmp.431 = lgetv %b;
+        symbol [ b %tmp.431 185 19 20 ];
+        symbol [ bateriaBms %tmp.432 185 21 31 ];
+        %tmp.432 = getv function %tmp.431 :bateriaBms;
+        %tmp.433 = invoke %tmp.431 %tmp.432();
+        bf %tmp.433 @D__Documents_Projetos_S16_Companion_garmin_painel_source_PainelView_mc_185_19_185_41_else_false;
+D__Documents_Projetos_S16_Companion_garmin_painel_source_PainelView_mc_185_19_185_41_true:
+        %tmp.434 = "";
+        push %tmp.434;
+        goto @D__Documents_Projetos_S16_Companion_garmin_painel_source_PainelView_mc_185_19_185_41_end;
+D__Documents_Projetos_S16_Companion_garmin_painel_source_PainelView_mc_185_19_185_41_else_false:
+        %tmp.435 = "~ ";
+        push %tmp.435;
+D__Documents_Projetos_S16_Companion_garmin_painel_source_PainelView_mc_185_19_185_41_end:
+        %tmp.436 = phi [%tmp.433 @D__Documents_Projetos_S16_Companion_garmin_painel_source_PainelView_mc_185_19_185_41_begin] [%tmp.434 @D__Documents_Projetos_S16_Companion_garmin_painel_source_PainelView_mc_185_19_185_41_true] [%tmp.435 @D__Documents_Projetos_S16_Companion_garmin_painel_source_PainelView_mc_185_19_185_41_else_false] [%tmp.436 @D__Documents_Projetos_S16_Companion_garmin_painel_source_PainelView_mc_185_19_185_41_end];
+        %tmp.437 = lgetv %b;
+        symbol [ b %tmp.437 185 49 50 ];
+        symbol [ tensao %tmp.438 185 51 57 ];
+        %tmp.438 = getv %tmp.437 :tensao;
+        symbol [ format %tmp.439 185 58 64 ];
+        %tmp.439 = getv function %tmp.438 :format;
+        %tmp.440 = "%.1f";
+        %tmp.441 = invoke %tmp.438 %tmp.439(%tmp.440);
+        %tmp.442 = add %tmp.436 %tmp.441;
+        %tmp.443 = " V";
+        %tmp.444 = add %tmp.442 %tmp.443;
+        push %tmp.444;
+        goto @D__Documents_Projetos_S16_Companion_garmin_painel_source_PainelView_mc_185_12_185_83_end;
+D__Documents_Projetos_S16_Companion_garmin_painel_source_PainelView_mc_185_12_185_83_else_false:
+        %tmp.445 = "";
+        push %tmp.445;
+D__Documents_Projetos_S16_Companion_garmin_painel_source_PainelView_mc_185_12_185_83_end:
+        %tmp.446 = phi [%tmp.430 @D__Documents_Projetos_S16_Companion_garmin_painel_source_PainelView_mc_185_12_185_83_begin] [%tmp.444 @D__Documents_Projetos_S16_Companion_garmin_painel_source_PainelView_mc_185_12_185_83_true] [%tmp.445 @D__Documents_Projetos_S16_Companion_garmin_painel_source_PainelView_mc_185_12_185_83_else_false] [%tmp.446 @D__Documents_Projetos_S16_Companion_garmin_painel_source_PainelView_mc_185_12_185_83_end];
+        invoke %tmp.414 %tmp.415(%tmp.416, %tmp.417, %tmp.418, %tmp.419, %tmp.420, %tmp.421, %tmp.429, %tmp.446);
+[ "D:\Documents\Projetos\S16 Companion\garmin_painel\source\PainelView.mc" 186 8 ]
+        %tmp.447 = self;
+        symbol [ caixa %tmp.448 186 8 13 ];
+        %tmp.448 = getv function %tmp.447 :caixa;
+        %tmp.449 = lgetv %dc;
+        symbol [ dc %tmp.449 186 14 16 ];
+        %tmp.450 = lgetv %cw.16;
+        symbol [ cw %tmp.450 186 18 20 ];
+        %tmp.451 = lgetv %y0.14;
+        symbol [ y0 %tmp.451 186 22 24 ];
+        %tmp.452 = lgetv %cw.16;
+        symbol [ cw %tmp.452 186 35 37 ];
+        %tmp.453 = lgetv %lh.15;
+        symbol [ lh %tmp.453 186 39 41 ];
+        %tmp.454 = "CORRENTE";
+D__Documents_Projetos_S16_Companion_garmin_painel_source_PainelView_mc_186_55_186_97_begin:
+        %tmp.455 = lgetv %ok.1;
+        symbol [ ok %tmp.455 186 55 57 ];
+        bf %tmp.455 @D__Documents_Projetos_S16_Companion_garmin_painel_source_PainelView_mc_186_55_186_97_else_false;
+D__Documents_Projetos_S16_Companion_garmin_painel_source_PainelView_mc_186_55_186_97_true:
+        %tmp.456 = lgetv %b;
+        symbol [ b %tmp.456 186 61 62 ];
+        symbol [ corrente %tmp.457 186 63 71 ];
+        %tmp.457 = getv %tmp.456 :corrente;
+        symbol [ format %tmp.458 186 72 78 ];
+        %tmp.458 = getv function %tmp.457 :format;
+        %tmp.459 = "%.1f";
+        %tmp.460 = invoke %tmp.457 %tmp.458(%tmp.459);
+        %tmp.461 = " A";
+        %tmp.462 = add %tmp.460 %tmp.461;
+        push %tmp.462;
+        goto @D__Documents_Projetos_S16_Companion_garmin_painel_source_PainelView_mc_186_55_186_97_end;
+D__Documents_Projetos_S16_Companion_garmin_painel_source_PainelView_mc_186_55_186_97_else_false:
+        %tmp.463 = "--";
+        push %tmp.463;
+D__Documents_Projetos_S16_Companion_garmin_painel_source_PainelView_mc_186_55_186_97_end:
+        %tmp.464 = phi [%tmp.455 @D__Documents_Projetos_S16_Companion_garmin_painel_source_PainelView_mc_186_55_186_97_begin] [%tmp.462 @D__Documents_Projetos_S16_Companion_garmin_painel_source_PainelView_mc_186_55_186_97_true] [%tmp.463 @D__Documents_Projetos_S16_Companion_garmin_painel_source_PainelView_mc_186_55_186_97_else_false] [%tmp.464 @D__Documents_Projetos_S16_Companion_garmin_painel_source_PainelView_mc_186_55_186_97_end];
+D__Documents_Projetos_S16_Companion_garmin_painel_source_PainelView_mc_187_12_187_67_begin:
+        %tmp.465 = lgetv %ok.1;
+        symbol [ ok %tmp.465 187 12 14 ];
+        bf %tmp.465 @D__Documents_Projetos_S16_Companion_garmin_painel_source_PainelView_mc_187_12_187_67_else_false;
+D__Documents_Projetos_S16_Companion_garmin_painel_source_PainelView_mc_187_12_187_67_true:
+        %tmp.466 = lgetv %b;
+        symbol [ b %tmp.466 187 19 20 ];
+        symbol [ tensao %tmp.467 187 21 27 ];
+        %tmp.467 = getv %tmp.466 :tensao;
+        %tmp.468 = lgetv %b;
+        symbol [ b %tmp.468 187 30 31 ];
+        symbol [ corrente %tmp.469 187 32 40 ];
+        %tmp.469 = getv %tmp.468 :corrente;
+        %tmp.470 = mul %tmp.467 %tmp.469;
+        symbol [ format %tmp.471 187 42 48 ];
+        %tmp.471 = getv function %tmp.470 :format;
+        %tmp.472 = "%.0f";
+        %tmp.473 = invoke %tmp.470 %tmp.471(%tmp.472);
+        %tmp.474 = " W";
+        %tmp.475 = add %tmp.473 %tmp.474;
+        push %tmp.475;
+        goto @D__Documents_Projetos_S16_Companion_garmin_painel_source_PainelView_mc_187_12_187_67_end;
+D__Documents_Projetos_S16_Companion_garmin_painel_source_PainelView_mc_187_12_187_67_else_false:
+        %tmp.476 = "";
+        push %tmp.476;
+D__Documents_Projetos_S16_Companion_garmin_painel_source_PainelView_mc_187_12_187_67_end:
+        %tmp.477 = phi [%tmp.465 @D__Documents_Projetos_S16_Companion_garmin_painel_source_PainelView_mc_187_12_187_67_begin] [%tmp.475 @D__Documents_Projetos_S16_Companion_garmin_painel_source_PainelView_mc_187_12_187_67_true] [%tmp.476 @D__Documents_Projetos_S16_Companion_garmin_painel_source_PainelView_mc_187_12_187_67_else_false] [%tmp.477 @D__Documents_Projetos_S16_Companion_garmin_painel_source_PainelView_mc_187_12_187_67_end];
+        invoke %tmp.447 %tmp.448(%tmp.449, %tmp.450, %tmp.451, %tmp.452, %tmp.453, %tmp.454, %tmp.464, %tmp.477);
+[ "D:\Documents\Projetos\S16 Companion\garmin_painel\source\PainelView.mc" 188 8 ]
+        %tmp.478 = self;
+        symbol [ caixa %tmp.479 188 8 13 ];
+        %tmp.479 = getv function %tmp.478 :caixa;
+        %tmp.480 = lgetv %dc;
+        symbol [ dc %tmp.480 188 14 16 ];
+        %tmp.481 = 0;
+        %tmp.482 = lgetv %y0.14;
+        symbol [ y0 %tmp.482 188 22 24 ];
+        %tmp.483 = lgetv %lh.15;
+        symbol [ lh %tmp.483 188 27 29 ];
+        %tmp.484 = add %tmp.482 %tmp.483;
+        %tmp.485 = lgetv %cw.16;
+        symbol [ cw %tmp.485 188 35 37 ];
+        %tmp.486 = lgetv %lh.15;
+        symbol [ lh %tmp.486 188 39 41 ];
+        %tmp.487 = "PLACA";
+D__Documents_Projetos_S16_Companion_garmin_painel_source_PainelView_mc_188_55_188_97_begin:
+        %tmp.488 = lgetv %ok.1;
+        symbol [ ok %tmp.488 188 55 57 ];
+        bf %tmp.488 @D__Documents_Projetos_S16_Companion_garmin_painel_source_PainelView_mc_188_55_188_97_else_false;
+D__Documents_Projetos_S16_Companion_garmin_painel_source_PainelView_mc_188_55_188_97_true:
+        %tmp.489 = lgetv %b;
+        symbol [ b %tmp.489 188 61 62 ];
+        symbol [ tempPlaca %tmp.490 188 63 72 ];
+        %tmp.490 = getv %tmp.489 :tempPlaca;
+        symbol [ format %tmp.491 188 73 79 ];
+        %tmp.491 = getv function %tmp.490 :format;
+        %tmp.492 = "%.0f";
+        %tmp.493 = invoke %tmp.490 %tmp.491(%tmp.492);
+        %tmp.494 = "°";
+        %tmp.495 = add %tmp.493 %tmp.494;
+        push %tmp.495;
+        goto @D__Documents_Projetos_S16_Companion_garmin_painel_source_PainelView_mc_188_55_188_97_end;
+D__Documents_Projetos_S16_Companion_garmin_painel_source_PainelView_mc_188_55_188_97_else_false:
+        %tmp.496 = "--";
+        push %tmp.496;
+D__Documents_Projetos_S16_Companion_garmin_painel_source_PainelView_mc_188_55_188_97_end:
+        %tmp.497 = phi [%tmp.488 @D__Documents_Projetos_S16_Companion_garmin_painel_source_PainelView_mc_188_55_188_97_begin] [%tmp.495 @D__Documents_Projetos_S16_Companion_garmin_painel_source_PainelView_mc_188_55_188_97_true] [%tmp.496 @D__Documents_Projetos_S16_Companion_garmin_painel_source_PainelView_mc_188_55_188_97_else_false] [%tmp.497 @D__Documents_Projetos_S16_Companion_garmin_painel_source_PainelView_mc_188_55_188_97_end];
+D__Documents_Projetos_S16_Companion_garmin_painel_source_PainelView_mc_189_12_189_62_begin:
+        %tmp.498 = lgetv %b;
+        symbol [ b %tmp.498 189 13 14 ];
+        symbol [ tempBat %tmp.499 189 15 22 ];
+        %tmp.499 = getv %tmp.498 :tempBat;
+        %tmp.500 = -100;
+        %tmp.501 = gt %tmp.499 %tmp.500;
+        bf %tmp.501 @D__Documents_Projetos_S16_Companion_garmin_painel_source_PainelView_mc_189_12_189_62_else_false;
+D__Documents_Projetos_S16_Companion_garmin_painel_source_PainelView_mc_189_12_189_62_true:
+        %tmp.502 = "bat ";
+        %tmp.503 = lgetv %b;
+        symbol [ b %tmp.503 189 43 44 ];
+        symbol [ tempBat %tmp.504 189 45 52 ];
+        %tmp.504 = getv %tmp.503 :tempBat;
+        %tmp.505 = add %tmp.502 %tmp.504;
+        %tmp.506 = "°";
+        %tmp.507 = add %tmp.505 %tmp.506;
+        push %tmp.507;
+        goto @D__Documents_Projetos_S16_Companion_garmin_painel_source_PainelView_mc_189_12_189_62_end;
+D__Documents_Projetos_S16_Companion_garmin_painel_source_PainelView_mc_189_12_189_62_else_false:
+        %tmp.508 = "";
+        push %tmp.508;
+D__Documents_Projetos_S16_Companion_garmin_painel_source_PainelView_mc_189_12_189_62_end:
+        %tmp.509 = phi [%tmp.501 @D__Documents_Projetos_S16_Companion_garmin_painel_source_PainelView_mc_189_12_189_62_begin] [%tmp.507 @D__Documents_Projetos_S16_Companion_garmin_painel_source_PainelView_mc_189_12_189_62_true] [%tmp.508 @D__Documents_Projetos_S16_Companion_garmin_painel_source_PainelView_mc_189_12_189_62_else_false] [%tmp.509 @D__Documents_Projetos_S16_Companion_garmin_painel_source_PainelView_mc_189_12_189_62_end];
+        invoke %tmp.478 %tmp.479(%tmp.480, %tmp.481, %tmp.484, %tmp.485, %tmp.486, %tmp.487, %tmp.497, %tmp.509);
+[ "D:\Documents\Projetos\S16 Companion\garmin_painel\source\PainelView.mc" 190 8 ]
+        %tmp.510 = self;
+        symbol [ caixa %tmp.511 190 8 13 ];
+        %tmp.511 = getv function %tmp.510 :caixa;
+        %tmp.512 = lgetv %dc;
+        symbol [ dc %tmp.512 190 14 16 ];
+        %tmp.513 = lgetv %cw.16;
+        symbol [ cw %tmp.513 190 18 20 ];
+        %tmp.514 = lgetv %y0.14;
+        symbol [ y0 %tmp.514 190 22 24 ];
+        %tmp.515 = lgetv %lh.15;
+        symbol [ lh %tmp.515 190 27 29 ];
+        %tmp.516 = add %tmp.514 %tmp.515;
+        %tmp.517 = lgetv %cw.16;
+        symbol [ cw %tmp.517 190 35 37 ];
+        %tmp.518 = lgetv %lh.15;
+        symbol [ lh %tmp.518 190 39 41 ];
+        %tmp.519 = "MOTOR";
+        %tmp.520 = lgetv %tm.17;
+        symbol [ tm %tmp.520 190 55 57 ];
+        %tmp.521 = "";
+        invoke %tmp.510 %tmp.511(%tmp.512, %tmp.513, %tmp.516, %tmp.517, %tmp.518, %tmp.519, %tmp.520, %tmp.521);
+[ "D:\Documents\Projetos\S16 Companion\garmin_painel\source\PainelView.mc" 191 8 ]
+        %tmp.522 = self;
+        symbol [ caixa %tmp.523 191 8 13 ];
+        %tmp.523 = getv function %tmp.522 :caixa;
+        %tmp.524 = lgetv %dc;
+        symbol [ dc %tmp.524 191 14 16 ];
+        %tmp.525 = 0;
+        %tmp.526 = lgetv %y0.14;
+        symbol [ y0 %tmp.526 191 22 24 ];
+        %tmp.527 = 2;
+        %tmp.528 = lgetv %lh.15;
+        symbol [ lh %tmp.528 191 31 33 ];
+        %tmp.529 = mul %tmp.527 %tmp.528;
+        %tmp.530 = add %tmp.526 %tmp.529;
+        %tmp.531 = lgetv %cw.16;
+        symbol [ cw %tmp.531 191 35 37 ];
+        %tmp.532 = lgetv %lh.15;
+        symbol [ lh %tmp.532 191 39 41 ];
+        %tmp.533 = "TRIP";
+        %tmp.534 = lgetv %b;
+        symbol [ b %tmp.534 191 55 56 ];
+        symbol [ tripKm %tmp.535 191 57 63 ];
+        %tmp.535 = getv %tmp.534 :tripKm;
+        symbol [ format %tmp.536 191 64 70 ];
+        %tmp.536 = getv function %tmp.535 :format;
+        %tmp.537 = "%.2f";
+        %tmp.538 = invoke %tmp.535 %tmp.536(%tmp.537);
+        %tmp.539 = "km";
+        invoke %tmp.522 %tmp.523(%tmp.524, %tmp.525, %tmp.530, %tmp.531, %tmp.532, %tmp.533, %tmp.538, %tmp.539);
+[ "D:\Documents\Projetos\S16 Companion\garmin_painel\source\PainelView.mc" 192 8 ]
+        %tmp.540 = self;
+        symbol [ caixa %tmp.541 192 8 13 ];
+        %tmp.541 = getv function %tmp.540 :caixa;
+        %tmp.542 = lgetv %dc;
+        symbol [ dc %tmp.542 192 14 16 ];
+        %tmp.543 = lgetv %cw.16;
+        symbol [ cw %tmp.543 192 18 20 ];
+        %tmp.544 = lgetv %y0.14;
+        symbol [ y0 %tmp.544 192 22 24 ];
+        %tmp.545 = 2;
+        %tmp.546 = lgetv %lh.15;
+        symbol [ lh %tmp.546 192 31 33 ];
+        %tmp.547 = mul %tmp.545 %tmp.546;
+        %tmp.548 = add %tmp.544 %tmp.547;
+        %tmp.549 = lgetv %cw.16;
+        symbol [ cw %tmp.549 192 35 37 ];
+        %tmp.550 = lgetv %lh.15;
+        symbol [ lh %tmp.550 192 39 41 ];
+        %tmp.551 = "MAX";
+        %tmp.552 = lgetv %b;
+        symbol [ b %tmp.552 192 55 56 ];
+        symbol [ maxRoda %tmp.553 192 57 64 ];
+        %tmp.553 = getv %tmp.552 :maxRoda;
+        symbol [ format %tmp.554 192 65 71 ];
+        %tmp.554 = getv function %tmp.553 :format;
+        %tmp.555 = "%.1f";
+        %tmp.556 = invoke %tmp.553 %tmp.554(%tmp.555);
+        %tmp.557 = "km/h";
+        invoke %tmp.540 %tmp.541(%tmp.542, %tmp.543, %tmp.548, %tmp.549, %tmp.550, %tmp.551, %tmp.556, %tmp.557);
+D__Documents_Projetos_S16_Companion_garmin_painel_source_PainelView_mc_122_32_193_4_stop:
+    }
+    [ @file = "D:\Documents\Projetos\S16 Companion\garmin_painel\source\PainelView.mc"; @line = 195; @symbol_functiondef = [caixa,195,13,18]; @symbol_param<0> = [dc,195,19,21]; @symbol_param<1> = [x,195,23,24]; @symbol_param<2> = [y,195,26,27]; @symbol_param<3> = [cw,195,29,31]; @symbol_param<4> = [ch,195,33,35]; @symbol_param<5> = [rotulo,195,37,43]; @symbol_param<6> = [valor,195,45,50]; @symbol_param<7> = [extra,195,52,57]; ]
+    function caixa(dc, x, y, cw, ch, rotulo, valor, extra) {
+D__Documents_Projetos_S16_Companion_garmin_painel_source_PainelView_mc_195_59_206_4_start:
+[ "D:\Documents\Projetos\S16 Companion\garmin_painel\source\PainelView.mc" 196 8 ]
+        %tmp.1 = lgetv %dc;
+        symbol [ dc %tmp.1 196 8 10 ];
+        symbol [ setColor %tmp.2 196 11 19 ];
+        %tmp.2 = getv function %tmp.1 :setColor;
+        %tmp.3 = 0x404040;
+        symbol [ Graphics %tmp.4 196 30 38 ];
+        %tmp.4 = getm $.Toybox.Graphics;
+        symbol [ COLOR_TRANSPARENT %tmp.5 196 39 56 ];
+        %tmp.5 = getv %tmp.4 :COLOR_TRANSPARENT;
+        invoke %tmp.1 %tmp.2(%tmp.3, %tmp.5);
+[ "D:\Documents\Projetos\S16 Companion\garmin_painel\source\PainelView.mc" 197 8 ]
+        %tmp.6 = lgetv %dc;
+        symbol [ dc %tmp.6 197 8 10 ];
+        symbol [ drawRoundedRectangle %tmp.7 197 11 31 ];
+        %tmp.7 = getv function %tmp.6 :drawRoundedRectangle;
+        %tmp.8 = lgetv %x;
+        symbol [ x %tmp.8 197 32 33 ];
+        %tmp.9 = 2;
+        %tmp.10 = add %tmp.8 %tmp.9;
+        %tmp.11 = lgetv %y;
+        symbol [ y %tmp.11 197 39 40 ];
+        %tmp.12 = 2;
+        %tmp.13 = add %tmp.11 %tmp.12;
+        %tmp.14 = lgetv %cw;
+        symbol [ cw %tmp.14 197 46 48 ];
+        %tmp.15 = 4;
+        %tmp.16 = sub %tmp.14 %tmp.15;
+        %tmp.17 = lgetv %ch;
+        symbol [ ch %tmp.17 197 54 56 ];
+        %tmp.18 = 4;
+        %tmp.19 = sub %tmp.17 %tmp.18;
+        %tmp.20 = 6;
+        invoke %tmp.6 %tmp.7(%tmp.10, %tmp.13, %tmp.16, %tmp.19, %tmp.20);
+[ "D:\Documents\Projetos\S16 Companion\garmin_painel\source\PainelView.mc" 198 8 ]
+        %tmp.21 = lgetv %dc;
+        symbol [ dc %tmp.21 198 8 10 ];
+        symbol [ setColor %tmp.22 198 11 19 ];
+        %tmp.22 = getv function %tmp.21 :setColor;
+        symbol [ Graphics %tmp.23 198 20 28 ];
+        %tmp.23 = getm $.Toybox.Graphics;
+        symbol [ COLOR_LT_GRAY %tmp.24 198 29 42 ];
+        %tmp.24 = getv %tmp.23 :COLOR_LT_GRAY;
+        symbol [ Graphics %tmp.25 198 44 52 ];
+        %tmp.25 = getm $.Toybox.Graphics;
+        symbol [ COLOR_TRANSPARENT %tmp.26 198 53 70 ];
+        %tmp.26 = getv %tmp.25 :COLOR_TRANSPARENT;
+        invoke %tmp.21 %tmp.22(%tmp.24, %tmp.26);
+[ "D:\Documents\Projetos\S16 Companion\garmin_painel\source\PainelView.mc" 199 8 ]
+        %tmp.27 = lgetv %dc;
+        symbol [ dc %tmp.27 199 8 10 ];
+        symbol [ drawText %tmp.28 199 11 19 ];
+        %tmp.28 = getv function %tmp.27 :drawText;
+        %tmp.29 = lgetv %x;
+        symbol [ x %tmp.29 199 20 21 ];
+        %tmp.30 = 8;
+        %tmp.31 = add %tmp.29 %tmp.30;
+        %tmp.32 = lgetv %y;
+        symbol [ y %tmp.32 199 27 28 ];
+        %tmp.33 = 4;
+        %tmp.34 = add %tmp.32 %tmp.33;
+        symbol [ Graphics %tmp.35 199 34 42 ];
+        %tmp.35 = getm $.Toybox.Graphics;
+        symbol [ FONT_XTINY %tmp.36 199 43 53 ];
+        %tmp.36 = getv %tmp.35 :FONT_XTINY;
+        %tmp.37 = lgetv %rotulo;
+        symbol [ rotulo %tmp.37 199 55 61 ];
+        symbol [ Graphics %tmp.38 199 63 71 ];
+        %tmp.38 = getm $.Toybox.Graphics;
+        symbol [ TEXT_JUSTIFY_LEFT %tmp.39 199 72 89 ];
+        %tmp.39 = getv %tmp.38 :TEXT_JUSTIFY_LEFT;
+        invoke %tmp.27 %tmp.28(%tmp.31, %tmp.34, %tmp.36, %tmp.37, %tmp.39);
+[ "D:\Documents\Projetos\S16 Companion\garmin_painel\source\PainelView.mc" 200 8 ]
+D__Documents_Projetos_S16_Companion_garmin_painel_source_PainelView_mc_200_8_202_8_if_stmt:
+        %tmp.40 = lgetv %extra;
+        symbol [ extra %tmp.40 200 13 18 ];
+        symbol [ equals %tmp.41 200 19 25 ];
+        %tmp.41 = getv function %tmp.40 :equals;
+        %tmp.42 = "";
+        %tmp.43 = invoke %tmp.40 %tmp.41(%tmp.42);
+        %tmp.44 = not %tmp.43;
+        bf %tmp.44 @D__Documents_Projetos_S16_Companion_garmin_painel_source_PainelView_mc_200_8_202_8_if_end;
+D__Documents_Projetos_S16_Companion_garmin_painel_source_PainelView_mc_200_8_202_8_if_true:
+D__Documents_Projetos_S16_Companion_garmin_painel_source_PainelView_mc_200_31_202_8_start:
+[ "D:\Documents\Projetos\S16 Companion\garmin_painel\source\PainelView.mc" 201 12 ]
+        %tmp.45 = lgetv %dc;
+        symbol [ dc %tmp.45 201 12 14 ];
+        symbol [ drawText %tmp.46 201 15 23 ];
+        %tmp.46 = getv function %tmp.45 :drawText;
+        %tmp.47 = lgetv %x;
+        symbol [ x %tmp.47 201 24 25 ];
+        %tmp.48 = lgetv %cw;
+        symbol [ cw %tmp.48 201 28 30 ];
+        %tmp.49 = add %tmp.47 %tmp.48;
+        %tmp.50 = 8;
+        %tmp.51 = sub %tmp.49 %tmp.50;
+        %tmp.52 = lgetv %y;
+        symbol [ y %tmp.52 201 36 37 ];
+        %tmp.53 = 4;
+        %tmp.54 = add %tmp.52 %tmp.53;
+        symbol [ Graphics %tmp.55 201 43 51 ];
+        %tmp.55 = getm $.Toybox.Graphics;
+        symbol [ FONT_XTINY %tmp.56 201 52 62 ];
+        %tmp.56 = getv %tmp.55 :FONT_XTINY;
+        %tmp.57 = lgetv %extra;
+        symbol [ extra %tmp.57 201 64 69 ];
+        symbol [ Graphics %tmp.58 201 71 79 ];
+        %tmp.58 = getm $.Toybox.Graphics;
+        symbol [ TEXT_JUSTIFY_RIGHT %tmp.59 201 80 98 ];
+        %tmp.59 = getv %tmp.58 :TEXT_JUSTIFY_RIGHT;
+        invoke %tmp.45 %tmp.46(%tmp.51, %tmp.54, %tmp.56, %tmp.57, %tmp.59);
+D__Documents_Projetos_S16_Companion_garmin_painel_source_PainelView_mc_200_31_202_8_stop:
+        goto @D__Documents_Projetos_S16_Companion_garmin_painel_source_PainelView_mc_200_8_202_8_if_end;
+D__Documents_Projetos_S16_Companion_garmin_painel_source_PainelView_mc_200_8_202_8_if_end:
+[ "D:\Documents\Projetos\S16 Companion\garmin_painel\source\PainelView.mc" 203 8 ]
+        %tmp.60 = lgetv %dc;
+        symbol [ dc %tmp.60 203 8 10 ];
+        symbol [ setColor %tmp.61 203 11 19 ];
+        %tmp.61 = getv function %tmp.60 :setColor;
+        symbol [ Graphics %tmp.62 203 20 28 ];
+        %tmp.62 = getm $.Toybox.Graphics;
+        symbol [ COLOR_WHITE %tmp.63 203 29 40 ];
+        %tmp.63 = getv %tmp.62 :COLOR_WHITE;
+        symbol [ Graphics %tmp.64 203 42 50 ];
+        %tmp.64 = getm $.Toybox.Graphics;
+        symbol [ COLOR_TRANSPARENT %tmp.65 203 51 68 ];
+        %tmp.65 = getv %tmp.64 :COLOR_TRANSPARENT;
+        invoke %tmp.60 %tmp.61(%tmp.63, %tmp.65);
+[ "D:\Documents\Projetos\S16 Companion\garmin_painel\source\PainelView.mc" 204 8 ]
+        %tmp.66 = lgetv %dc;
+        symbol [ dc %tmp.66 204 8 10 ];
+        symbol [ drawText %tmp.67 204 11 19 ];
+        %tmp.67 = getv function %tmp.66 :drawText;
+        %tmp.68 = lgetv %x;
+        symbol [ x %tmp.68 204 20 21 ];
+        %tmp.69 = lgetv %cw;
+        symbol [ cw %tmp.69 204 24 26 ];
+        %tmp.70 = 2;
+        %tmp.71 = div %tmp.69 %tmp.70;
+        %tmp.72 = add %tmp.68 %tmp.71;
+        %tmp.73 = lgetv %y;
+        symbol [ y %tmp.73 204 32 33 ];
+        %tmp.74 = lgetv %ch;
+        symbol [ ch %tmp.74 204 36 38 ];
+        %tmp.75 = 2;
+        %tmp.76 = div %tmp.74 %tmp.75;
+        %tmp.77 = add %tmp.73 %tmp.76;
+        %tmp.78 = 8;
+        %tmp.79 = add %tmp.77 %tmp.78;
+        symbol [ Graphics %tmp.80 204 48 56 ];
+        %tmp.80 = getm $.Toybox.Graphics;
+        symbol [ FONT_LARGE %tmp.81 204 57 67 ];
+        %tmp.81 = getv %tmp.80 :FONT_LARGE;
+        %tmp.82 = lgetv %valor;
+        symbol [ valor %tmp.82 204 69 74 ];
+        symbol [ Graphics %tmp.83 205 12 20 ];
+        %tmp.83 = getm $.Toybox.Graphics;
+        symbol [ TEXT_JUSTIFY_CENTER %tmp.84 205 21 40 ];
+        %tmp.84 = getv %tmp.83 :TEXT_JUSTIFY_CENTER;
+        symbol [ Graphics %tmp.85 205 43 51 ];
+        %tmp.85 = getm $.Toybox.Graphics;
+        symbol [ TEXT_JUSTIFY_VCENTER %tmp.86 205 52 72 ];
+        %tmp.86 = getv %tmp.85 :TEXT_JUSTIFY_VCENTER;
+        %tmp.87 = bitor %tmp.84 %tmp.86;
+        invoke %tmp.66 %tmp.67(%tmp.72, %tmp.79, %tmp.81, %tmp.82, %tmp.87);
+D__Documents_Projetos_S16_Companion_garmin_painel_source_PainelView_mc_195_59_206_4_stop:
+    }
+}
+[ @file = "D:\Documents\Projetos\S16 Companion\garmin_painel\source\PainelView.mc"; @line = 2; ]
+<init> {
+}

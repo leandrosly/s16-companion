@@ -1,0 +1,315 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<debugInfo>
+    <manifest filename="D:\Documents\Projetos\S16 Companion\garmin_teste_ble\manifest.xml"/>
+    <pcToLineNum>
+        <entry filename="D:\\Documents\\Projetos\\S16 Companion\\garmin_teste_ble\\source\\S16TesteApp.mc" id="1" lineNum="45" parent="globals" pc="268435457" symbol="getApp"/>
+        <entry filename="D:\\Documents\\Projetos\\S16 Companion\\garmin_teste_ble\\source\\S16TesteApp.mc" id="1" lineNum="46" parent="globals" pc="268435467" symbol="getApp"/>
+        <entry filename="d:\\Documents\\Projetos\\S16 Companion\\garmin_teste_ble\\bin\\gen\\006-B4169-00\\source\\Rez.mcgen" id="2" lineNum="7" parent="globals/Rez" pc="268435478" symbol="&lt;init&gt;"/>
+        <entry filename="D:\\Documents\\Projetos\\S16 Companion\\garmin_teste_ble\\source\\S16Ble.mc" id="3" lineNum="7" parent="globals/S16Ble" pc="268435498" symbol="&lt;init&gt;"/>
+        <entry filename="D:\\Documents\\Projetos\\S16 Companion\\garmin_teste_ble\\source\\S16TesteApp.mc" id="4" lineNum="22" parent="globals/S16TesteApp" pc="268435510" symbol="&lt;init&gt;"/>
+        <entry filename="D:\\Documents\\Projetos\\S16 Companion\\garmin_teste_ble\\source\\S16TesteView.mc" id="5" lineNum="6" parent="globals/S16TesteView" pc="268435522" symbol="&lt;init&gt;"/>
+        <entry filename="D:\\Documents\\Projetos\\S16 Companion\\garmin_teste_ble\\source\\S16Ble.mc" id="6" lineNum="133" parent="globals/S16Ble" pc="268435534" symbol="onCharacteristicChanged"/>
+        <entry filename="D:\\Documents\\Projetos\\S16 Companion\\garmin_teste_ble\\source\\S16Ble.mc" id="6" lineNum="134" parent="globals/S16Ble" pc="268435537" symbol="onCharacteristicChanged"/>
+        <entry filename="D:\\Documents\\Projetos\\S16 Companion\\garmin_teste_ble\\source\\S16Ble.mc" id="6" lineNum="135" parent="globals/S16Ble" pc="268435552" symbol="onCharacteristicChanged"/>
+        <entry filename="D:\\Documents\\Projetos\\S16 Companion\\garmin_teste_ble\\source\\S16Ble.mc" id="6" lineNum="136" parent="globals/S16Ble" pc="268435561" symbol="onCharacteristicChanged"/>
+        <entry filename="D:\\Documents\\Projetos\\S16 Companion\\garmin_teste_ble\\source\\S16Ble.mc" id="6" lineNum="137" parent="globals/S16Ble" pc="268435603" symbol="onCharacteristicChanged"/>
+        <entry filename="D:\\Documents\\Projetos\\S16 Companion\\garmin_teste_ble\\source\\S16Ble.mc" id="6" lineNum="138" parent="globals/S16Ble" pc="268435618" symbol="onCharacteristicChanged"/>
+        <entry filename="D:\\Documents\\Projetos\\S16 Companion\\garmin_teste_ble\\source\\S16Ble.mc" id="6" lineNum="139" parent="globals/S16Ble" pc="268435645" symbol="onCharacteristicChanged"/>
+        <entry filename="D:\\Documents\\Projetos\\S16 Companion\\garmin_teste_ble\\source\\S16Ble.mc" id="6" lineNum="141" parent="globals/S16Ble" pc="268435672" symbol="onCharacteristicChanged"/>
+        <entry filename="D:\\Documents\\Projetos\\S16 Companion\\garmin_teste_ble\\source\\S16Ble.mc" id="6" lineNum="142" parent="globals/S16Ble" pc="268435679" symbol="onCharacteristicChanged"/>
+        <entry filename="D:\\Documents\\Projetos\\S16 Companion\\garmin_teste_ble\\source\\S16Ble.mc" id="6" lineNum="143" parent="globals/S16Ble" pc="268435701" symbol="onCharacteristicChanged"/>
+        <entry filename="D:\\Documents\\Projetos\\S16 Companion\\garmin_teste_ble\\source\\S16Ble.mc" id="6" lineNum="145" parent="globals/S16Ble" pc="268435740" symbol="onCharacteristicChanged"/>
+        <entry filename="D:\\Documents\\Projetos\\S16 Companion\\garmin_teste_ble\\source\\S16Ble.mc" id="6" lineNum="146" parent="globals/S16Ble" pc="268435748" symbol="onCharacteristicChanged"/>
+        <entry filename="D:\\Documents\\Projetos\\S16 Companion\\garmin_teste_ble\\source\\S16Ble.mc" id="6" lineNum="148" parent="globals/S16Ble" pc="268435777" symbol="onCharacteristicChanged"/>
+        <entry filename="D:\\Documents\\Projetos\\S16 Companion\\garmin_teste_ble\\source\\S16Ble.mc" id="6" lineNum="149" parent="globals/S16Ble" pc="268435786" symbol="onCharacteristicChanged"/>
+        <entry filename="D:\\Documents\\Projetos\\S16 Companion\\garmin_teste_ble\\source\\S16Ble.mc" id="7" lineNum="26" parent="globals/S16Ble" pc="268435798" symbol="iniciar"/>
+        <entry filename="D:\\Documents\\Projetos\\S16 Companion\\garmin_teste_ble\\source\\S16Ble.mc" id="7" lineNum="27" parent="globals/S16Ble" pc="268435801" symbol="iniciar"/>
+        <entry filename="D:\\Documents\\Projetos\\S16 Companion\\garmin_teste_ble\\source\\S16Ble.mc" id="7" lineNum="28" parent="globals/S16Ble" pc="268435819" symbol="iniciar"/>
+        <entry filename="D:\\Documents\\Projetos\\S16 Companion\\garmin_teste_ble\\source\\S16Ble.mc" id="7" lineNum="30" parent="globals/S16Ble" pc="268435833" symbol="iniciar"/>
+        <entry filename="D:\\Documents\\Projetos\\S16 Companion\\garmin_teste_ble\\source\\S16Ble.mc" id="7" lineNum="37" parent="globals/S16Ble" pc="268435914" symbol="iniciar"/>
+        <entry filename="D:\\Documents\\Projetos\\S16 Companion\\garmin_teste_ble\\source\\S16Ble.mc" id="7" lineNum="38" parent="globals/S16Ble" pc="268435927" symbol="iniciar"/>
+        <entry filename="D:\\Documents\\Projetos\\S16 Companion\\garmin_teste_ble\\source\\S16Ble.mc" id="7" lineNum="39" parent="globals/S16Ble" pc="268435931" symbol="iniciar"/>
+        <entry filename="D:\\Documents\\Projetos\\S16 Companion\\garmin_teste_ble\\source\\S16Ble.mc" id="8" lineNum="127" parent="globals/S16Ble" pc="268435955" symbol="onDescriptorWrite"/>
+        <entry filename="D:\\Documents\\Projetos\\S16 Companion\\garmin_teste_ble\\source\\S16Ble.mc" id="8" lineNum="128" parent="globals/S16Ble" pc="268435957" symbol="onDescriptorWrite"/>
+        <entry filename="D:\\Documents\\Projetos\\S16 Companion\\garmin_teste_ble\\source\\S16Ble.mc" id="8" lineNum="129" parent="globals/S16Ble" pc="268435987" symbol="onDescriptorWrite"/>
+        <entry filename="D:\\Documents\\Projetos\\S16 Companion\\garmin_teste_ble\\source\\S16Ble.mc" id="9" lineNum="98" parent="globals/S16Ble" pc="268435999" symbol="onConnectedStateChanged"/>
+        <entry filename="D:\\Documents\\Projetos\\S16 Companion\\garmin_teste_ble\\source\\S16Ble.mc" id="9" lineNum="99" parent="globals/S16Ble" pc="268436002" symbol="onConnectedStateChanged"/>
+        <entry filename="D:\\Documents\\Projetos\\S16 Companion\\garmin_teste_ble\\source\\S16Ble.mc" id="9" lineNum="100" parent="globals/S16Ble" pc="268436010" symbol="onConnectedStateChanged"/>
+        <entry filename="D:\\Documents\\Projetos\\S16 Companion\\garmin_teste_ble\\source\\S16Ble.mc" id="9" lineNum="101" parent="globals/S16Ble" pc="268436026" symbol="onConnectedStateChanged"/>
+        <entry filename="D:\\Documents\\Projetos\\S16 Companion\\garmin_teste_ble\\source\\S16Ble.mc" id="9" lineNum="102" parent="globals/S16Ble" pc="268436032" symbol="onConnectedStateChanged"/>
+        <entry filename="D:\\Documents\\Projetos\\S16 Companion\\garmin_teste_ble\\source\\S16Ble.mc" id="9" lineNum="104" parent="globals/S16Ble" pc="268436047" symbol="onConnectedStateChanged"/>
+        <entry filename="D:\\Documents\\Projetos\\S16 Companion\\garmin_teste_ble\\source\\S16Ble.mc" id="9" lineNum="105" parent="globals/S16Ble" pc="268436064" symbol="onConnectedStateChanged"/>
+        <entry filename="D:\\Documents\\Projetos\\S16 Companion\\garmin_teste_ble\\source\\S16Ble.mc" id="9" lineNum="106" parent="globals/S16Ble" pc="268436070" symbol="onConnectedStateChanged"/>
+        <entry filename="D:\\Documents\\Projetos\\S16 Companion\\garmin_teste_ble\\source\\S16Ble.mc" id="9" lineNum="108" parent="globals/S16Ble" pc="268436085" symbol="onConnectedStateChanged"/>
+        <entry filename="D:\\Documents\\Projetos\\S16 Companion\\garmin_teste_ble\\source\\S16Ble.mc" id="9" lineNum="109" parent="globals/S16Ble" pc="268436107" symbol="onConnectedStateChanged"/>
+        <entry filename="D:\\Documents\\Projetos\\S16 Companion\\garmin_teste_ble\\source\\S16Ble.mc" id="9" lineNum="110" parent="globals/S16Ble" pc="268436113" symbol="onConnectedStateChanged"/>
+        <entry filename="D:\\Documents\\Projetos\\S16 Companion\\garmin_teste_ble\\source\\S16Ble.mc" id="9" lineNum="113" parent="globals/S16Ble" pc="268436128" symbol="onConnectedStateChanged"/>
+        <entry filename="D:\\Documents\\Projetos\\S16 Companion\\garmin_teste_ble\\source\\S16Ble.mc" id="9" lineNum="114" parent="globals/S16Ble" pc="268436144" symbol="onConnectedStateChanged"/>
+        <entry filename="D:\\Documents\\Projetos\\S16 Companion\\garmin_teste_ble\\source\\S16Ble.mc" id="9" lineNum="115" parent="globals/S16Ble" pc="268436159" symbol="onConnectedStateChanged"/>
+        <entry filename="D:\\Documents\\Projetos\\S16 Companion\\garmin_teste_ble\\source\\S16Ble.mc" id="9" lineNum="116" parent="globals/S16Ble" pc="268436163" symbol="onConnectedStateChanged"/>
+        <entry filename="D:\\Documents\\Projetos\\S16 Companion\\garmin_teste_ble\\source\\S16Ble.mc" id="9" lineNum="122" parent="globals/S16Ble" pc="268436188" symbol="onConnectedStateChanged"/>
+        <entry filename="D:\\Documents\\Projetos\\S16 Companion\\garmin_teste_ble\\source\\S16Ble.mc" id="9" lineNum="124" parent="globals/S16Ble" pc="268436200" symbol="onConnectedStateChanged"/>
+        <entry filename="D:\\Documents\\Projetos\\S16 Companion\\garmin_teste_ble\\source\\S16Ble.mc" id="10" lineNum="43" parent="globals/S16Ble" pc="268436212" symbol="parar"/>
+        <entry filename="D:\\Documents\\Projetos\\S16 Companion\\garmin_teste_ble\\source\\S16Ble.mc" id="10" lineNum="45" parent="globals/S16Ble" pc="268436215" symbol="parar"/>
+        <entry filename="D:\\Documents\\Projetos\\S16 Companion\\garmin_teste_ble\\source\\S16Ble.mc" id="10" lineNum="46" parent="globals/S16Ble" pc="268436229" symbol="parar"/>
+        <entry filename="D:\\Documents\\Projetos\\S16 Companion\\garmin_teste_ble\\source\\S16Ble.mc" id="10" lineNum="47" parent="globals/S16Ble" pc="268436238" symbol="parar"/>
+        <entry filename="D:\\Documents\\Projetos\\S16 Companion\\garmin_teste_ble\\source\\S16Ble.mc" id="10" lineNum="49" parent="globals/S16Ble" pc="268436257" symbol="parar"/>
+        <entry filename="D:\\Documents\\Projetos\\S16 Companion\\garmin_teste_ble\\source\\S16Ble.mc" id="11" lineNum="54" parent="globals/S16Ble" pc="268436265" symbol="onProfileRegister"/>
+        <entry filename="D:\\Documents\\Projetos\\S16 Companion\\garmin_teste_ble\\source\\S16Ble.mc" id="11" lineNum="55" parent="globals/S16Ble" pc="268436267" symbol="onProfileRegister"/>
+        <entry filename="D:\\Documents\\Projetos\\S16 Companion\\garmin_teste_ble\\source\\S16Ble.mc" id="11" lineNum="56" parent="globals/S16Ble" pc="268436274" symbol="onProfileRegister"/>
+        <entry filename="D:\\Documents\\Projetos\\S16 Companion\\garmin_teste_ble\\source\\S16Ble.mc" id="11" lineNum="57" parent="globals/S16Ble" pc="268436286" symbol="onProfileRegister"/>
+        <entry filename="D:\\Documents\\Projetos\\S16 Companion\\garmin_teste_ble\\source\\S16Ble.mc" id="11" lineNum="59" parent="globals/S16Ble" pc="268436304" symbol="onProfileRegister"/>
+        <entry filename="D:\\Documents\\Projetos\\S16 Companion\\garmin_teste_ble\\source\\S16Ble.mc" id="11" lineNum="61" parent="globals/S16Ble" pc="268436319" symbol="onProfileRegister"/>
+        <entry filename="D:\\Documents\\Projetos\\S16 Companion\\garmin_teste_ble\\source\\S16Ble.mc" id="12" lineNum="19" parent="globals/S16Ble" pc="268436331" symbol="initialize"/>
+        <entry filename="D:\\Documents\\Projetos\\S16 Companion\\garmin_teste_ble\\source\\S16Ble.mc" id="12" lineNum="20" parent="globals/S16Ble" pc="268436333" symbol="initialize"/>
+        <entry filename="D:\\Documents\\Projetos\\S16 Companion\\garmin_teste_ble\\source\\S16Ble.mc" id="12" lineNum="22" parent="globals/S16Ble" pc="268436345" symbol="initialize"/>
+        <entry filename="D:\\Documents\\Projetos\\S16 Companion\\garmin_teste_ble\\source\\S16Ble.mc" id="12" lineNum="23" parent="globals/S16Ble" pc="268436369" symbol="initialize"/>
+        <entry filename="D:\\Documents\\Projetos\\S16 Companion\\garmin_teste_ble\\source\\S16Ble.mc" id="13" lineNum="65" parent="globals/S16Ble" pc="268436394" symbol="onScanResults"/>
+        <entry filename="D:\\Documents\\Projetos\\S16 Companion\\garmin_teste_ble\\source\\S16Ble.mc" id="13" lineNum="66" parent="globals/S16Ble" pc="268436397" symbol="onScanResults"/>
+        <entry filename="D:\\Documents\\Projetos\\S16 Companion\\garmin_teste_ble\\source\\S16Ble.mc" id="13" lineNum="67" parent="globals/S16Ble" pc="268436406" symbol="onScanResults"/>
+        <entry filename="D:\\Documents\\Projetos\\S16 Companion\\garmin_teste_ble\\source\\S16Ble.mc" id="13" lineNum="68" parent="globals/S16Ble" pc="268436412" symbol="onScanResults"/>
+        <entry filename="D:\\Documents\\Projetos\\S16 Companion\\garmin_teste_ble\\source\\S16Ble.mc" id="13" lineNum="69" parent="globals/S16Ble" pc="268436416" symbol="onScanResults"/>
+        <entry filename="D:\\Documents\\Projetos\\S16 Companion\\garmin_teste_ble\\source\\S16Ble.mc" id="13" lineNum="70" parent="globals/S16Ble" pc="268436425" symbol="onScanResults"/>
+        <entry filename="D:\\Documents\\Projetos\\S16 Companion\\garmin_teste_ble\\source\\S16Ble.mc" id="13" lineNum="71" parent="globals/S16Ble" pc="268436434" symbol="onScanResults"/>
+        <entry filename="D:\\Documents\\Projetos\\S16 Companion\\garmin_teste_ble\\source\\S16Ble.mc" id="13" lineNum="72" parent="globals/S16Ble" pc="268436437" symbol="onScanResults"/>
+        <entry filename="D:\\Documents\\Projetos\\S16 Companion\\garmin_teste_ble\\source\\S16Ble.mc" id="13" lineNum="73" parent="globals/S16Ble" pc="268436463" symbol="onScanResults"/>
+        <entry filename="D:\\Documents\\Projetos\\S16 Companion\\garmin_teste_ble\\source\\S16Ble.mc" id="13" lineNum="75" parent="globals/S16Ble" pc="268436469" symbol="onScanResults"/>
+        <entry filename="D:\\Documents\\Projetos\\S16 Companion\\garmin_teste_ble\\source\\S16Ble.mc" id="13" lineNum="76" parent="globals/S16Ble" pc="268436478" symbol="onScanResults"/>
+        <entry filename="D:\\Documents\\Projetos\\S16 Companion\\garmin_teste_ble\\source\\S16Ble.mc" id="13" lineNum="77" parent="globals/S16Ble" pc="268436493" symbol="onScanResults"/>
+        <entry filename="D:\\Documents\\Projetos\\S16 Companion\\garmin_teste_ble\\source\\S16Ble.mc" id="13" lineNum="78" parent="globals/S16Ble" pc="268436511" symbol="onScanResults"/>
+        <entry filename="D:\\Documents\\Projetos\\S16 Companion\\garmin_teste_ble\\source\\S16Ble.mc" id="13" lineNum="82" parent="globals/S16Ble" pc="268436526" symbol="onScanResults"/>
+        <entry filename="D:\\Documents\\Projetos\\S16 Companion\\garmin_teste_ble\\source\\S16Ble.mc" id="13" lineNum="83" parent="globals/S16Ble" pc="268436531" symbol="onScanResults"/>
+        <entry filename="D:\\Documents\\Projetos\\S16 Companion\\garmin_teste_ble\\source\\S16Ble.mc" id="13" lineNum="84" parent="globals/S16Ble" pc="268436554" symbol="onScanResults"/>
+        <entry filename="D:\\Documents\\Projetos\\S16 Companion\\garmin_teste_ble\\source\\S16Ble.mc" id="13" lineNum="86" parent="globals/S16Ble" pc="268436568" symbol="onScanResults"/>
+        <entry filename="D:\\Documents\\Projetos\\S16 Companion\\garmin_teste_ble\\source\\S16Ble.mc" id="13" lineNum="87" parent="globals/S16Ble" pc="268436589" symbol="onScanResults"/>
+        <entry filename="D:\\Documents\\Projetos\\S16 Companion\\garmin_teste_ble\\source\\S16Ble.mc" id="13" lineNum="88" parent="globals/S16Ble" pc="268436610" symbol="onScanResults"/>
+        <entry filename="D:\\Documents\\Projetos\\S16 Companion\\garmin_teste_ble\\source\\S16Ble.mc" id="13" lineNum="89" parent="globals/S16Ble" pc="268436614" symbol="onScanResults"/>
+        <entry filename="D:\\Documents\\Projetos\\S16 Companion\\garmin_teste_ble\\source\\S16Ble.mc" id="13" lineNum="91" parent="globals/S16Ble" pc="268436639" symbol="onScanResults"/>
+        <entry filename="D:\\Documents\\Projetos\\S16 Companion\\garmin_teste_ble\\source\\S16Ble.mc" id="13" lineNum="92" parent="globals/S16Ble" pc="268436650" symbol="onScanResults"/>
+        <entry filename="D:\\Documents\\Projetos\\S16 Companion\\garmin_teste_ble\\source\\S16TesteApp.mc" id="14" lineNum="29" parent="globals/S16TesteApp" pc="268436652" symbol="onStart"/>
+        <entry filename="D:\\Documents\\Projetos\\S16 Companion\\garmin_teste_ble\\source\\S16TesteApp.mc" id="14" lineNum="30" parent="globals/S16TesteApp" pc="268436654" symbol="onStart"/>
+        <entry filename="D:\\Documents\\Projetos\\S16 Companion\\garmin_teste_ble\\source\\S16TesteApp.mc" id="14" lineNum="31" parent="globals/S16TesteApp" pc="268436679" symbol="onStart"/>
+        <entry filename="D:\\Documents\\Projetos\\S16 Companion\\garmin_teste_ble\\source\\S16TesteApp.mc" id="15" lineNum="40" parent="globals/S16TesteApp" pc="268436692" symbol="getInitialView"/>
+        <entry filename="D:\\Documents\\Projetos\\S16 Companion\\garmin_teste_ble\\source\\S16TesteApp.mc" id="15" lineNum="41" parent="globals/S16TesteApp" pc="268436694" symbol="getInitialView"/>
+        <entry filename="D:\\Documents\\Projetos\\S16 Companion\\garmin_teste_ble\\source\\S16TesteApp.mc" id="16" lineNum="25" parent="globals/S16TesteApp" pc="268436720" symbol="initialize"/>
+        <entry filename="D:\\Documents\\Projetos\\S16 Companion\\garmin_teste_ble\\source\\S16TesteApp.mc" id="16" lineNum="26" parent="globals/S16TesteApp" pc="268436722" symbol="initialize"/>
+        <entry filename="D:\\Documents\\Projetos\\S16 Companion\\garmin_teste_ble\\source\\S16TesteApp.mc" id="17" lineNum="34" parent="globals/S16TesteApp" pc="268436735" symbol="onStop"/>
+        <entry filename="D:\\Documents\\Projetos\\S16 Companion\\garmin_teste_ble\\source\\S16TesteApp.mc" id="17" lineNum="35" parent="globals/S16TesteApp" pc="268436737" symbol="onStop"/>
+        <entry filename="D:\\Documents\\Projetos\\S16 Companion\\garmin_teste_ble\\source\\S16TesteApp.mc" id="17" lineNum="36" parent="globals/S16TesteApp" pc="268436746" symbol="onStop"/>
+        <entry filename="D:\\Documents\\Projetos\\S16 Companion\\garmin_teste_ble\\source\\S16TesteView.mc" id="18" lineNum="12" parent="globals/S16TesteView" pc="268436759" symbol="compute"/>
+        <entry filename="D:\\Documents\\Projetos\\S16 Companion\\garmin_teste_ble\\source\\S16TesteView.mc" id="18" lineNum="13" parent="globals/S16TesteView" pc="268436761" symbol="compute"/>
+        <entry filename="D:\\Documents\\Projetos\\S16 Companion\\garmin_teste_ble\\source\\S16TesteView.mc" id="19" lineNum="8" parent="globals/S16TesteView" pc="268436763" symbol="initialize"/>
+        <entry filename="D:\\Documents\\Projetos\\S16 Companion\\garmin_teste_ble\\source\\S16TesteView.mc" id="19" lineNum="9" parent="globals/S16TesteView" pc="268436765" symbol="initialize"/>
+        <entry filename="D:\\Documents\\Projetos\\S16 Companion\\garmin_teste_ble\\source\\S16TesteView.mc" id="20" lineNum="16" parent="globals/S16TesteView" pc="268436778" symbol="onUpdate"/>
+        <entry filename="D:\\Documents\\Projetos\\S16 Companion\\garmin_teste_ble\\source\\S16TesteView.mc" id="20" lineNum="17" parent="globals/S16TesteView" pc="268436781" symbol="onUpdate"/>
+        <entry filename="D:\\Documents\\Projetos\\S16 Companion\\garmin_teste_ble\\source\\S16TesteView.mc" id="20" lineNum="18" parent="globals/S16TesteView" pc="268436794" symbol="onUpdate"/>
+        <entry filename="D:\\Documents\\Projetos\\S16 Companion\\garmin_teste_ble\\source\\S16TesteView.mc" id="20" lineNum="19" parent="globals/S16TesteView" pc="268436803" symbol="onUpdate"/>
+        <entry filename="D:\\Documents\\Projetos\\S16 Companion\\garmin_teste_ble\\source\\S16TesteView.mc" id="20" lineNum="20" parent="globals/S16TesteView" pc="268436812" symbol="onUpdate"/>
+        <entry filename="D:\\Documents\\Projetos\\S16 Companion\\garmin_teste_ble\\source\\S16TesteView.mc" id="20" lineNum="21" parent="globals/S16TesteView" pc="268436828" symbol="onUpdate"/>
+        <entry filename="D:\\Documents\\Projetos\\S16 Companion\\garmin_teste_ble\\source\\S16TesteView.mc" id="20" lineNum="22" parent="globals/S16TesteView" pc="268436836" symbol="onUpdate"/>
+        <entry filename="D:\\Documents\\Projetos\\S16 Companion\\garmin_teste_ble\\source\\S16TesteView.mc" id="20" lineNum="23" parent="globals/S16TesteView" pc="268436842" symbol="onUpdate"/>
+        <entry filename="D:\\Documents\\Projetos\\S16 Companion\\garmin_teste_ble\\source\\S16TesteView.mc" id="20" lineNum="24" parent="globals/S16TesteView" pc="268436871" symbol="onUpdate"/>
+        <entry filename="D:\\Documents\\Projetos\\S16 Companion\\garmin_teste_ble\\source\\S16TesteView.mc" id="20" lineNum="26" parent="globals/S16TesteView" pc="268436872" symbol="onUpdate"/>
+        <entry filename="D:\\Documents\\Projetos\\S16 Companion\\garmin_teste_ble\\source\\S16TesteView.mc" id="20" lineNum="27" parent="globals/S16TesteView" pc="268436875" symbol="onUpdate"/>
+        <entry filename="D:\\Documents\\Projetos\\S16 Companion\\garmin_teste_ble\\source\\S16TesteView.mc" id="20" lineNum="28" parent="globals/S16TesteView" pc="268436891" symbol="onUpdate"/>
+        <entry filename="D:\\Documents\\Projetos\\S16 Companion\\garmin_teste_ble\\source\\S16TesteView.mc" id="20" lineNum="29" parent="globals/S16TesteView" pc="268436895" symbol="onUpdate"/>
+        <entry filename="D:\\Documents\\Projetos\\S16 Companion\\garmin_teste_ble\\source\\S16TesteView.mc" id="20" lineNum="29" parent="globals/S16TesteView" pc="268436918" symbol="onUpdate"/>
+        <entry filename="D:\\Documents\\Projetos\\S16 Companion\\garmin_teste_ble\\source\\S16TesteView.mc" id="20" lineNum="30" parent="globals/S16TesteView" pc="268436925" symbol="onUpdate"/>
+        <entry filename="D:\\Documents\\Projetos\\S16 Companion\\garmin_teste_ble\\source\\S16TesteView.mc" id="20" lineNum="31" parent="globals/S16TesteView" pc="268436971" symbol="onUpdate"/>
+        <entry filename="D:\\Documents\\Projetos\\S16 Companion\\garmin_teste_ble\\source\\S16TesteView.mc" id="20" lineNum="31" parent="globals/S16TesteView" pc="268436995" symbol="onUpdate"/>
+        <entry filename="D:\\Documents\\Projetos\\S16 Companion\\garmin_teste_ble\\source\\S16TesteView.mc" id="20" lineNum="32" parent="globals/S16TesteView" pc="268437014" symbol="onUpdate"/>
+        <entry filename="D:\\Documents\\Projetos\\S16 Companion\\garmin_teste_ble\\source\\S16TesteView.mc" id="20" lineNum="33" parent="globals/S16TesteView" pc="268437027" symbol="onUpdate"/>
+        <entry filename="D:\\Documents\\Projetos\\S16 Companion\\garmin_teste_ble\\source\\S16TesteView.mc" id="20" lineNum="33" parent="globals/S16TesteView" pc="268437057" symbol="onUpdate"/>
+        <entry filename="D:\\Documents\\Projetos\\S16 Companion\\garmin_teste_ble\\source\\S16TesteView.mc" id="20" lineNum="34" parent="globals/S16TesteView" pc="268437064" symbol="onUpdate"/>
+        <entry filename="D:\\Documents\\Projetos\\S16 Companion\\garmin_teste_ble\\source\\S16TesteView.mc" id="20" lineNum="34" parent="globals/S16TesteView" pc="268437107" symbol="onUpdate"/>
+        <entry filename="D:\\Documents\\Projetos\\S16 Companion\\garmin_teste_ble\\source\\S16TesteView.mc" id="20" lineNum="35" parent="globals/S16TesteView" pc="268437114" symbol="onUpdate"/>
+        <entry filename="D:\\Documents\\Projetos\\S16 Companion\\garmin_teste_ble\\source\\S16TesteView.mc" id="20" lineNum="35" parent="globals/S16TesteView" pc="268437144" symbol="onUpdate"/>
+        <entry filename="D:\\Documents\\Projetos\\S16 Companion\\garmin_teste_ble\\source\\S16TesteView.mc" id="20" lineNum="36" parent="globals/S16TesteView" pc="268437154" symbol="onUpdate"/>
+        <entry filename="D:\\Documents\\Projetos\\S16 Companion\\garmin_teste_ble\\source\\S16TesteView.mc" id="20" lineNum="37" parent="globals/S16TesteView" pc="268437176" symbol="onUpdate"/>
+        <entry filename="D:\\Documents\\Projetos\\S16 Companion\\garmin_teste_ble\\source\\S16TesteView.mc" id="20" lineNum="38" parent="globals/S16TesteView" pc="268437216" symbol="onUpdate"/>
+        <entry filename="D:\\Documents\\Projetos\\S16 Companion\\garmin_teste_ble\\source\\S16TesteView.mc" id="20" lineNum="39" parent="globals/S16TesteView" pc="268437232" symbol="onUpdate"/>
+    </pcToLineNum>
+    <symbolTable>
+        <entry id="8388639" module="true" symbol="Graphics"/>
+        <entry field="true" id="19" symbol="vel"/>
+        <entry field="true" id="9" symbol="achado"/>
+        <entry id="8388632" method="true" symbol="&lt;init&gt;"/>
+        <entry field="true" id="20" symbol="ble"/>
+        <entry field="true" id="15" symbol="quadros"/>
+        <entry field="true" id="11" symbol="dispositivo"/>
+        <entry field="true" id="8388611" module="true" symbol="Toybox"/>
+        <entry id="8391256" method="true" symbol="onScanResults"/>
+        <entry field="true" id="22" symbol="AppName"/>
+        <entry id="8391262" method="true" symbol="onDescriptorWrite"/>
+        <entry id="4" module="true" symbol="globals/Rez/Strings"/>
+        <entry id="8388648" module="true" symbol="WatchUi"/>
+        <entry id="2" module="true" symbol="globals/Rez"/>
+        <entry id="8391340" symbol="descriptors"/>
+        <entry id="8389124" method="true" symbol="onUpdate"/>
+        <entry id="8391263" method="true" symbol="onCharacteristicChanged"/>
+        <entry field="true" id="16" symbol="svc"/>
+        <entry id="8388771" module="true" object="true" symbol="Drawables"/>
+        <entry id="8391258" method="true" symbol="onConnectedStateChanged"/>
+        <entry id="8389275" method="true" symbol="getApp"/>
+        <entry id="8389137" method="true" symbol="compute"/>
+        <entry id="14" method="true" symbol="parar"/>
+        <entry field="true" id="18" symbol="ultimo"/>
+        <entry field="true" id="8" symbol="a9"/>
+        <entry id="5" object="true" symbol="S16Ble"/>
+        <entry id="3" module="true" symbol="globals/Rez/Drawables"/>
+        <entry id="7" object="true" symbol="S16TesteView"/>
+        <entry id="8388644" module="true" symbol="System"/>
+        <entry id="8391257" method="true" symbol="onProfileRegister"/>
+        <entry id="8388769" module="true" object="true" symbol="Rez"/>
+        <entry field="true" id="12" symbol="estado"/>
+        <entry id="6" object="true" symbol="S16TesteApp"/>
+        <entry id="8388640" module="true" symbol="Lang"/>
+        <entry field="true" id="21" symbol="LauncherIcon"/>
+        <entry id="8388610" symbol="statics"/>
+        <entry id="8389350" module="true" symbol="globals"/>
+        <entry id="8391334" symbol="uuid"/>
+        <entry id="8388770" module="true" object="true" symbol="Strings"/>
+        <entry id="8391193" module="true" symbol="BluetoothLowEnergy"/>
+        <entry id="8388702" method="true" symbol="initialize"/>
+        <entry id="8389279" method="true" symbol="onStart"/>
+        <entry id="8389280" method="true" symbol="getInitialView"/>
+        <entry id="8389281" method="true" symbol="onStop"/>
+        <entry id="13" method="true" symbol="iniciar"/>
+        <entry id="8391341" symbol="characteristics"/>
+        <entry field="true" id="17" symbol="tensao"/>
+        <entry field="true" id="10" symbol="chr"/>
+        <entry id="8388635" module="true" symbol="Application"/>
+    </symbolTable>
+    <localVars>
+        <entry arg="true" endPc="268435797" name="characteristic" stackId="1" startPc="268435534"/>
+        <entry arg="true" endPc="268435797" name="value" stackId="2" startPc="268435534"/>
+        <entry endPc="268435796" name="n" stackId="3" startPc="268435537"/>
+        <entry endPc="268435796" name="h" stackId="4" startPc="268435537"/>
+        <entry endPc="268435739" name="i" stackId="5" startPc="268435701"/>
+        <entry endPc="268435952" name="e" stackId="1" startPc="268435927"/>
+        <entry arg="true" endPc="268435998" name="descriptor" stackId="1" startPc="268435955"/>
+        <entry arg="true" endPc="268435998" name="status" stackId="2" startPc="268435955"/>
+        <entry arg="true" endPc="268436211" name="device" stackId="1" startPc="268435999"/>
+        <entry arg="true" endPc="268436211" name="state" stackId="2" startPc="268435999"/>
+        <entry endPc="268436187" name="s" stackId="3" startPc="268436010"/>
+        <entry endPc="268436187" name="c" stackId="4" startPc="268436047"/>
+        <entry endPc="268436187" name="d" stackId="5" startPc="268436085"/>
+        <entry endPc="268436186" name="e" stackId="6" startPc="268436159"/>
+        <entry endPc="268436262" name="e" stackId="1" startPc="268436257"/>
+        <entry arg="true" endPc="268436330" name="uuid" stackId="1" startPc="268436265"/>
+        <entry arg="true" endPc="268436330" name="status" stackId="2" startPc="268436265"/>
+        <entry arg="true" endPc="268436651" name="resultados" stackId="1" startPc="268436394"/>
+        <entry endPc="268436650" name="obj" stackId="2" startPc="268436397"/>
+        <entry endPc="268436650" name="r" stackId="3" startPc="268436412"/>
+        <entry endPc="268436650" name="nome" stackId="4" startPc="268436412"/>
+        <entry endPc="268436650" name="serve" stackId="5" startPc="268436412"/>
+        <entry endPc="268436525" name="uuids" stackId="6" startPc="268436469"/>
+        <entry endPc="268436525" name="u" stackId="7" startPc="268436493"/>
+        <entry endPc="268436637" name="e" stackId="8" startPc="268436610"/>
+        <entry arg="true" endPc="268436691" name="state" stackId="1" startPc="268436652"/>
+        <entry arg="true" endPc="268436758" name="state" stackId="1" startPc="268436735"/>
+        <entry arg="true" endPc="268436762" name="info" stackId="1" startPc="268436759"/>
+        <entry arg="true" endPc="268437284" name="dc" stackId="1" startPc="268436778"/>
+        <entry endPc="268437283" name="b" stackId="2" startPc="268436781"/>
+        <entry endPc="268437283" name="w" stackId="3" startPc="268436781"/>
+        <entry endPc="268437283" name="h" stackId="4" startPc="268436781"/>
+        <entry endPc="268437283" name="f" stackId="5" startPc="268436781"/>
+        <entry endPc="268437283" name="lh" stackId="6" startPc="268436781"/>
+        <entry endPc="268437283" name="y" stackId="7" startPc="268436781"/>
+    </localVars>
+    <deviceInfo deviceVersion="3d0fb192a2cf01699aefd0f384af3f527e5885bd" partNumber="006-B4169-00"/>
+    <annotations>
+        <annotationEntry annotation="initialized" class="Drawables" module="globals/Rez" symbol="LauncherIcon"/>
+        <annotationEntry annotation="initialized" class="Strings" module="globals/Rez" symbol="AppName"/>
+    </annotations>
+    <dataEntryOffsetMappings>
+        <dataEntry label="globals" offset="49" parentId="" symbolId="globals" type="module"/>
+        <dataEntry label="globals/Rez" offset="125" parentId="globals" symbolId="Rez" type="module"/>
+        <dataEntry label="globals/S16Ble" offset="169" parentId="globals" symbolId="S16Ble" type="class"/>
+        <dataEntry label="globals/S16TesteApp" offset="366" parentId="globals" symbolId="S16TesteApp" type="class"/>
+        <dataEntry label="globals/S16TesteView" offset="446" parentId="globals" symbolId="S16TesteView" type="class"/>
+        <dataEntry label="globals/Rez/Drawables" offset="508" parentId="Rez" symbolId="Drawables" type="module"/>
+        <dataEntry label="globals/Rez/Strings" offset="543" parentId="Rez" symbolId="Strings" type="module"/>
+    </dataEntryOffsetMappings>
+    <functions>
+        <functionEntry accessMode="public" endPc="268435477" name="getApp" startPc="268435457">
+            <documentation/>
+        </functionEntry>
+        <functionEntry accessMode="public" endPc="268435497" name="&lt;init&gt;" parent="Rez" startPc="268435478">
+            <documentation/>
+        </functionEntry>
+        <functionEntry accessMode="public" endPc="268435509" name="&lt;init&gt;" parent="S16Ble" startPc="268435498">
+            <documentation/>
+        </functionEntry>
+        <functionEntry accessMode="public" endPc="268435521" name="&lt;init&gt;" parent="S16TesteApp" startPc="268435510">
+            <documentation/>
+        </functionEntry>
+        <functionEntry accessMode="public" endPc="268435533" name="&lt;init&gt;" parent="S16TesteView" startPc="268435522">
+            <documentation/>
+        </functionEntry>
+        <functionEntry accessMode="public" name="&lt;init&gt;" parent="Drawables">
+            <documentation/>
+        </functionEntry>
+        <functionEntry accessMode="public" name="&lt;init&gt;" parent="Strings">
+            <documentation/>
+        </functionEntry>
+        <functionEntry accessMode="public" endPc="268435797" name="onCharacteristicChanged" parent="S16Ble" startPc="268435534">
+            <param id="characteristic"/>
+            <param id="value"/>
+            <documentation/>
+        </functionEntry>
+        <functionEntry accessMode="public" endPc="268435954" name="iniciar" parent="S16Ble" startPc="268435798">
+            <documentation/>
+        </functionEntry>
+        <functionEntry accessMode="public" endPc="268435998" name="onDescriptorWrite" parent="S16Ble" startPc="268435955">
+            <param id="descriptor"/>
+            <param id="status"/>
+            <documentation/>
+        </functionEntry>
+        <functionEntry accessMode="public" endPc="268436211" name="onConnectedStateChanged" parent="S16Ble" startPc="268435999">
+            <param id="device"/>
+            <param id="state"/>
+            <documentation/>
+        </functionEntry>
+        <functionEntry accessMode="public" endPc="268436264" name="parar" parent="S16Ble" startPc="268436212">
+            <documentation/>
+        </functionEntry>
+        <functionEntry accessMode="public" endPc="268436330" name="onProfileRegister" parent="S16Ble" startPc="268436265">
+            <param id="uuid"/>
+            <param id="status"/>
+            <documentation/>
+        </functionEntry>
+        <functionEntry accessMode="public" endPc="268436393" name="initialize" parent="S16Ble" startPc="268436331">
+            <documentation/>
+        </functionEntry>
+        <functionEntry accessMode="public" endPc="268436651" name="onScanResults" parent="S16Ble" startPc="268436394">
+            <param id="resultados"/>
+            <documentation/>
+        </functionEntry>
+        <functionEntry accessMode="public" endPc="268436691" name="onStart" parent="S16TesteApp" startPc="268436652">
+            <param id="state"/>
+            <documentation/>
+        </functionEntry>
+        <functionEntry accessMode="public" endPc="268436719" name="getInitialView" parent="S16TesteApp" startPc="268436692">
+            <documentation/>
+        </functionEntry>
+        <functionEntry accessMode="public" endPc="268436734" name="initialize" parent="S16TesteApp" startPc="268436720">
+            <documentation/>
+        </functionEntry>
+        <functionEntry accessMode="public" endPc="268436758" name="onStop" parent="S16TesteApp" startPc="268436735">
+            <param id="state"/>
+            <documentation/>
+        </functionEntry>
+        <functionEntry accessMode="public" endPc="268436762" name="compute" parent="S16TesteView" startPc="268436759">
+            <param id="info"/>
+            <documentation/>
+        </functionEntry>
+        <functionEntry accessMode="public" endPc="268436777" name="initialize" parent="S16TesteView" startPc="268436763">
+            <documentation/>
+        </functionEntry>
+        <functionEntry accessMode="public" endPc="268437284" name="onUpdate" parent="S16TesteView" startPc="268436778">
+            <param id="dc"/>
+            <documentation/>
+        </functionEntry>
+    </functions>
+</debugInfo>

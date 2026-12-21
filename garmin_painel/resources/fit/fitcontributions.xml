@@ -1,0 +1,17 @@
+<!-- Como os campos gravados aparecem no Garmin Connect (ids iguais aos do createField em PainelView.mc) -->
+<resources>
+    <fitContributions>
+        <fitField id="0" displayInChart="true" sortOrder="0" precision="1" chartTitle="@Strings.fVel" dataLabel="@Strings.fVel" unitLabel="@Strings.uKmh" fillColor="#2E8B57" />
+        <fitField id="1" displayInChart="true" sortOrder="1" precision="0" chartTitle="@Strings.fPwm" dataLabel="@Strings.fPwm" unitLabel="@Strings.uPct" fillColor="#E03030" />
+        <fitField id="2" displayInChart="true" sortOrder="2" precision="1" chartTitle="@Strings.fTensao" dataLabel="@Strings.fTensao" unitLabel="@Strings.uV" fillColor="#3070E0" />
+        <fitField id="3" displayInChart="true" sortOrder="3" precision="1" chartTitle="@Strings.fCorrente" dataLabel="@Strings.fCorrente" unitLabel="@Strings.uA" fillColor="#E0A020" />
+        <fitField id="4" displayInChart="true" sortOrder="4" precision="0" chartTitle="@Strings.fBateria" dataLabel="@Strings.fBateria" unitLabel="@Strings.uPct" fillColor="#20A040" />
+        <fitField id="5" displayInChart="true" sortOrder="5" precision="0" chartTitle="@Strings.fTempPlaca" dataLabel="@Strings.fTempPlaca" unitLabel="@Strings.uC" fillColor="#A040C0" />
+        <fitField id="6" displayInChart="true" sortOrder="6" precision="0" chartTitle="@Strings.fTempMotor" dataLabel="@Strings.fTempMotor" unitLabel="@Strings.uC" fillColor="#C04080" />
+        <fitField id="7" displayInChart="true" sortOrder="7" precision="0" chartTitle="@Strings.fPotencia" dataLabel="@Strings.fPotencia" unitLabel="@Strings.uW" fillColor="#808080" />
+        <fitField id="8" displayInChart="true" sortOrder="8" precision="0" chartTitle="@Strings.fTempBat" dataLabel="@Strings.fTempBat" unitLabel="@Strings.uC" fillColor="#D06020" />
+        <fitField id="10" displayInActivitySummary="true" sortOrder="10" precision="0" dataLabel="@Strings.fPwmMax" unitLabel="@Strings.uPct" />
+        <fitField id="11" displayInActivitySummary="true" sortOrder="11" precision="0" dataLabel="@Strings.fTempMotorMax" unitLabel="@Strings.uC" />
+        <fitField id="12" displayInActivitySummary="true" sortOrder="12" precision="1" dataLabel="@Strings.fVelMax" unitLabel="@Strings.uKmh" />
+    </fitContributions>
+</resources>

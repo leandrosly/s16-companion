@@ -1,0 +1,53 @@
+// =====================================================================
+// S16 Companion - PAINEL do monociclo no Edge Explore 2 (data field do Connect IQ)
+// versao: garmin-painel-202612202255
+//
+// Conecta no C3 (a ponte BLE da roda) pela copia do servico FFE0, assina a FFE1 e:
+//   - mostra um painel de tela cheia: velocidade, arco do PWM, bateria, corrente, temperaturas, trip,
+//     maxima, piscas e freio (do canal do C3)
+//   - grava no .fit da atividade campos proprios (velocidade da roda, PWM, tensao, corrente, bateria,
+//     temperaturas, potencia + maximos no resumo), que aparecem como graficos no Garmin Connect
+//     (so quando o app vem da loja Connect IQ - "beta app" serve -, porque o Garmin Connect busca la
+//     a descricao dos graficos; instalado pelo .prg no USB, os dados ficam no .fit mas sem grafico)
+//   - bateria em %: a do BMS que o C3 manda no quadro 0x09; sem ele, estimada pela tensao ("~")
+//
+// Como ele sabe que e o C3 e nao a roda (os dois anunciam com o mesmo nome KSN-...): depois de assinar,
+// manda o "oi" do canal (HELLO); o C3 responde com o quadro de estado marcado (EE 53 31 36). Se em 5 s
+// nao vier resposta, e a roda: desconecta na hora (para nao roubar a conexao do C3) e procura de novo.
+//
+// Uso: Monkey C: Build for Device -> copiar bin\garmin_painel.prg para GARMIN\APPS; no Garmin, por o
+// campo "S16 Painel" numa tela de dados com UM campo so (tela cheia). Em campo pequeno ele mostra so
+// velocidade, PWM e bateria. Os campos do .fit so sao gravados com a atividade iniciada.
+// =====================================================================
+import Toybox.Application;
+import Toybox.Lang;
+import Toybox.WatchUi;
+
+const VERSAO = "garmin-painel-202612202255";
+
+class S16PainelApp extends Application.AppBase {
+    var ble = null;
+
+    function initialize() {
+        AppBase.initialize();
+    }
+
+    function onStart(state) {
+        ble = new RodaBle();
+        ble.iniciar();
+    }
+
+    function onStop(state) {
+        if (ble != null) {
+            ble.parar();
+        }
+    }
+
+    function getInitialView() {
+        return [ new PainelView() ];
+    }
+}
+
+function getApp() as S16PainelApp {
+    return Application.getApp() as S16PainelApp;
+}

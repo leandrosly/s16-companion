@@ -1,0 +1,307 @@
+// S16 Companion - painel: Bluetooth (conexao com o C3 e decodificacao dos quadros da roda)
+// (veja o cabecalho em S16PainelApp.mc)
+import Toybox.BluetoothLowEnergy;
+import Toybox.Lang;
+import Toybox.System;
+import Toybox.WatchUi;
+
+class RodaBle extends BluetoothLowEnergy.BleDelegate {
+    // ---- situacao da conexao ----
+    var estado = "iniciando";          // texto curto para a tela
+    var conectado = false;
+    var dispositivo = null;
+    var caracteristica = null;          // FFE1 (para mandar o HELLO)
+    var escrevendo = false;
+    var rejeitados = [];               // ScanResults que eram a roda (nao o C3)
+    var candidato = null;              // o ScanResult em que estamos conectando (ainda nao confirmado)
+    var helloDesde = 0;                // System.getTimer() do primeiro HELLO desta conexao
+    var helloUltimo = 0;
+    var ehC3 = false;                  // o canal respondeu: e mesmo o C3
+
+    // ---- dados da roda (quadros KingSong de 20 bytes) ----
+    var quandoA9 = 0;                  // System.getTimer() do ultimo A9 (dados ao vivo)
+    var vel = 0.0;                     // km/h
+    var tensao = 0.0;                  // V
+    var corrente = 0.0;                // A (negativa = regenerando)
+    var tempPlaca = 0.0;               // C
+    var totalKm = 0.0;                 // hodometro
+    var tripKm = 0.0;                  // km desde que a roda ligou
+    var maxRoda = 0.0;                 // km/h maxima desde que a roda ligou
+    var tempMotor = -100.0;            // C (-100 = ainda nao chegou)
+    var pwm = -1;                      // % (-1 = ainda nao chegou)
+    var limite = 0.0;                  // km/h (alarme da roda)
+    var nome = "";
+
+    // ---- canal do C3 ----
+    var quandoCanal = 0;               // System.getTimer() do ultimo quadro do canal
+    var pisca = 0;                     // 0 nenhum, 1 esquerda, 2 direita
+    var freio = false;
+    var radarEstado = 0;               // 0 nenhum, 1 configurado/longe, 2 conectado, 3 pareando
+    var socBms = -1;                   // % da bateria pelo BMS (quadro 0x09 do C3; -1 = nao chegou)
+    var tempBat = -100;                // C: pack mais quente (-100 = nao chegou)
+    var quandoBms = 0;
+
+    var svc = null;
+    var chr = null;
+
+    function initialize() {
+        BleDelegate.initialize();
+        svc = BluetoothLowEnergy.stringToUuid("0000ffe0-0000-1000-8000-00805f9b34fb");
+        chr = BluetoothLowEnergy.stringToUuid("0000ffe1-0000-1000-8000-00805f9b34fb");
+    }
+
+    function iniciar() {
+        System.println(VERSAO);
+        BluetoothLowEnergy.setDelegate(self);
+        try {
+            BluetoothLowEnergy.registerProfile({
+                :uuid => svc,
+                :characteristics => [{ :uuid => chr, :descriptors => [ BluetoothLowEnergy.cccdUuid() ] }]
+            });
+            estado = "registrando";
+        } catch (e) {
+            estado = "registro: " + e.getErrorMessage();
+        }
+    }
+
+    function parar() {
+        try {
+            BluetoothLowEnergy.setScanState(BluetoothLowEnergy.SCAN_STATE_OFF);
+            if (dispositivo != null) {
+                BluetoothLowEnergy.unpairDevice(dispositivo);
+            }
+        } catch (e) {
+        }
+    }
+
+    /** Dados ao vivo chegando (A9 ha menos de 3 s). */
+    function temDados() {
+        return quandoA9 != 0 && System.getTimer() - quandoA9 < 3000;
+    }
+
+    /** Canal do C3 respondendo (estado ha menos de 6 s). */
+    function temCanal() {
+        return quandoCanal != 0 && System.getTimer() - quandoCanal < 6000;
+    }
+
+    /** O % veio do BMS (pelo C3) ha menos de 15 s? */
+    function bateriaBms() {
+        return socBms >= 0 && quandoBms != 0 && System.getTimer() - quandoBms < 15000;
+    }
+
+    /** % da bateria: o do BMS (pelo C3); sem ele, estimativa pela tensao (20 celulas, 3,3 a 4,2 V). */
+    function bateria() {
+        if (bateriaBms()) {
+            return socBms;
+        }
+        var b = ((tensao / 20.0 - 3.3) / 0.9 * 100.0).toNumber();
+        return (b < 0) ? 0 : ((b > 100) ? 100 : b);
+    }
+
+    // ================= chamado 1x por segundo (compute do data field) =================
+    function tick() {
+        if (!conectado || caracteristica == null) {
+            return;
+        }
+        var agora = System.getTimer();
+        // ainda nao sabemos se e o C3: insiste no HELLO; em 5 s sem canal, e a roda -> larga
+        if (!ehC3) {
+            if (helloDesde != 0 && agora - helloDesde > 5000) {
+                largarRoda();
+                return;
+            }
+            if (agora - helloUltimo > 1500) {
+                hello();
+            }
+        } else if (!temCanal() && agora - helloUltimo > 5000) {
+            hello();                                    // o C3 reiniciou: avisa de novo
+        }
+    }
+
+    function hello() {
+        if (escrevendo || caracteristica == null) {
+            return;
+        }
+        // AA 55 01 [cmd=1 HELLO] [arg=1 app] ... [16..19] = EE 53 31 36
+        var p = [0xAA, 0x55, 0x01, 0x01, 0x01, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0xEE, 0x53, 0x31, 0x36]b;
+        try {
+            caracteristica.requestWrite(p, { :writeType => BluetoothLowEnergy.WRITE_TYPE_DEFAULT });
+            escrevendo = true;
+            helloUltimo = System.getTimer();
+            if (helloDesde == 0) {
+                helloDesde = helloUltimo;
+            }
+        } catch (e) {
+            escrevendo = false;
+        }
+    }
+
+    function largarRoda() {
+        estado = "era a roda; procurando o C3";
+        if (candidato != null) {
+            rejeitados.add(candidato);                  // nao tenta mais esse (ate o painel reiniciar)
+        }
+        conectado = false;
+        caracteristica = null;
+        try {
+            if (dispositivo != null) {
+                BluetoothLowEnergy.unpairDevice(dispositivo);
+            }
+        } catch (e) {
+        }
+        dispositivo = null;
+        BluetoothLowEnergy.setScanState(BluetoothLowEnergy.SCAN_STATE_SCANNING);
+        WatchUi.requestUpdate();
+    }
+
+    // ================= callbacks do BLE =================
+    function onProfileRegister(uuid, status) {
+        if (status == BluetoothLowEnergy.STATUS_SUCCESS) {
+            estado = "procurando o C3";
+            BluetoothLowEnergy.setScanState(BluetoothLowEnergy.SCAN_STATE_SCANNING);
+        } else {
+            estado = "registro falhou: " + status;
+        }
+        WatchUi.requestUpdate();
+    }
+
+    function onScanResults(resultados) {
+        var obj = resultados.next();
+        while (obj != null) {
+            var r = obj as BluetoothLowEnergy.ScanResult;
+            obj = resultados.next();
+            var n = r.getDeviceName();
+            if (n == null || n.find("KSN") != 0) {
+                continue;                               // so aceita quem anuncia o nome (C3 ou roda)
+            }
+            var ja = false;
+            for (var i = 0; i < rejeitados.size(); i++) {
+                if (r.isSameDevice(rejeitados[i] as BluetoothLowEnergy.ScanResult)) {
+                    ja = true;
+                }
+            }
+            if (ja) {
+                continue;
+            }
+            BluetoothLowEnergy.setScanState(BluetoothLowEnergy.SCAN_STATE_OFF);
+            nome = n;
+            ehC3 = false;
+            helloDesde = 0;
+            try {
+                dispositivo = BluetoothLowEnergy.pairDevice(r);
+                estado = "conectando";
+                candidato = r;
+            } catch (e) {
+                estado = "pairDevice: " + e.getErrorMessage();
+            }
+            WatchUi.requestUpdate();
+            return;
+        }
+    }
+
+    function onConnectedStateChanged(device, state) {
+        if (state == BluetoothLowEnergy.CONNECTION_STATE_CONNECTED) {
+            conectado = true;
+            escrevendo = false;
+            helloDesde = 0;
+            var s = device.getService(svc);
+            var c = (s != null) ? s.getCharacteristic(chr) : null;
+            var d = (c != null) ? c.getDescriptor(BluetoothLowEnergy.cccdUuid()) : null;
+            if (d == null) {
+                estado = "sem FFE1";
+            } else {
+                caracteristica = c;
+                try {
+                    d.requestWrite([0x01, 0x00]b);
+                    escrevendo = true;
+                    estado = "assinando";
+                } catch (e) {
+                    estado = "assinar: " + e.getErrorMessage();
+                }
+            }
+        } else {
+            conectado = false;
+            caracteristica = null;
+            escrevendo = false;
+            estado = "sem conexao (religa sozinho)";
+        }
+        WatchUi.requestUpdate();
+    }
+
+    function onDescriptorWrite(descriptor, status) {
+        escrevendo = false;
+        if (status == BluetoothLowEnergy.STATUS_SUCCESS) {
+            estado = ehC3 ? "ok" : "conferindo se e o C3";
+            hello();
+        } else {
+            estado = "assinar falhou: " + status;
+        }
+        WatchUi.requestUpdate();
+    }
+
+    function onCharacteristicWrite(characteristic, status) {
+        escrevendo = false;
+    }
+
+    function onCharacteristicChanged(characteristic, v) {
+        if (v.size() < 20 || v[0] != 0xAA || v[1] != 0x55) {
+            return;
+        }
+        if (v[16] == 0xEE && v[17] == 0x53 && v[18] == 0x31 && v[19] == 0x36) {
+            canal(v);
+        } else {
+            roda(v);
+        }
+    }
+
+    // ---- quadros do canal do C3: AA 55 [tipo] ... EE 53 31 36 ----
+    function canal(v) {
+        quandoCanal = System.getTimer();
+        if (!ehC3) {
+            ehC3 = true;
+            estado = "ok";
+        }
+        var tipo = v[2];
+        if (tipo == 0x02) {                             // estado: [3] luz base [4] pisca [5] freio
+            pisca = v[4];
+            freio = v[5] != 0;
+        } else if (tipo == 0x04) {                      // [3] controle [4] bat ctrl [5] radar
+            radarEstado = v[5];
+        } else if (tipo == 0x09) {                      // BMS: [3] % medio, [6] temp max + 40 (255 = nao tem)
+            if (v[3] != 255) {
+                socBms = v[3];
+                quandoBms = System.getTimer();
+            }
+            tempBat = (v[6] != 255) ? (v[6] - 40) : -100;
+        }
+    }
+
+    // ---- quadros da roda (KingSong): [16] = tipo ----
+    function u16(v, i) {
+        return v[i] | (v[i + 1] << 8);
+    }
+
+    function roda(v) {
+        var tipo = v[16];
+        if (tipo == 0xA9) {
+            tensao = u16(v, 2) / 100.0;
+            vel = u16(v, 4) / 100.0;
+            totalKm = ((u16(v, 6) << 16) | u16(v, 8)) / 1000.0;
+            var c = u16(v, 10);
+            if (c > 32767) {
+                c -= 65536;
+            }
+            corrente = c / 100.0;
+            tempPlaca = u16(v, 12) / 100.0;
+            quandoA9 = System.getTimer();
+        } else if (tipo == 0xB9) {
+            tripKm = ((u16(v, 2) << 16) | u16(v, 4)) / 1000.0;
+            maxRoda = u16(v, 8) / 100.0;
+            tempMotor = u16(v, 14) / 100.0;
+        } else if (tipo == 0xF5) {
+            pwm = v[15];
+        } else if (tipo == 0xF6) {
+            limite = u16(v, 2) / 100.0;
+        }
+    }
+}

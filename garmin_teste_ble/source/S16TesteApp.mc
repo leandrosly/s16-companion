@@ -1,6 +1,6 @@
 // =====================================================================
 // S16 Companion - data field de TESTE do BLE no Edge Explore 2
-// versao: garmin-teste-202612201420
+// versao: garmin-teste-202612201440
 //
 // O que faz: registra o servico FFE0 (a copia da roda que o C3 expoe, a mesma que o EUC World usa),
 // procura o C3 (nome "KSN..." ou servico FFE0), conecta, assina a FFE1 e mostra na tela:
@@ -17,7 +17,7 @@ import Toybox.Application;
 import Toybox.Lang;
 import Toybox.WatchUi;
 
-const VERSAO = "garmin-teste-202612201420";
+const VERSAO = "garmin-teste-202612201440";
 
 class S16TesteApp extends Application.AppBase {
     var ble = null;

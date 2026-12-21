@@ -1,0 +1,1474 @@
+[ @file = "d:\Documents\Projetos\S16 Companion\garmin_teste_ble\bin\gen\006-B4169-00\source\Rez.mcgen"; @line = 1; @symbol_importdef<0> = [Toybox,1,7,13]; @symbol_importdef<1> = [Lang,1,14,18]; ]
+import Toybox.Lang;
+[ @file = "d:\Documents\Projetos\S16 Companion\garmin_teste_ble\bin\gen\006-B4169-00\source\Rez.mcgen"; @line = 2; @symbol_usingdef<0> = [Toybox,2,6,12]; @symbol_usingdef<1> = [WatchUi,2,13,20]; ]
+using Toybox.WatchUi;
+[ @file = "d:\Documents\Projetos\S16 Companion\garmin_teste_ble\bin\gen\006-B4169-00\source\Rez.mcgen"; @line = 3; @symbol_usingdef<0> = [Toybox,3,6,12]; @symbol_usingdef<1> = [WatchUi,3,13,20]; @symbol_usingAlias = [Ui,3,24,26]; ]
+using Toybox.WatchUi as :Ui;
+[ @file = "d:\Documents\Projetos\S16 Companion\garmin_teste_ble\bin\gen\006-B4169-00\source\Rez.mcgen"; @line = 4; @symbol_usingdef<0> = [Toybox,4,6,12]; @symbol_usingdef<1> = [Graphics,4,13,21]; ]
+using Toybox.Graphics;
+[ @file = "d:\Documents\Projetos\S16 Companion\garmin_teste_ble\bin\gen\006-B4169-00\source\Rez.mcgen"; @line = 5; @symbol_usingdef<0> = [Toybox,5,6,12]; @symbol_usingdef<1> = [Graphics,5,13,21]; @symbol_usingAlias = [Gfx,5,25,28]; ]
+using Toybox.Graphics as :Gfx;
+[ @file = "d:\Documents\Projetos\S16 Companion\garmin_teste_ble\bin\gen\006-B4169-00\source\Rez.mcgen"; @line = 7; @symbol_moduledef = [Rez,7,7,10]; ]
+module Rez {
+    [ @file = "d:\Documents\Projetos\S16 Companion\garmin_teste_ble\bin\gen\006-B4169-00\source\Rez.mcgen"; @line = 7; ]
+    <init> {
+    }
+    [ @file = "d:\Documents\Projetos\S16 Companion\garmin_teste_ble\bin\gen\006-B4169-00\source\Rez.mcgen"; @line = 8; @symbol_moduledef = [Drawables,8,11,20]; ]
+    module Drawables {
+        [ @file = "d:\Documents\Projetos\S16 Companion\garmin_teste_ble\bin\gen\006-B4169-00\source\Rez.mcgen"; @line = 8; ]
+        <init> {
+        }
+        [ @file = "d:\Documents\Projetos\S16 Companion\garmin_teste_ble\bin\gen\006-B4169-00\source\Rez.mcgen"; @line = 9; @position = 27; initialized = true; @symbol_vardef = [LauncherIcon,9,27,39]; @symbol_type<0> = [ResourceId,9,43,53]; ]
+        var LauncherIcon as ResourceId;
+    }
+    [ @file = "d:\Documents\Projetos\S16 Companion\garmin_teste_ble\bin\gen\006-B4169-00\source\Rez.mcgen"; @line = 12; @symbol_moduledef = [Strings,12,11,18]; ]
+    module Strings {
+        [ @file = "d:\Documents\Projetos\S16 Companion\garmin_teste_ble\bin\gen\006-B4169-00\source\Rez.mcgen"; @line = 12; ]
+        <init> {
+        }
+        [ @file = "d:\Documents\Projetos\S16 Companion\garmin_teste_ble\bin\gen\006-B4169-00\source\Rez.mcgen"; @line = 13; @position = 27; initialized = true; @symbol_vardef = [AppName,13,27,34]; @symbol_type<0> = [ResourceId,13,38,48]; ]
+        var AppName as ResourceId;
+    }
+    [ @file = "d:\Documents\Projetos\S16 Companion\garmin_teste_ble\bin\gen\006-B4169-00\source\Rez.mcgen"; @line = 16; @symbol_moduledef = [Styles,16,11,17]; ]
+    module Styles {
+        [ @file = "d:\Documents\Projetos\S16 Companion\garmin_teste_ble\bin\gen\006-B4169-00\source\Rez.mcgen"; @line = 16; ]
+        <init> {
+        }
+        [ @file = "d:\Documents\Projetos\S16 Companion\garmin_teste_ble\bin\gen\006-B4169-00\source\Rez.mcgen"; @line = 17; @symbol_moduledef = [prompt_font_enhanced_readability__body_with_title,17,15,64]; ]
+        module prompt_font_enhanced_readability__body_with_title {
+            [ @file = "d:\Documents\Projetos\S16 Companion\garmin_teste_ble\bin\gen\006-B4169-00\source\Rez.mcgen"; @line = 17; ]
+            <init> {
+            }
+            [ @file = "d:\Documents\Projetos\S16 Companion\garmin_teste_ble\bin\gen\006-B4169-00\source\Rez.mcgen"; @line = 18; @position = 18; @symbol_constdef = [exclude,18,18,25]; @symbol_type<0> = [Boolean,18,29,36]; ]
+            const exclude as Boolean = true;
+        }
+        [ @file = "d:\Documents\Projetos\S16 Companion\garmin_teste_ble\bin\gen\006-B4169-00\source\Rez.mcgen"; @line = 21; @symbol_moduledef = [system_size__menu_header,21,15,39]; ]
+        module system_size__menu_header {
+            [ @file = "d:\Documents\Projetos\S16 Companion\garmin_teste_ble\bin\gen\006-B4169-00\source\Rez.mcgen"; @line = 21; ]
+            <init> {
+            }
+            [ @file = "d:\Documents\Projetos\S16 Companion\garmin_teste_ble\bin\gen\006-B4169-00\source\Rez.mcgen"; @line = 22; @position = 18; @symbol_constdef = [height,22,18,24]; @symbol_type<0> = [Number,22,28,34]; ]
+            const height as Number = 0;
+        }
+        [ @file = "d:\Documents\Projetos\S16 Companion\garmin_teste_ble\bin\gen\006-B4169-00\source\Rez.mcgen"; @line = 25; @symbol_moduledef = [system_loc__hint_button_left_bottom,25,15,50]; ]
+        module system_loc__hint_button_left_bottom {
+            [ @file = "d:\Documents\Projetos\S16 Companion\garmin_teste_ble\bin\gen\006-B4169-00\source\Rez.mcgen"; @line = 25; ]
+            <init> {
+            }
+            [ @file = "d:\Documents\Projetos\S16 Companion\garmin_teste_ble\bin\gen\006-B4169-00\source\Rez.mcgen"; @line = 26; @position = 18; @symbol_constdef = [exclude,26,18,25]; @symbol_type<0> = [Boolean,26,29,36]; ]
+            const exclude as Boolean = true;
+        }
+        [ @file = "d:\Documents\Projetos\S16 Companion\garmin_teste_ble\bin\gen\006-B4169-00\source\Rez.mcgen"; @line = 29; @symbol_moduledef = [prompt_font_enhanced_readability__body_no_title,29,15,62]; ]
+        module prompt_font_enhanced_readability__body_no_title {
+            [ @file = "d:\Documents\Projetos\S16 Companion\garmin_teste_ble\bin\gen\006-B4169-00\source\Rez.mcgen"; @line = 29; ]
+            <init> {
+            }
+            [ @file = "d:\Documents\Projetos\S16 Companion\garmin_teste_ble\bin\gen\006-B4169-00\source\Rez.mcgen"; @line = 30; @position = 18; @symbol_constdef = [exclude,30,18,25]; @symbol_type<0> = [Boolean,30,29,36]; ]
+            const exclude as Boolean = true;
+        }
+        [ @file = "d:\Documents\Projetos\S16 Companion\garmin_teste_ble\bin\gen\006-B4169-00\source\Rez.mcgen"; @line = 33; @symbol_moduledef = [prompt_loc__body_no_title,33,15,40]; ]
+        module prompt_loc__body_no_title {
+            [ @file = "d:\Documents\Projetos\S16 Companion\garmin_teste_ble\bin\gen\006-B4169-00\source\Rez.mcgen"; @line = 33; ]
+            <init> {
+            }
+            [ @file = "d:\Documents\Projetos\S16 Companion\garmin_teste_ble\bin\gen\006-B4169-00\source\Rez.mcgen"; @line = 34; @position = 18; @symbol_constdef = [x,34,18,19]; @symbol_type<0> = [Number,34,23,29]; ]
+            const x as Number = 17;
+            [ @file = "d:\Documents\Projetos\S16 Companion\garmin_teste_ble\bin\gen\006-B4169-00\source\Rez.mcgen"; @line = 35; @position = 18; @symbol_constdef = [y,35,18,19]; @symbol_type<0> = [Number,35,23,29]; ]
+            const y as Number = 17;
+        }
+        [ @file = "d:\Documents\Projetos\S16 Companion\garmin_teste_ble\bin\gen\006-B4169-00\source\Rez.mcgen"; @line = 38; @symbol_moduledef = [system_icon_dark__about,38,15,38]; ]
+        module system_icon_dark__about {
+            [ @file = "d:\Documents\Projetos\S16 Companion\garmin_teste_ble\bin\gen\006-B4169-00\source\Rez.mcgen"; @line = 38; ]
+            <init> {
+            }
+            [ @file = "d:\Documents\Projetos\S16 Companion\garmin_teste_ble\bin\gen\006-B4169-00\source\Rez.mcgen"; @line = 39; @position = 18; @symbol_constdef = [filename,39,18,26]; @symbol_type<0> = [String,39,30,36]; ]
+            const filename as String = "C:\\Users\\Leandro Serra Acosta\\AppData\\Roaming\\Garmin\\ConnectIQ\\Devices\\edgeexplore2\\system_icon_dark__about.svg";
+            [ @file = "d:\Documents\Projetos\S16 Companion\garmin_teste_ble\bin\gen\006-B4169-00\source\Rez.mcgen"; @line = 40; @position = 18; @symbol_constdef = [disableTransparency,40,18,37]; @symbol_type<0> = [Boolean,40,41,48]; ]
+            const disableTransparency as Boolean = true;
+            [ @file = "d:\Documents\Projetos\S16 Companion\garmin_teste_ble\bin\gen\006-B4169-00\source\Rez.mcgen"; @line = 41; @position = 18; @symbol_constdef = [dithering,41,18,27]; @symbol_type<0> = [String,41,31,37]; ]
+            const dithering as String = "none";
+            [ @file = "d:\Documents\Projetos\S16 Companion\garmin_teste_ble\bin\gen\006-B4169-00\source\Rez.mcgen"; @line = 42; @position = 18; @symbol_constdef = [automaticPalette,42,18,34]; @symbol_type<0> = [Boolean,42,38,45]; ]
+            const automaticPalette as Boolean = true;
+        }
+        [ @file = "d:\Documents\Projetos\S16 Companion\garmin_teste_ble\bin\gen\006-B4169-00\source\Rez.mcgen"; @line = 45; @symbol_moduledef = [system_icon_light__question,45,15,42]; ]
+        module system_icon_light__question {
+            [ @file = "d:\Documents\Projetos\S16 Companion\garmin_teste_ble\bin\gen\006-B4169-00\source\Rez.mcgen"; @line = 45; ]
+            <init> {
+            }
+            [ @file = "d:\Documents\Projetos\S16 Companion\garmin_teste_ble\bin\gen\006-B4169-00\source\Rez.mcgen"; @line = 46; @position = 18; @symbol_constdef = [filename,46,18,26]; @symbol_type<0> = [String,46,30,36]; ]
+            const filename as String = "C:\\Users\\Leandro Serra Acosta\\AppData\\Roaming\\Garmin\\ConnectIQ\\Devices\\edgeexplore2\\system_icon_light__question.svg";
+            [ @file = "d:\Documents\Projetos\S16 Companion\garmin_teste_ble\bin\gen\006-B4169-00\source\Rez.mcgen"; @line = 47; @position = 18; @symbol_constdef = [disableTransparency,47,18,37]; @symbol_type<0> = [Boolean,47,41,48]; ]
+            const disableTransparency as Boolean = true;
+            [ @file = "d:\Documents\Projetos\S16 Companion\garmin_teste_ble\bin\gen\006-B4169-00\source\Rez.mcgen"; @line = 48; @position = 18; @symbol_constdef = [dithering,48,18,27]; @symbol_type<0> = [String,48,31,37]; ]
+            const dithering as String = "none";
+            [ @file = "d:\Documents\Projetos\S16 Companion\garmin_teste_ble\bin\gen\006-B4169-00\source\Rez.mcgen"; @line = 49; @position = 18; @symbol_constdef = [automaticPalette,49,18,34]; @symbol_type<0> = [Boolean,49,38,45]; ]
+            const automaticPalette as Boolean = true;
+        }
+        [ @file = "d:\Documents\Projetos\S16 Companion\garmin_teste_ble\bin\gen\006-B4169-00\source\Rez.mcgen"; @line = 52; @symbol_moduledef = [system_loc__hint_button_left_top,52,15,47]; ]
+        module system_loc__hint_button_left_top {
+            [ @file = "d:\Documents\Projetos\S16 Companion\garmin_teste_ble\bin\gen\006-B4169-00\source\Rez.mcgen"; @line = 52; ]
+            <init> {
+            }
+            [ @file = "d:\Documents\Projetos\S16 Companion\garmin_teste_ble\bin\gen\006-B4169-00\source\Rez.mcgen"; @line = 53; @position = 18; @symbol_constdef = [exclude,53,18,25]; @symbol_type<0> = [Boolean,53,29,36]; ]
+            const exclude as Boolean = true;
+        }
+        [ @file = "d:\Documents\Projetos\S16 Companion\garmin_teste_ble\bin\gen\006-B4169-00\source\Rez.mcgen"; @line = 56; @symbol_moduledef = [prompt_font__title,56,15,33]; ]
+        module prompt_font__title {
+            [ @file = "d:\Documents\Projetos\S16 Companion\garmin_teste_ble\bin\gen\006-B4169-00\source\Rez.mcgen"; @line = 56; ]
+            <init> {
+            }
+            [ @file = "d:\Documents\Projetos\S16 Companion\garmin_teste_ble\bin\gen\006-B4169-00\source\Rez.mcgen"; @line = 57; @position = 18; @symbol_constdef = [exclude,57,18,25]; @symbol_type<0> = [Boolean,57,29,36]; ]
+            const exclude as Boolean = true;
+        }
+        [ @file = "d:\Documents\Projetos\S16 Companion\garmin_teste_ble\bin\gen\006-B4169-00\source\Rez.mcgen"; @line = 60; @symbol_moduledef = [system_icon_dark__discard,60,15,40]; ]
+        module system_icon_dark__discard {
+            [ @file = "d:\Documents\Projetos\S16 Companion\garmin_teste_ble\bin\gen\006-B4169-00\source\Rez.mcgen"; @line = 60; ]
+            <init> {
+            }
+            [ @file = "d:\Documents\Projetos\S16 Companion\garmin_teste_ble\bin\gen\006-B4169-00\source\Rez.mcgen"; @line = 61; @position = 18; @symbol_constdef = [filename,61,18,26]; @symbol_type<0> = [String,61,30,36]; ]
+            const filename as String = "C:\\Users\\Leandro Serra Acosta\\AppData\\Roaming\\Garmin\\ConnectIQ\\Devices\\edgeexplore2\\system_icon_dark__discard.svg";
+            [ @file = "d:\Documents\Projetos\S16 Companion\garmin_teste_ble\bin\gen\006-B4169-00\source\Rez.mcgen"; @line = 62; @position = 18; @symbol_constdef = [disableTransparency,62,18,37]; @symbol_type<0> = [Boolean,62,41,48]; ]
+            const disableTransparency as Boolean = true;
+            [ @file = "d:\Documents\Projetos\S16 Companion\garmin_teste_ble\bin\gen\006-B4169-00\source\Rez.mcgen"; @line = 63; @position = 18; @symbol_constdef = [dithering,63,18,27]; @symbol_type<0> = [String,63,31,37]; ]
+            const dithering as String = "none";
+            [ @file = "d:\Documents\Projetos\S16 Companion\garmin_teste_ble\bin\gen\006-B4169-00\source\Rez.mcgen"; @line = 64; @position = 18; @symbol_constdef = [automaticPalette,64,18,34]; @symbol_type<0> = [Boolean,64,38,45]; ]
+            const automaticPalette as Boolean = true;
+        }
+        [ @file = "d:\Documents\Projetos\S16 Companion\garmin_teste_ble\bin\gen\006-B4169-00\source\Rez.mcgen"; @line = 67; @symbol_moduledef = [system_size__menu_item,67,15,37]; ]
+        module system_size__menu_item {
+            [ @file = "d:\Documents\Projetos\S16 Companion\garmin_teste_ble\bin\gen\006-B4169-00\source\Rez.mcgen"; @line = 67; ]
+            <init> {
+            }
+            [ @file = "d:\Documents\Projetos\S16 Companion\garmin_teste_ble\bin\gen\006-B4169-00\source\Rez.mcgen"; @line = 68; @position = 18; @symbol_constdef = [width,68,18,23]; @symbol_type<0> = [Number,68,27,33]; ]
+            const width as Number = 240;
+            [ @file = "d:\Documents\Projetos\S16 Companion\garmin_teste_ble\bin\gen\006-B4169-00\source\Rez.mcgen"; @line = 69; @position = 18; @symbol_constdef = [height,69,18,24]; @symbol_type<0> = [Number,69,28,34]; ]
+            const height as Number = 60;
+        }
+        [ @file = "d:\Documents\Projetos\S16 Companion\garmin_teste_ble\bin\gen\006-B4169-00\source\Rez.mcgen"; @line = 72; @symbol_moduledef = [system_color_dark__text,72,15,38]; ]
+        module system_color_dark__text {
+            [ @file = "d:\Documents\Projetos\S16 Companion\garmin_teste_ble\bin\gen\006-B4169-00\source\Rez.mcgen"; @line = 72; ]
+            <init> {
+[ "d:\Documents\Projetos\S16 Companion\garmin_teste_ble\bin\gen\006-B4169-00\source\Rez.mcgen" 74 18 ]
+                symbol [ Graphics %tmp.1 74 31 39 ];
+                %tmp.1 = getm $.Toybox.Graphics;
+                symbol [ COLOR_TRANSPARENT %tmp.2 74 40 57 ];
+                %tmp.2 = getv %tmp.1 :COLOR_TRANSPARENT;
+                putv self :background %tmp.2;
+            }
+            [ @file = "d:\Documents\Projetos\S16 Companion\garmin_teste_ble\bin\gen\006-B4169-00\source\Rez.mcgen"; @line = 73; @position = 18; @symbol_constdef = [color,73,18,23]; @symbol_type<0> = [Number,73,27,33]; ]
+            const color as Number = 0xFFFFFF;
+            [ @file = "d:\Documents\Projetos\S16 Companion\garmin_teste_ble\bin\gen\006-B4169-00\source\Rez.mcgen"; @line = 74; @position = 18; @symbol_constdef = [background,74,18,28]; ]
+            const background;
+        }
+        [ @file = "d:\Documents\Projetos\S16 Companion\garmin_teste_ble\bin\gen\006-B4169-00\source\Rez.mcgen"; @line = 77; @symbol_moduledef = [system_icon_destructive__discard,77,15,47]; ]
+        module system_icon_destructive__discard {
+            [ @file = "d:\Documents\Projetos\S16 Companion\garmin_teste_ble\bin\gen\006-B4169-00\source\Rez.mcgen"; @line = 77; ]
+            <init> {
+            }
+            [ @file = "d:\Documents\Projetos\S16 Companion\garmin_teste_ble\bin\gen\006-B4169-00\source\Rez.mcgen"; @line = 78; @position = 18; @symbol_constdef = [filename,78,18,26]; @symbol_type<0> = [String,78,30,36]; ]
+            const filename as String = "C:\\Users\\Leandro Serra Acosta\\AppData\\Roaming\\Garmin\\ConnectIQ\\Devices\\edgeexplore2\\system_icon_destructive__discard.svg";
+            [ @file = "d:\Documents\Projetos\S16 Companion\garmin_teste_ble\bin\gen\006-B4169-00\source\Rez.mcgen"; @line = 79; @position = 18; @symbol_constdef = [disableTransparency,79,18,37]; @symbol_type<0> = [Boolean,79,41,48]; ]
+            const disableTransparency as Boolean = true;
+            [ @file = "d:\Documents\Projetos\S16 Companion\garmin_teste_ble\bin\gen\006-B4169-00\source\Rez.mcgen"; @line = 80; @position = 18; @symbol_constdef = [dithering,80,18,27]; @symbol_type<0> = [String,80,31,37]; ]
+            const dithering as String = "none";
+            [ @file = "d:\Documents\Projetos\S16 Companion\garmin_teste_ble\bin\gen\006-B4169-00\source\Rez.mcgen"; @line = 81; @position = 18; @symbol_constdef = [automaticPalette,81,18,34]; @symbol_type<0> = [Boolean,81,38,45]; ]
+            const automaticPalette as Boolean = true;
+        }
+        [ @file = "d:\Documents\Projetos\S16 Companion\garmin_teste_ble\bin\gen\006-B4169-00\source\Rez.mcgen"; @line = 84; @symbol_moduledef = [system_icon_dark__hint_action_menu,84,15,49]; ]
+        module system_icon_dark__hint_action_menu {
+            [ @file = "d:\Documents\Projetos\S16 Companion\garmin_teste_ble\bin\gen\006-B4169-00\source\Rez.mcgen"; @line = 84; ]
+            <init> {
+            }
+            [ @file = "d:\Documents\Projetos\S16 Companion\garmin_teste_ble\bin\gen\006-B4169-00\source\Rez.mcgen"; @line = 85; @position = 18; @symbol_constdef = [exclude,85,18,25]; @symbol_type<0> = [Boolean,85,29,36]; ]
+            const exclude as Boolean = true;
+        }
+        [ @file = "d:\Documents\Projetos\S16 Companion\garmin_teste_ble\bin\gen\006-B4169-00\source\Rez.mcgen"; @line = 88; @symbol_moduledef = [prompt_size__title,88,15,33]; ]
+        module prompt_size__title {
+            [ @file = "d:\Documents\Projetos\S16 Companion\garmin_teste_ble\bin\gen\006-B4169-00\source\Rez.mcgen"; @line = 88; ]
+            <init> {
+            }
+            [ @file = "d:\Documents\Projetos\S16 Companion\garmin_teste_ble\bin\gen\006-B4169-00\source\Rez.mcgen"; @line = 89; @position = 18; @symbol_constdef = [exclude,89,18,25]; @symbol_type<0> = [Boolean,89,29,36]; ]
+            const exclude as Boolean = true;
+        }
+        [ @file = "d:\Documents\Projetos\S16 Companion\garmin_teste_ble\bin\gen\006-B4169-00\source\Rez.mcgen"; @line = 92; @symbol_moduledef = [confirmation_font__body,92,15,38]; ]
+        module confirmation_font__body {
+            [ @file = "d:\Documents\Projetos\S16 Companion\garmin_teste_ble\bin\gen\006-B4169-00\source\Rez.mcgen"; @line = 92; ]
+            <init> {
+[ "d:\Documents\Projetos\S16 Companion\garmin_teste_ble\bin\gen\006-B4169-00\source\Rez.mcgen" 93 18 ]
+                symbol [ Graphics %tmp.3 93 34 42 ];
+                %tmp.3 = getm $.Toybox.Graphics;
+                symbol [ TEXT_JUSTIFY_CENTER %tmp.4 93 43 62 ];
+                %tmp.4 = getv %tmp.3 :TEXT_JUSTIFY_CENTER;
+                symbol [ Graphics %tmp.5 93 63 71 ];
+                %tmp.5 = getm $.Toybox.Graphics;
+                symbol [ TEXT_JUSTIFY_VCENTER %tmp.6 93 72 92 ];
+                %tmp.6 = getv %tmp.5 :TEXT_JUSTIFY_VCENTER;
+                %tmp.7 = bitor %tmp.4 %tmp.6;
+                putv self :justification %tmp.7;
+[ "d:\Documents\Projetos\S16 Companion\garmin_teste_ble\bin\gen\006-B4169-00\source\Rez.mcgen" 94 18 ]
+                symbol [ Graphics %tmp.8 94 25 33 ];
+                %tmp.8 = getm $.Toybox.Graphics;
+                symbol [ FONT_MEDIUM %tmp.9 94 34 45 ];
+                %tmp.9 = getv %tmp.8 :FONT_MEDIUM;
+                putv self :font %tmp.9;
+            }
+            [ @file = "d:\Documents\Projetos\S16 Companion\garmin_teste_ble\bin\gen\006-B4169-00\source\Rez.mcgen"; @line = 93; @position = 18; @symbol_constdef = [justification,93,18,31]; ]
+            const justification;
+            [ @file = "d:\Documents\Projetos\S16 Companion\garmin_teste_ble\bin\gen\006-B4169-00\source\Rez.mcgen"; @line = 94; @position = 18; @symbol_constdef = [font,94,18,22]; ]
+            const font;
+        }
+        [ @file = "d:\Documents\Projetos\S16 Companion\garmin_teste_ble\bin\gen\006-B4169-00\source\Rez.mcgen"; @line = 97; @symbol_moduledef = [system_color_dark__background,97,15,44]; ]
+        module system_color_dark__background {
+            [ @file = "d:\Documents\Projetos\S16 Companion\garmin_teste_ble\bin\gen\006-B4169-00\source\Rez.mcgen"; @line = 97; ]
+            <init> {
+            }
+            [ @file = "d:\Documents\Projetos\S16 Companion\garmin_teste_ble\bin\gen\006-B4169-00\source\Rez.mcgen"; @line = 98; @position = 18; @symbol_constdef = [color,98,18,23]; @symbol_type<0> = [Number,98,27,33]; ]
+            const color as Number = 0x000000;
+            [ @file = "d:\Documents\Projetos\S16 Companion\garmin_teste_ble\bin\gen\006-B4169-00\source\Rez.mcgen"; @line = 99; @position = 18; @symbol_constdef = [background,99,18,28]; @symbol_type<0> = [Number,99,32,38]; ]
+            const background as Number = 0x000000;
+        }
+        [ @file = "d:\Documents\Projetos\S16 Companion\garmin_teste_ble\bin\gen\006-B4169-00\source\Rez.mcgen"; @line = 102; @symbol_moduledef = [system_icon_destructive__hint_button_left_top,102,15,60]; ]
+        module system_icon_destructive__hint_button_left_top {
+            [ @file = "d:\Documents\Projetos\S16 Companion\garmin_teste_ble\bin\gen\006-B4169-00\source\Rez.mcgen"; @line = 102; ]
+            <init> {
+            }
+            [ @file = "d:\Documents\Projetos\S16 Companion\garmin_teste_ble\bin\gen\006-B4169-00\source\Rez.mcgen"; @line = 103; @position = 18; @symbol_constdef = [exclude,103,18,25]; @symbol_type<0> = [Boolean,103,29,36]; ]
+            const exclude as Boolean = true;
+        }
+        [ @file = "d:\Documents\Projetos\S16 Companion\garmin_teste_ble\bin\gen\006-B4169-00\source\Rez.mcgen"; @line = 106; @symbol_moduledef = [system_size__launch_icon,106,15,39]; ]
+        module system_size__launch_icon {
+            [ @file = "d:\Documents\Projetos\S16 Companion\garmin_teste_ble\bin\gen\006-B4169-00\source\Rez.mcgen"; @line = 106; ]
+            <init> {
+            }
+            [ @file = "d:\Documents\Projetos\S16 Companion\garmin_teste_ble\bin\gen\006-B4169-00\source\Rez.mcgen"; @line = 107; @position = 18; @symbol_constdef = [scaleX,107,18,24]; @symbol_type<0> = [Number,107,28,34]; ]
+            const scaleX as Number = 36;
+            [ @file = "d:\Documents\Projetos\S16 Companion\garmin_teste_ble\bin\gen\006-B4169-00\source\Rez.mcgen"; @line = 108; @position = 18; @symbol_constdef = [scaleY,108,18,24]; @symbol_type<0> = [Number,108,28,34]; ]
+            const scaleY as Number = 36;
+            [ @file = "d:\Documents\Projetos\S16 Companion\garmin_teste_ble\bin\gen\006-B4169-00\source\Rez.mcgen"; @line = 109; @position = 18; @symbol_constdef = [scaleRelativeTo,109,18,33]; @symbol_type<0> = [String,109,37,43]; ]
+            const scaleRelativeTo as String = "screen";
+        }
+        [ @file = "d:\Documents\Projetos\S16 Companion\garmin_teste_ble\bin\gen\006-B4169-00\source\Rez.mcgen"; @line = 112; @symbol_moduledef = [confirmation_input__confirm,112,15,42]; ]
+        module confirmation_input__confirm {
+            [ @file = "d:\Documents\Projetos\S16 Companion\garmin_teste_ble\bin\gen\006-B4169-00\source\Rez.mcgen"; @line = 112; ]
+            <init> {
+            }
+            [ @file = "d:\Documents\Projetos\S16 Companion\garmin_teste_ble\bin\gen\006-B4169-00\source\Rez.mcgen"; @line = 113; @position = 18; @symbol_constdef = [y1,113,18,20]; @symbol_type<0> = [Number,113,24,30]; ]
+            const y1 as Number = 317;
+            [ @file = "d:\Documents\Projetos\S16 Companion\garmin_teste_ble\bin\gen\006-B4169-00\source\Rez.mcgen"; @line = 114; @position = 18; @symbol_constdef = [x1,114,18,20]; @symbol_type<0> = [Number,114,24,30]; ]
+            const x1 as Number = 186;
+            [ @file = "d:\Documents\Projetos\S16 Companion\garmin_teste_ble\bin\gen\006-B4169-00\source\Rez.mcgen"; @line = 115; @position = 18; @symbol_constdef = [y2,115,18,20]; @symbol_type<0> = [Number,115,24,30]; ]
+            const y2 as Number = 345;
+            [ @file = "d:\Documents\Projetos\S16 Companion\garmin_teste_ble\bin\gen\006-B4169-00\source\Rez.mcgen"; @line = 116; @position = 18; @symbol_constdef = [x2,116,18,20]; @symbol_type<0> = [Number,116,24,30]; ]
+            const x2 as Number = 213;
+        }
+        [ @file = "d:\Documents\Projetos\S16 Companion\garmin_teste_ble\bin\gen\006-B4169-00\source\Rez.mcgen"; @line = 119; @symbol_moduledef = [prompt_font__body_with_title,119,15,43]; ]
+        module prompt_font__body_with_title {
+            [ @file = "d:\Documents\Projetos\S16 Companion\garmin_teste_ble\bin\gen\006-B4169-00\source\Rez.mcgen"; @line = 119; ]
+            <init> {
+[ "d:\Documents\Projetos\S16 Companion\garmin_teste_ble\bin\gen\006-B4169-00\source\Rez.mcgen" 120 18 ]
+                symbol [ Graphics %tmp.10 120 34 42 ];
+                %tmp.10 = getm $.Toybox.Graphics;
+                symbol [ TEXT_JUSTIFY_CENTER %tmp.11 120 43 62 ];
+                %tmp.11 = getv %tmp.10 :TEXT_JUSTIFY_CENTER;
+                symbol [ Graphics %tmp.12 120 63 71 ];
+                %tmp.12 = getm $.Toybox.Graphics;
+                symbol [ TEXT_JUSTIFY_VCENTER %tmp.13 120 72 92 ];
+                %tmp.13 = getv %tmp.12 :TEXT_JUSTIFY_VCENTER;
+                %tmp.14 = bitor %tmp.11 %tmp.13;
+                putv self :justification %tmp.14;
+[ "d:\Documents\Projetos\S16 Companion\garmin_teste_ble\bin\gen\006-B4169-00\source\Rez.mcgen" 121 18 ]
+                symbol [ Graphics %tmp.15 121 25 33 ];
+                %tmp.15 = getm $.Toybox.Graphics;
+                symbol [ FONT_MEDIUM %tmp.16 121 34 45 ];
+                %tmp.16 = getv %tmp.15 :FONT_MEDIUM;
+                putv self :font %tmp.16;
+            }
+            [ @file = "d:\Documents\Projetos\S16 Companion\garmin_teste_ble\bin\gen\006-B4169-00\source\Rez.mcgen"; @line = 120; @position = 18; @symbol_constdef = [justification,120,18,31]; ]
+            const justification;
+            [ @file = "d:\Documents\Projetos\S16 Companion\garmin_teste_ble\bin\gen\006-B4169-00\source\Rez.mcgen"; @line = 121; @position = 18; @symbol_constdef = [font,121,18,22]; ]
+            const font;
+        }
+        [ @file = "d:\Documents\Projetos\S16 Companion\garmin_teste_ble\bin\gen\006-B4169-00\source\Rez.mcgen"; @line = 124; @symbol_moduledef = [confirmation_loc__body,124,15,37]; ]
+        module confirmation_loc__body {
+            [ @file = "d:\Documents\Projetos\S16 Companion\garmin_teste_ble\bin\gen\006-B4169-00\source\Rez.mcgen"; @line = 124; ]
+            <init> {
+            }
+            [ @file = "d:\Documents\Projetos\S16 Companion\garmin_teste_ble\bin\gen\006-B4169-00\source\Rez.mcgen"; @line = 125; @position = 18; @symbol_constdef = [x,125,18,19]; @symbol_type<0> = [Number,125,23,29]; ]
+            const x as Number = 17;
+            [ @file = "d:\Documents\Projetos\S16 Companion\garmin_teste_ble\bin\gen\006-B4169-00\source\Rez.mcgen"; @line = 126; @position = 18; @symbol_constdef = [y,126,18,19]; @symbol_type<0> = [Number,126,23,29]; ]
+            const y as Number = 229;
+        }
+        [ @file = "d:\Documents\Projetos\S16 Companion\garmin_teste_ble\bin\gen\006-B4169-00\source\Rez.mcgen"; @line = 129; @symbol_moduledef = [system_icon_destructive__hint_button_left_bottom,129,15,63]; ]
+        module system_icon_destructive__hint_button_left_bottom {
+            [ @file = "d:\Documents\Projetos\S16 Companion\garmin_teste_ble\bin\gen\006-B4169-00\source\Rez.mcgen"; @line = 129; ]
+            <init> {
+            }
+            [ @file = "d:\Documents\Projetos\S16 Companion\garmin_teste_ble\bin\gen\006-B4169-00\source\Rez.mcgen"; @line = 130; @position = 18; @symbol_constdef = [exclude,130,18,25]; @symbol_type<0> = [Boolean,130,29,36]; ]
+            const exclude as Boolean = true;
+        }
+        [ @file = "d:\Documents\Projetos\S16 Companion\garmin_teste_ble\bin\gen\006-B4169-00\source\Rez.mcgen"; @line = 133; @symbol_moduledef = [prompt_color_dark__background,133,15,44]; ]
+        module prompt_color_dark__background {
+            [ @file = "d:\Documents\Projetos\S16 Companion\garmin_teste_ble\bin\gen\006-B4169-00\source\Rez.mcgen"; @line = 133; ]
+            <init> {
+            }
+            [ @file = "d:\Documents\Projetos\S16 Companion\garmin_teste_ble\bin\gen\006-B4169-00\source\Rez.mcgen"; @line = 134; @position = 18; @symbol_constdef = [color,134,18,23]; @symbol_type<0> = [Number,134,27,33]; ]
+            const color as Number = 0x000000;
+            [ @file = "d:\Documents\Projetos\S16 Companion\garmin_teste_ble\bin\gen\006-B4169-00\source\Rez.mcgen"; @line = 135; @position = 18; @symbol_constdef = [background,135,18,28]; @symbol_type<0> = [Number,135,32,38]; ]
+            const background as Number = 0x000000;
+        }
+        [ @file = "d:\Documents\Projetos\S16 Companion\garmin_teste_ble\bin\gen\006-B4169-00\source\Rez.mcgen"; @line = 138; @symbol_moduledef = [system_icon_destructive__hint_action_menu,138,15,56]; ]
+        module system_icon_destructive__hint_action_menu {
+            [ @file = "d:\Documents\Projetos\S16 Companion\garmin_teste_ble\bin\gen\006-B4169-00\source\Rez.mcgen"; @line = 138; ]
+            <init> {
+            }
+            [ @file = "d:\Documents\Projetos\S16 Companion\garmin_teste_ble\bin\gen\006-B4169-00\source\Rez.mcgen"; @line = 139; @position = 18; @symbol_constdef = [exclude,139,18,25]; @symbol_type<0> = [Boolean,139,29,36]; ]
+            const exclude as Boolean = true;
+        }
+        [ @file = "d:\Documents\Projetos\S16 Companion\garmin_teste_ble\bin\gen\006-B4169-00\source\Rez.mcgen"; @line = 142; @symbol_moduledef = [system_loc__hint_action_menu,142,15,43]; ]
+        module system_loc__hint_action_menu {
+            [ @file = "d:\Documents\Projetos\S16 Companion\garmin_teste_ble\bin\gen\006-B4169-00\source\Rez.mcgen"; @line = 142; ]
+            <init> {
+            }
+            [ @file = "d:\Documents\Projetos\S16 Companion\garmin_teste_ble\bin\gen\006-B4169-00\source\Rez.mcgen"; @line = 143; @position = 18; @symbol_constdef = [exclude,143,18,25]; @symbol_type<0> = [Boolean,143,29,36]; ]
+            const exclude as Boolean = true;
+        }
+        [ @file = "d:\Documents\Projetos\S16 Companion\garmin_teste_ble\bin\gen\006-B4169-00\source\Rez.mcgen"; @line = 146; @symbol_moduledef = [confirmation_icon__hint_confirm,146,15,46]; ]
+        module confirmation_icon__hint_confirm {
+            [ @file = "d:\Documents\Projetos\S16 Companion\garmin_teste_ble\bin\gen\006-B4169-00\source\Rez.mcgen"; @line = 146; ]
+            <init> {
+            }
+            [ @file = "d:\Documents\Projetos\S16 Companion\garmin_teste_ble\bin\gen\006-B4169-00\source\Rez.mcgen"; @line = 147; @position = 18; @symbol_constdef = [filename,147,18,26]; @symbol_type<0> = [String,147,30,36]; ]
+            const filename as String = "C:\\Users\\Leandro Serra Acosta\\AppData\\Roaming\\Garmin\\ConnectIQ\\Devices\\edgeexplore2\\confirmation_icon__hint_completion.svg";
+            [ @file = "d:\Documents\Projetos\S16 Companion\garmin_teste_ble\bin\gen\006-B4169-00\source\Rez.mcgen"; @line = 148; @position = 18; @symbol_constdef = [disableTransparency,148,18,37]; @symbol_type<0> = [Boolean,148,41,48]; ]
+            const disableTransparency as Boolean = true;
+            [ @file = "d:\Documents\Projetos\S16 Companion\garmin_teste_ble\bin\gen\006-B4169-00\source\Rez.mcgen"; @line = 149; @position = 18; @symbol_constdef = [dithering,149,18,27]; @symbol_type<0> = [String,149,31,37]; ]
+            const dithering as String = "none";
+            [ @file = "d:\Documents\Projetos\S16 Companion\garmin_teste_ble\bin\gen\006-B4169-00\source\Rez.mcgen"; @line = 150; @position = 18; @symbol_constdef = [automaticPalette,150,18,34]; @symbol_type<0> = [Boolean,150,38,45]; ]
+            const automaticPalette as Boolean = true;
+        }
+        [ @file = "d:\Documents\Projetos\S16 Companion\garmin_teste_ble\bin\gen\006-B4169-00\source\Rez.mcgen"; @line = 153; @symbol_moduledef = [system_loc__hint_button_left_middle,153,15,50]; ]
+        module system_loc__hint_button_left_middle {
+            [ @file = "d:\Documents\Projetos\S16 Companion\garmin_teste_ble\bin\gen\006-B4169-00\source\Rez.mcgen"; @line = 153; ]
+            <init> {
+            }
+            [ @file = "d:\Documents\Projetos\S16 Companion\garmin_teste_ble\bin\gen\006-B4169-00\source\Rez.mcgen"; @line = 154; @position = 18; @symbol_constdef = [exclude,154,18,25]; @symbol_type<0> = [Boolean,154,29,36]; ]
+            const exclude as Boolean = true;
+        }
+        [ @file = "d:\Documents\Projetos\S16 Companion\garmin_teste_ble\bin\gen\006-B4169-00\source\Rez.mcgen"; @line = 157; @symbol_moduledef = [prompt_size__body_no_title,157,15,41]; ]
+        module prompt_size__body_no_title {
+            [ @file = "d:\Documents\Projetos\S16 Companion\garmin_teste_ble\bin\gen\006-B4169-00\source\Rez.mcgen"; @line = 157; ]
+            <init> {
+            }
+            [ @file = "d:\Documents\Projetos\S16 Companion\garmin_teste_ble\bin\gen\006-B4169-00\source\Rez.mcgen"; @line = 158; @position = 18; @symbol_constdef = [width,158,18,23]; @symbol_type<0> = [Number,158,27,33]; ]
+            const width as Number = 206;
+            [ @file = "d:\Documents\Projetos\S16 Companion\garmin_teste_ble\bin\gen\006-B4169-00\source\Rez.mcgen"; @line = 159; @position = 18; @symbol_constdef = [height,159,18,24]; @symbol_type<0> = [Number,159,28,34]; ]
+            const height as Number = 280;
+        }
+        [ @file = "d:\Documents\Projetos\S16 Companion\garmin_teste_ble\bin\gen\006-B4169-00\source\Rez.mcgen"; @line = 162; @symbol_moduledef = [system_icon_light__hint_button_left_top,162,15,54]; ]
+        module system_icon_light__hint_button_left_top {
+            [ @file = "d:\Documents\Projetos\S16 Companion\garmin_teste_ble\bin\gen\006-B4169-00\source\Rez.mcgen"; @line = 162; ]
+            <init> {
+            }
+            [ @file = "d:\Documents\Projetos\S16 Companion\garmin_teste_ble\bin\gen\006-B4169-00\source\Rez.mcgen"; @line = 163; @position = 18; @symbol_constdef = [exclude,163,18,25]; @symbol_type<0> = [Boolean,163,29,36]; ]
+            const exclude as Boolean = true;
+        }
+        [ @file = "d:\Documents\Projetos\S16 Companion\garmin_teste_ble\bin\gen\006-B4169-00\source\Rez.mcgen"; @line = 166; @symbol_moduledef = [prompt_color_light__background,166,15,45]; ]
+        module prompt_color_light__background {
+            [ @file = "d:\Documents\Projetos\S16 Companion\garmin_teste_ble\bin\gen\006-B4169-00\source\Rez.mcgen"; @line = 166; ]
+            <init> {
+            }
+            [ @file = "d:\Documents\Projetos\S16 Companion\garmin_teste_ble\bin\gen\006-B4169-00\source\Rez.mcgen"; @line = 167; @position = 18; @symbol_constdef = [color,167,18,23]; @symbol_type<0> = [Number,167,27,33]; ]
+            const color as Number = 0xFFFFFF;
+            [ @file = "d:\Documents\Projetos\S16 Companion\garmin_teste_ble\bin\gen\006-B4169-00\source\Rez.mcgen"; @line = 168; @position = 18; @symbol_constdef = [background,168,18,28]; @symbol_type<0> = [Number,168,32,38]; ]
+            const background as Number = 0xFFFFFF;
+        }
+        [ @file = "d:\Documents\Projetos\S16 Companion\garmin_teste_ble\bin\gen\006-B4169-00\source\Rez.mcgen"; @line = 171; @symbol_moduledef = [confirmation_input__delete,171,15,41]; ]
+        module confirmation_input__delete {
+            [ @file = "d:\Documents\Projetos\S16 Companion\garmin_teste_ble\bin\gen\006-B4169-00\source\Rez.mcgen"; @line = 171; ]
+            <init> {
+            }
+            [ @file = "d:\Documents\Projetos\S16 Companion\garmin_teste_ble\bin\gen\006-B4169-00\source\Rez.mcgen"; @line = 172; @position = 18; @symbol_constdef = [y1,172,18,20]; @symbol_type<0> = [Number,172,24,30]; ]
+            const y1 as Number = 317;
+            [ @file = "d:\Documents\Projetos\S16 Companion\garmin_teste_ble\bin\gen\006-B4169-00\source\Rez.mcgen"; @line = 173; @position = 18; @symbol_constdef = [x1,173,18,20]; @symbol_type<0> = [Number,173,24,30]; ]
+            const x1 as Number = 186;
+            [ @file = "d:\Documents\Projetos\S16 Companion\garmin_teste_ble\bin\gen\006-B4169-00\source\Rez.mcgen"; @line = 174; @position = 18; @symbol_constdef = [y2,174,18,20]; @symbol_type<0> = [Number,174,24,30]; ]
+            const y2 as Number = 345;
+            [ @file = "d:\Documents\Projetos\S16 Companion\garmin_teste_ble\bin\gen\006-B4169-00\source\Rez.mcgen"; @line = 175; @position = 18; @symbol_constdef = [x2,175,18,20]; @symbol_type<0> = [Number,175,24,30]; ]
+            const x2 as Number = 213;
+        }
+        [ @file = "d:\Documents\Projetos\S16 Companion\garmin_teste_ble\bin\gen\006-B4169-00\source\Rez.mcgen"; @line = 178; @symbol_moduledef = [system_icon_dark__hint_button_left_top,178,15,53]; ]
+        module system_icon_dark__hint_button_left_top {
+            [ @file = "d:\Documents\Projetos\S16 Companion\garmin_teste_ble\bin\gen\006-B4169-00\source\Rez.mcgen"; @line = 178; ]
+            <init> {
+            }
+            [ @file = "d:\Documents\Projetos\S16 Companion\garmin_teste_ble\bin\gen\006-B4169-00\source\Rez.mcgen"; @line = 179; @position = 18; @symbol_constdef = [exclude,179,18,25]; @symbol_type<0> = [Boolean,179,29,36]; ]
+            const exclude as Boolean = true;
+        }
+        [ @file = "d:\Documents\Projetos\S16 Companion\garmin_teste_ble\bin\gen\006-B4169-00\source\Rez.mcgen"; @line = 182; @symbol_moduledef = [system_input__action_menu,182,15,40]; ]
+        module system_input__action_menu {
+            [ @file = "d:\Documents\Projetos\S16 Companion\garmin_teste_ble\bin\gen\006-B4169-00\source\Rez.mcgen"; @line = 182; ]
+            <init> {
+[ "d:\Documents\Projetos\S16 Companion\garmin_teste_ble\bin\gen\006-B4169-00\source\Rez.mcgen" 183 18 ]
+                symbol [ WatchUi %tmp.17 183 27 34 ];
+                %tmp.17 = getm $.Toybox.WatchUi;
+                symbol [ KEY_MENU %tmp.18 183 35 43 ];
+                %tmp.18 = getv %tmp.17 :KEY_MENU;
+                putv self :button %tmp.18;
+            }
+            [ @file = "d:\Documents\Projetos\S16 Companion\garmin_teste_ble\bin\gen\006-B4169-00\source\Rez.mcgen"; @line = 183; @position = 18; @symbol_constdef = [button,183,18,24]; ]
+            const button;
+        }
+        [ @file = "d:\Documents\Projetos\S16 Companion\garmin_teste_ble\bin\gen\006-B4169-00\source\Rez.mcgen"; @line = 186; @symbol_moduledef = [system_icon_light__save,186,15,38]; ]
+        module system_icon_light__save {
+            [ @file = "d:\Documents\Projetos\S16 Companion\garmin_teste_ble\bin\gen\006-B4169-00\source\Rez.mcgen"; @line = 186; ]
+            <init> {
+            }
+            [ @file = "d:\Documents\Projetos\S16 Companion\garmin_teste_ble\bin\gen\006-B4169-00\source\Rez.mcgen"; @line = 187; @position = 18; @symbol_constdef = [filename,187,18,26]; @symbol_type<0> = [String,187,30,36]; ]
+            const filename as String = "C:\\Users\\Leandro Serra Acosta\\AppData\\Roaming\\Garmin\\ConnectIQ\\Devices\\edgeexplore2\\system_icon_light__save.svg";
+            [ @file = "d:\Documents\Projetos\S16 Companion\garmin_teste_ble\bin\gen\006-B4169-00\source\Rez.mcgen"; @line = 188; @position = 18; @symbol_constdef = [disableTransparency,188,18,37]; @symbol_type<0> = [Boolean,188,41,48]; ]
+            const disableTransparency as Boolean = true;
+            [ @file = "d:\Documents\Projetos\S16 Companion\garmin_teste_ble\bin\gen\006-B4169-00\source\Rez.mcgen"; @line = 189; @position = 18; @symbol_constdef = [dithering,189,18,27]; @symbol_type<0> = [String,189,31,37]; ]
+            const dithering as String = "none";
+            [ @file = "d:\Documents\Projetos\S16 Companion\garmin_teste_ble\bin\gen\006-B4169-00\source\Rez.mcgen"; @line = 190; @position = 18; @symbol_constdef = [automaticPalette,190,18,34]; @symbol_type<0> = [Boolean,190,38,45]; ]
+            const automaticPalette as Boolean = true;
+        }
+        [ @file = "d:\Documents\Projetos\S16 Companion\garmin_teste_ble\bin\gen\006-B4169-00\source\Rez.mcgen"; @line = 193; @symbol_moduledef = [prompt_color_light__body,193,15,39]; ]
+        module prompt_color_light__body {
+            [ @file = "d:\Documents\Projetos\S16 Companion\garmin_teste_ble\bin\gen\006-B4169-00\source\Rez.mcgen"; @line = 193; ]
+            <init> {
+[ "d:\Documents\Projetos\S16 Companion\garmin_teste_ble\bin\gen\006-B4169-00\source\Rez.mcgen" 195 18 ]
+                symbol [ Graphics %tmp.19 195 31 39 ];
+                %tmp.19 = getm $.Toybox.Graphics;
+                symbol [ COLOR_TRANSPARENT %tmp.20 195 40 57 ];
+                %tmp.20 = getv %tmp.19 :COLOR_TRANSPARENT;
+                putv self :background %tmp.20;
+            }
+            [ @file = "d:\Documents\Projetos\S16 Companion\garmin_teste_ble\bin\gen\006-B4169-00\source\Rez.mcgen"; @line = 194; @position = 18; @symbol_constdef = [color,194,18,23]; @symbol_type<0> = [Number,194,27,33]; ]
+            const color as Number = 0x000000;
+            [ @file = "d:\Documents\Projetos\S16 Companion\garmin_teste_ble\bin\gen\006-B4169-00\source\Rez.mcgen"; @line = 195; @position = 18; @symbol_constdef = [background,195,18,28]; ]
+            const background;
+        }
+        [ @file = "d:\Documents\Projetos\S16 Companion\garmin_teste_ble\bin\gen\006-B4169-00\source\Rez.mcgen"; @line = 198; @symbol_moduledef = [system_loc__subwindow,198,15,36]; ]
+        module system_loc__subwindow {
+            [ @file = "d:\Documents\Projetos\S16 Companion\garmin_teste_ble\bin\gen\006-B4169-00\source\Rez.mcgen"; @line = 198; ]
+            <init> {
+            }
+            [ @file = "d:\Documents\Projetos\S16 Companion\garmin_teste_ble\bin\gen\006-B4169-00\source\Rez.mcgen"; @line = 199; @position = 18; @symbol_constdef = [exclude,199,18,25]; @symbol_type<0> = [Boolean,199,29,36]; ]
+            const exclude as Boolean = true;
+        }
+        [ @file = "d:\Documents\Projetos\S16 Companion\garmin_teste_ble\bin\gen\006-B4169-00\source\Rez.mcgen"; @line = 202; @symbol_moduledef = [system_icon_light__warning,202,15,41]; ]
+        module system_icon_light__warning {
+            [ @file = "d:\Documents\Projetos\S16 Companion\garmin_teste_ble\bin\gen\006-B4169-00\source\Rez.mcgen"; @line = 202; ]
+            <init> {
+            }
+            [ @file = "d:\Documents\Projetos\S16 Companion\garmin_teste_ble\bin\gen\006-B4169-00\source\Rez.mcgen"; @line = 203; @position = 18; @symbol_constdef = [filename,203,18,26]; @symbol_type<0> = [String,203,30,36]; ]
+            const filename as String = "C:\\Users\\Leandro Serra Acosta\\AppData\\Roaming\\Garmin\\ConnectIQ\\Devices\\edgeexplore2\\system_icon_light__warning.svg";
+            [ @file = "d:\Documents\Projetos\S16 Companion\garmin_teste_ble\bin\gen\006-B4169-00\source\Rez.mcgen"; @line = 204; @position = 18; @symbol_constdef = [disableTransparency,204,18,37]; @symbol_type<0> = [Boolean,204,41,48]; ]
+            const disableTransparency as Boolean = true;
+            [ @file = "d:\Documents\Projetos\S16 Companion\garmin_teste_ble\bin\gen\006-B4169-00\source\Rez.mcgen"; @line = 205; @position = 18; @symbol_constdef = [dithering,205,18,27]; @symbol_type<0> = [String,205,31,37]; ]
+            const dithering as String = "none";
+            [ @file = "d:\Documents\Projetos\S16 Companion\garmin_teste_ble\bin\gen\006-B4169-00\source\Rez.mcgen"; @line = 206; @position = 18; @symbol_constdef = [automaticPalette,206,18,34]; @symbol_type<0> = [Boolean,206,38,45]; ]
+            const automaticPalette as Boolean = true;
+        }
+        [ @file = "d:\Documents\Projetos\S16 Companion\garmin_teste_ble\bin\gen\006-B4169-00\source\Rez.mcgen"; @line = 209; @symbol_moduledef = [confirmation_color_light__body,209,15,45]; ]
+        module confirmation_color_light__body {
+            [ @file = "d:\Documents\Projetos\S16 Companion\garmin_teste_ble\bin\gen\006-B4169-00\source\Rez.mcgen"; @line = 209; ]
+            <init> {
+[ "d:\Documents\Projetos\S16 Companion\garmin_teste_ble\bin\gen\006-B4169-00\source\Rez.mcgen" 211 18 ]
+                symbol [ Graphics %tmp.21 211 31 39 ];
+                %tmp.21 = getm $.Toybox.Graphics;
+                symbol [ COLOR_TRANSPARENT %tmp.22 211 40 57 ];
+                %tmp.22 = getv %tmp.21 :COLOR_TRANSPARENT;
+                putv self :background %tmp.22;
+            }
+            [ @file = "d:\Documents\Projetos\S16 Companion\garmin_teste_ble\bin\gen\006-B4169-00\source\Rez.mcgen"; @line = 210; @position = 18; @symbol_constdef = [color,210,18,23]; @symbol_type<0> = [Number,210,27,33]; ]
+            const color as Number = 0x000000;
+            [ @file = "d:\Documents\Projetos\S16 Companion\garmin_teste_ble\bin\gen\006-B4169-00\source\Rez.mcgen"; @line = 211; @position = 18; @symbol_constdef = [background,211,18,28]; ]
+            const background;
+        }
+        [ @file = "d:\Documents\Projetos\S16 Companion\garmin_teste_ble\bin\gen\006-B4169-00\source\Rez.mcgen"; @line = 214; @symbol_moduledef = [confirmation_icon_light__hint_keep,214,15,49]; ]
+        module confirmation_icon_light__hint_keep {
+            [ @file = "d:\Documents\Projetos\S16 Companion\garmin_teste_ble\bin\gen\006-B4169-00\source\Rez.mcgen"; @line = 214; ]
+            <init> {
+            }
+            [ @file = "d:\Documents\Projetos\S16 Companion\garmin_teste_ble\bin\gen\006-B4169-00\source\Rez.mcgen"; @line = 215; @position = 18; @symbol_constdef = [filename,215,18,26]; @symbol_type<0> = [String,215,30,36]; ]
+            const filename as String = "C:\\Users\\Leandro Serra Acosta\\AppData\\Roaming\\Garmin\\ConnectIQ\\Devices\\edgeexplore2\\confirmation_icon__hint_keep.svg";
+            [ @file = "d:\Documents\Projetos\S16 Companion\garmin_teste_ble\bin\gen\006-B4169-00\source\Rez.mcgen"; @line = 216; @position = 18; @symbol_constdef = [disableTransparency,216,18,37]; @symbol_type<0> = [Boolean,216,41,48]; ]
+            const disableTransparency as Boolean = false;
+            [ @file = "d:\Documents\Projetos\S16 Companion\garmin_teste_ble\bin\gen\006-B4169-00\source\Rez.mcgen"; @line = 217; @position = 18; @symbol_constdef = [dithering,217,18,27]; @symbol_type<0> = [String,217,31,37]; ]
+            const dithering as String = "none";
+            [ @file = "d:\Documents\Projetos\S16 Companion\garmin_teste_ble\bin\gen\006-B4169-00\source\Rez.mcgen"; @line = 218; @position = 18; @symbol_constdef = [automaticPalette,218,18,34]; @symbol_type<0> = [Boolean,218,38,45]; ]
+            const automaticPalette as Boolean = true;
+        }
+        [ @file = "d:\Documents\Projetos\S16 Companion\garmin_teste_ble\bin\gen\006-B4169-00\source\Rez.mcgen"; @line = 221; @symbol_moduledef = [activity_color_light__background,221,15,47]; ]
+        module activity_color_light__background {
+            [ @file = "d:\Documents\Projetos\S16 Companion\garmin_teste_ble\bin\gen\006-B4169-00\source\Rez.mcgen"; @line = 221; ]
+            <init> {
+            }
+            [ @file = "d:\Documents\Projetos\S16 Companion\garmin_teste_ble\bin\gen\006-B4169-00\source\Rez.mcgen"; @line = 222; @position = 18; @symbol_constdef = [color,222,18,23]; @symbol_type<0> = [Number,222,27,33]; ]
+            const color as Number = 0xFFFFFF;
+            [ @file = "d:\Documents\Projetos\S16 Companion\garmin_teste_ble\bin\gen\006-B4169-00\source\Rez.mcgen"; @line = 223; @position = 18; @symbol_constdef = [background,223,18,28]; @symbol_type<0> = [Number,223,32,38]; ]
+            const background as Number = 0xFFFFFF;
+        }
+        [ @file = "d:\Documents\Projetos\S16 Companion\garmin_teste_ble\bin\gen\006-B4169-00\source\Rez.mcgen"; @line = 226; @symbol_moduledef = [system_icon_positive__hint_button_right_top,226,15,58]; ]
+        module system_icon_positive__hint_button_right_top {
+            [ @file = "d:\Documents\Projetos\S16 Companion\garmin_teste_ble\bin\gen\006-B4169-00\source\Rez.mcgen"; @line = 226; ]
+            <init> {
+            }
+            [ @file = "d:\Documents\Projetos\S16 Companion\garmin_teste_ble\bin\gen\006-B4169-00\source\Rez.mcgen"; @line = 227; @position = 18; @symbol_constdef = [exclude,227,18,25]; @symbol_type<0> = [Boolean,227,29,36]; ]
+            const exclude as Boolean = true;
+        }
+        [ @file = "d:\Documents\Projetos\S16 Companion\garmin_teste_ble\bin\gen\006-B4169-00\source\Rez.mcgen"; @line = 230; @symbol_moduledef = [system_size__screen,230,15,34]; ]
+        module system_size__screen {
+            [ @file = "d:\Documents\Projetos\S16 Companion\garmin_teste_ble\bin\gen\006-B4169-00\source\Rez.mcgen"; @line = 230; ]
+            <init> {
+            }
+            [ @file = "d:\Documents\Projetos\S16 Companion\garmin_teste_ble\bin\gen\006-B4169-00\source\Rez.mcgen"; @line = 231; @position = 18; @symbol_constdef = [width,231,18,23]; @symbol_type<0> = [Number,231,27,33]; ]
+            const width as Number = 240;
+            [ @file = "d:\Documents\Projetos\S16 Companion\garmin_teste_ble\bin\gen\006-B4169-00\source\Rez.mcgen"; @line = 232; @position = 18; @symbol_constdef = [height,232,18,24]; @symbol_type<0> = [Number,232,28,34]; ]
+            const height as Number = 400;
+        }
+        [ @file = "d:\Documents\Projetos\S16 Companion\garmin_teste_ble\bin\gen\006-B4169-00\source\Rez.mcgen"; @line = 235; @symbol_moduledef = [system_icon_destructive__hint_button_right_bottom,235,15,64]; ]
+        module system_icon_destructive__hint_button_right_bottom {
+            [ @file = "d:\Documents\Projetos\S16 Companion\garmin_teste_ble\bin\gen\006-B4169-00\source\Rez.mcgen"; @line = 235; ]
+            <init> {
+            }
+            [ @file = "d:\Documents\Projetos\S16 Companion\garmin_teste_ble\bin\gen\006-B4169-00\source\Rez.mcgen"; @line = 236; @position = 18; @symbol_constdef = [exclude,236,18,25]; @symbol_type<0> = [Boolean,236,29,36]; ]
+            const exclude as Boolean = true;
+        }
+        [ @file = "d:\Documents\Projetos\S16 Companion\garmin_teste_ble\bin\gen\006-B4169-00\source\Rez.mcgen"; @line = 239; @symbol_moduledef = [system_color_light__background,239,15,45]; ]
+        module system_color_light__background {
+            [ @file = "d:\Documents\Projetos\S16 Companion\garmin_teste_ble\bin\gen\006-B4169-00\source\Rez.mcgen"; @line = 239; ]
+            <init> {
+            }
+            [ @file = "d:\Documents\Projetos\S16 Companion\garmin_teste_ble\bin\gen\006-B4169-00\source\Rez.mcgen"; @line = 240; @position = 18; @symbol_constdef = [color,240,18,23]; @symbol_type<0> = [Number,240,27,33]; ]
+            const color as Number = 0xFFFFFF;
+            [ @file = "d:\Documents\Projetos\S16 Companion\garmin_teste_ble\bin\gen\006-B4169-00\source\Rez.mcgen"; @line = 241; @position = 18; @symbol_constdef = [background,241,18,28]; @symbol_type<0> = [Number,241,32,38]; ]
+            const background as Number = 0xFFFFFF;
+        }
+        [ @file = "d:\Documents\Projetos\S16 Companion\garmin_teste_ble\bin\gen\006-B4169-00\source\Rez.mcgen"; @line = 244; @symbol_moduledef = [system_icon_destructive__hint_button_right_top,244,15,61]; ]
+        module system_icon_destructive__hint_button_right_top {
+            [ @file = "d:\Documents\Projetos\S16 Companion\garmin_teste_ble\bin\gen\006-B4169-00\source\Rez.mcgen"; @line = 244; ]
+            <init> {
+            }
+            [ @file = "d:\Documents\Projetos\S16 Companion\garmin_teste_ble\bin\gen\006-B4169-00\source\Rez.mcgen"; @line = 245; @position = 18; @symbol_constdef = [exclude,245,18,25]; @symbol_type<0> = [Boolean,245,29,36]; ]
+            const exclude as Boolean = true;
+        }
+        [ @file = "d:\Documents\Projetos\S16 Companion\garmin_teste_ble\bin\gen\006-B4169-00\source\Rez.mcgen"; @line = 248; @symbol_moduledef = [confirmation_loc__hint_confirm,248,15,45]; ]
+        module confirmation_loc__hint_confirm {
+            [ @file = "d:\Documents\Projetos\S16 Companion\garmin_teste_ble\bin\gen\006-B4169-00\source\Rez.mcgen"; @line = 248; ]
+            <init> {
+            }
+            [ @file = "d:\Documents\Projetos\S16 Companion\garmin_teste_ble\bin\gen\006-B4169-00\source\Rez.mcgen"; @line = 249; @position = 18; @symbol_constdef = [x,249,18,19]; @symbol_type<0> = [Number,249,23,29]; ]
+            const x as Number = 186;
+            [ @file = "d:\Documents\Projetos\S16 Companion\garmin_teste_ble\bin\gen\006-B4169-00\source\Rez.mcgen"; @line = 250; @position = 18; @symbol_constdef = [y,250,18,19]; @symbol_type<0> = [Number,250,23,29]; ]
+            const y as Number = 317;
+            [ @file = "d:\Documents\Projetos\S16 Companion\garmin_teste_ble\bin\gen\006-B4169-00\source\Rez.mcgen"; @line = 251; @position = 18; @symbol_constdef = [horizontalJustification,251,18,41]; @symbol_type<0> = [String,251,45,51]; ]
+            const horizontalJustification as String = "center";
+            [ @file = "d:\Documents\Projetos\S16 Companion\garmin_teste_ble\bin\gen\006-B4169-00\source\Rez.mcgen"; @line = 252; @position = 18; @symbol_constdef = [verticalJustification,252,18,39]; @symbol_type<0> = [String,252,43,49]; ]
+            const verticalJustification as String = "center";
+        }
+        [ @file = "d:\Documents\Projetos\S16 Companion\garmin_teste_ble\bin\gen\006-B4169-00\source\Rez.mcgen"; @line = 255; @symbol_moduledef = [activity_color_dark__text,255,15,40]; ]
+        module activity_color_dark__text {
+            [ @file = "d:\Documents\Projetos\S16 Companion\garmin_teste_ble\bin\gen\006-B4169-00\source\Rez.mcgen"; @line = 255; ]
+            <init> {
+[ "d:\Documents\Projetos\S16 Companion\garmin_teste_ble\bin\gen\006-B4169-00\source\Rez.mcgen" 257 18 ]
+                symbol [ Graphics %tmp.23 257 31 39 ];
+                %tmp.23 = getm $.Toybox.Graphics;
+                symbol [ COLOR_TRANSPARENT %tmp.24 257 40 57 ];
+                %tmp.24 = getv %tmp.23 :COLOR_TRANSPARENT;
+                putv self :background %tmp.24;
+            }
+            [ @file = "d:\Documents\Projetos\S16 Companion\garmin_teste_ble\bin\gen\006-B4169-00\source\Rez.mcgen"; @line = 256; @position = 18; @symbol_constdef = [color,256,18,23]; @symbol_type<0> = [Number,256,27,33]; ]
+            const color as Number = 0xFFFFFF;
+            [ @file = "d:\Documents\Projetos\S16 Companion\garmin_teste_ble\bin\gen\006-B4169-00\source\Rez.mcgen"; @line = 257; @position = 18; @symbol_constdef = [background,257,18,28]; ]
+            const background;
+        }
+        [ @file = "d:\Documents\Projetos\S16 Companion\garmin_teste_ble\bin\gen\006-B4169-00\source\Rez.mcgen"; @line = 260; @symbol_moduledef = [confirmation_input__keep,260,15,39]; ]
+        module confirmation_input__keep {
+            [ @file = "d:\Documents\Projetos\S16 Companion\garmin_teste_ble\bin\gen\006-B4169-00\source\Rez.mcgen"; @line = 260; ]
+            <init> {
+            }
+            [ @file = "d:\Documents\Projetos\S16 Companion\garmin_teste_ble\bin\gen\006-B4169-00\source\Rez.mcgen"; @line = 261; @position = 18; @symbol_constdef = [y1,261,18,20]; @symbol_type<0> = [Number,261,24,30]; ]
+            const y1 as Number = 317;
+            [ @file = "d:\Documents\Projetos\S16 Companion\garmin_teste_ble\bin\gen\006-B4169-00\source\Rez.mcgen"; @line = 262; @position = 18; @symbol_constdef = [x1,262,18,20]; @symbol_type<0> = [Number,262,24,30]; ]
+            const x1 as Number = 54;
+            [ @file = "d:\Documents\Projetos\S16 Companion\garmin_teste_ble\bin\gen\006-B4169-00\source\Rez.mcgen"; @line = 263; @position = 18; @symbol_constdef = [y2,263,18,20]; @symbol_type<0> = [Number,263,24,30]; ]
+            const y2 as Number = 345;
+            [ @file = "d:\Documents\Projetos\S16 Companion\garmin_teste_ble\bin\gen\006-B4169-00\source\Rez.mcgen"; @line = 264; @position = 18; @symbol_constdef = [x2,264,18,20]; @symbol_type<0> = [Number,264,24,30]; ]
+            const x2 as Number = 72;
+        }
+        [ @file = "d:\Documents\Projetos\S16 Companion\garmin_teste_ble\bin\gen\006-B4169-00\source\Rez.mcgen"; @line = 267; @symbol_moduledef = [prompt_loc__body_with_title,267,15,42]; ]
+        module prompt_loc__body_with_title {
+            [ @file = "d:\Documents\Projetos\S16 Companion\garmin_teste_ble\bin\gen\006-B4169-00\source\Rez.mcgen"; @line = 267; ]
+            <init> {
+            }
+            [ @file = "d:\Documents\Projetos\S16 Companion\garmin_teste_ble\bin\gen\006-B4169-00\source\Rez.mcgen"; @line = 268; @position = 18; @symbol_constdef = [x,268,18,19]; @symbol_type<0> = [Number,268,23,29]; ]
+            const x as Number = 17;
+            [ @file = "d:\Documents\Projetos\S16 Companion\garmin_teste_ble\bin\gen\006-B4169-00\source\Rez.mcgen"; @line = 269; @position = 18; @symbol_constdef = [y,269,18,19]; @symbol_type<0> = [Number,269,23,29]; ]
+            const y as Number = 121;
+        }
+        [ @file = "d:\Documents\Projetos\S16 Companion\garmin_teste_ble\bin\gen\006-B4169-00\source\Rez.mcgen"; @line = 272; @symbol_moduledef = [system_icon_dark__search,272,15,39]; ]
+        module system_icon_dark__search {
+            [ @file = "d:\Documents\Projetos\S16 Companion\garmin_teste_ble\bin\gen\006-B4169-00\source\Rez.mcgen"; @line = 272; ]
+            <init> {
+            }
+            [ @file = "d:\Documents\Projetos\S16 Companion\garmin_teste_ble\bin\gen\006-B4169-00\source\Rez.mcgen"; @line = 273; @position = 18; @symbol_constdef = [filename,273,18,26]; @symbol_type<0> = [String,273,30,36]; ]
+            const filename as String = "C:\\Users\\Leandro Serra Acosta\\AppData\\Roaming\\Garmin\\ConnectIQ\\Devices\\edgeexplore2\\system_icon_dark__search.svg";
+            [ @file = "d:\Documents\Projetos\S16 Companion\garmin_teste_ble\bin\gen\006-B4169-00\source\Rez.mcgen"; @line = 274; @position = 18; @symbol_constdef = [disableTransparency,274,18,37]; @symbol_type<0> = [Boolean,274,41,48]; ]
+            const disableTransparency as Boolean = true;
+            [ @file = "d:\Documents\Projetos\S16 Companion\garmin_teste_ble\bin\gen\006-B4169-00\source\Rez.mcgen"; @line = 275; @position = 18; @symbol_constdef = [dithering,275,18,27]; @symbol_type<0> = [String,275,31,37]; ]
+            const dithering as String = "none";
+            [ @file = "d:\Documents\Projetos\S16 Companion\garmin_teste_ble\bin\gen\006-B4169-00\source\Rez.mcgen"; @line = 276; @position = 18; @symbol_constdef = [automaticPalette,276,18,34]; @symbol_type<0> = [Boolean,276,38,45]; ]
+            const automaticPalette as Boolean = true;
+        }
+        [ @file = "d:\Documents\Projetos\S16 Companion\garmin_teste_ble\bin\gen\006-B4169-00\source\Rez.mcgen"; @line = 279; @symbol_moduledef = [activity_color_light__text,279,15,41]; ]
+        module activity_color_light__text {
+            [ @file = "d:\Documents\Projetos\S16 Companion\garmin_teste_ble\bin\gen\006-B4169-00\source\Rez.mcgen"; @line = 279; ]
+            <init> {
+[ "d:\Documents\Projetos\S16 Companion\garmin_teste_ble\bin\gen\006-B4169-00\source\Rez.mcgen" 281 18 ]
+                symbol [ Graphics %tmp.25 281 31 39 ];
+                %tmp.25 = getm $.Toybox.Graphics;
+                symbol [ COLOR_TRANSPARENT %tmp.26 281 40 57 ];
+                %tmp.26 = getv %tmp.25 :COLOR_TRANSPARENT;
+                putv self :background %tmp.26;
+            }
+            [ @file = "d:\Documents\Projetos\S16 Companion\garmin_teste_ble\bin\gen\006-B4169-00\source\Rez.mcgen"; @line = 280; @position = 18; @symbol_constdef = [color,280,18,23]; @symbol_type<0> = [Number,280,27,33]; ]
+            const color as Number = 0x000000;
+            [ @file = "d:\Documents\Projetos\S16 Companion\garmin_teste_ble\bin\gen\006-B4169-00\source\Rez.mcgen"; @line = 281; @position = 18; @symbol_constdef = [background,281,18,28]; ]
+            const background;
+        }
+        [ @file = "d:\Documents\Projetos\S16 Companion\garmin_teste_ble\bin\gen\006-B4169-00\source\Rez.mcgen"; @line = 284; @symbol_moduledef = [confirmation_icon__hint_keep,284,15,43]; ]
+        module confirmation_icon__hint_keep {
+            [ @file = "d:\Documents\Projetos\S16 Companion\garmin_teste_ble\bin\gen\006-B4169-00\source\Rez.mcgen"; @line = 284; ]
+            <init> {
+            }
+            [ @file = "d:\Documents\Projetos\S16 Companion\garmin_teste_ble\bin\gen\006-B4169-00\source\Rez.mcgen"; @line = 285; @position = 18; @symbol_constdef = [filename,285,18,26]; @symbol_type<0> = [String,285,30,36]; ]
+            const filename as String = "C:\\Users\\Leandro Serra Acosta\\AppData\\Roaming\\Garmin\\ConnectIQ\\Devices\\edgeexplore2\\confirmation_icon__hint_keep.svg";
+            [ @file = "d:\Documents\Projetos\S16 Companion\garmin_teste_ble\bin\gen\006-B4169-00\source\Rez.mcgen"; @line = 286; @position = 18; @symbol_constdef = [disableTransparency,286,18,37]; @symbol_type<0> = [Boolean,286,41,48]; ]
+            const disableTransparency as Boolean = false;
+            [ @file = "d:\Documents\Projetos\S16 Companion\garmin_teste_ble\bin\gen\006-B4169-00\source\Rez.mcgen"; @line = 287; @position = 18; @symbol_constdef = [dithering,287,18,27]; @symbol_type<0> = [String,287,31,37]; ]
+            const dithering as String = "none";
+            [ @file = "d:\Documents\Projetos\S16 Companion\garmin_teste_ble\bin\gen\006-B4169-00\source\Rez.mcgen"; @line = 288; @position = 18; @symbol_constdef = [automaticPalette,288,18,34]; @symbol_type<0> = [Boolean,288,38,45]; ]
+            const automaticPalette as Boolean = true;
+        }
+        [ @file = "d:\Documents\Projetos\S16 Companion\garmin_teste_ble\bin\gen\006-B4169-00\source\Rez.mcgen"; @line = 291; @symbol_moduledef = [system_icon_dark__save,291,15,37]; ]
+        module system_icon_dark__save {
+            [ @file = "d:\Documents\Projetos\S16 Companion\garmin_teste_ble\bin\gen\006-B4169-00\source\Rez.mcgen"; @line = 291; ]
+            <init> {
+            }
+            [ @file = "d:\Documents\Projetos\S16 Companion\garmin_teste_ble\bin\gen\006-B4169-00\source\Rez.mcgen"; @line = 292; @position = 18; @symbol_constdef = [filename,292,18,26]; @symbol_type<0> = [String,292,30,36]; ]
+            const filename as String = "C:\\Users\\Leandro Serra Acosta\\AppData\\Roaming\\Garmin\\ConnectIQ\\Devices\\edgeexplore2\\system_icon_dark__save.svg";
+            [ @file = "d:\Documents\Projetos\S16 Companion\garmin_teste_ble\bin\gen\006-B4169-00\source\Rez.mcgen"; @line = 293; @position = 18; @symbol_constdef = [disableTransparency,293,18,37]; @symbol_type<0> = [Boolean,293,41,48]; ]
+            const disableTransparency as Boolean = true;
+            [ @file = "d:\Documents\Projetos\S16 Companion\garmin_teste_ble\bin\gen\006-B4169-00\source\Rez.mcgen"; @line = 294; @position = 18; @symbol_constdef = [dithering,294,18,27]; @symbol_type<0> = [String,294,31,37]; ]
+            const dithering as String = "none";
+            [ @file = "d:\Documents\Projetos\S16 Companion\garmin_teste_ble\bin\gen\006-B4169-00\source\Rez.mcgen"; @line = 295; @position = 18; @symbol_constdef = [automaticPalette,295,18,34]; @symbol_type<0> = [Boolean,295,38,45]; ]
+            const automaticPalette as Boolean = true;
+        }
+        [ @file = "d:\Documents\Projetos\S16 Companion\garmin_teste_ble\bin\gen\006-B4169-00\source\Rez.mcgen"; @line = 298; @symbol_moduledef = [system_icon_destructive__hint_button_left_middle,298,15,63]; ]
+        module system_icon_destructive__hint_button_left_middle {
+            [ @file = "d:\Documents\Projetos\S16 Companion\garmin_teste_ble\bin\gen\006-B4169-00\source\Rez.mcgen"; @line = 298; ]
+            <init> {
+            }
+            [ @file = "d:\Documents\Projetos\S16 Companion\garmin_teste_ble\bin\gen\006-B4169-00\source\Rez.mcgen"; @line = 299; @position = 18; @symbol_constdef = [exclude,299,18,25]; @symbol_type<0> = [Boolean,299,29,36]; ]
+            const exclude as Boolean = true;
+        }
+        [ @file = "d:\Documents\Projetos\S16 Companion\garmin_teste_ble\bin\gen\006-B4169-00\source\Rez.mcgen"; @line = 302; @symbol_moduledef = [system_icon_light__search,302,15,40]; ]
+        module system_icon_light__search {
+            [ @file = "d:\Documents\Projetos\S16 Companion\garmin_teste_ble\bin\gen\006-B4169-00\source\Rez.mcgen"; @line = 302; ]
+            <init> {
+            }
+            [ @file = "d:\Documents\Projetos\S16 Companion\garmin_teste_ble\bin\gen\006-B4169-00\source\Rez.mcgen"; @line = 303; @position = 18; @symbol_constdef = [filename,303,18,26]; @symbol_type<0> = [String,303,30,36]; ]
+            const filename as String = "C:\\Users\\Leandro Serra Acosta\\AppData\\Roaming\\Garmin\\ConnectIQ\\Devices\\edgeexplore2\\system_icon_light__search.svg";
+            [ @file = "d:\Documents\Projetos\S16 Companion\garmin_teste_ble\bin\gen\006-B4169-00\source\Rez.mcgen"; @line = 304; @position = 18; @symbol_constdef = [disableTransparency,304,18,37]; @symbol_type<0> = [Boolean,304,41,48]; ]
+            const disableTransparency as Boolean = true;
+            [ @file = "d:\Documents\Projetos\S16 Companion\garmin_teste_ble\bin\gen\006-B4169-00\source\Rez.mcgen"; @line = 305; @position = 18; @symbol_constdef = [dithering,305,18,27]; @symbol_type<0> = [String,305,31,37]; ]
+            const dithering as String = "none";
+            [ @file = "d:\Documents\Projetos\S16 Companion\garmin_teste_ble\bin\gen\006-B4169-00\source\Rez.mcgen"; @line = 306; @position = 18; @symbol_constdef = [automaticPalette,306,18,34]; @symbol_type<0> = [Boolean,306,38,45]; ]
+            const automaticPalette as Boolean = true;
+        }
+        [ @file = "d:\Documents\Projetos\S16 Companion\garmin_teste_ble\bin\gen\006-B4169-00\source\Rez.mcgen"; @line = 309; @symbol_moduledef = [system_icon_dark__hint_button_left_bottom,309,15,56]; ]
+        module system_icon_dark__hint_button_left_bottom {
+            [ @file = "d:\Documents\Projetos\S16 Companion\garmin_teste_ble\bin\gen\006-B4169-00\source\Rez.mcgen"; @line = 309; ]
+            <init> {
+            }
+            [ @file = "d:\Documents\Projetos\S16 Companion\garmin_teste_ble\bin\gen\006-B4169-00\source\Rez.mcgen"; @line = 310; @position = 18; @symbol_constdef = [exclude,310,18,25]; @symbol_type<0> = [Boolean,310,29,36]; ]
+            const exclude as Boolean = true;
+        }
+        [ @file = "d:\Documents\Projetos\S16 Companion\garmin_teste_ble\bin\gen\006-B4169-00\source\Rez.mcgen"; @line = 313; @symbol_moduledef = [system_icon_positive__hint_button_left_top,313,15,57]; ]
+        module system_icon_positive__hint_button_left_top {
+            [ @file = "d:\Documents\Projetos\S16 Companion\garmin_teste_ble\bin\gen\006-B4169-00\source\Rez.mcgen"; @line = 313; ]
+            <init> {
+            }
+            [ @file = "d:\Documents\Projetos\S16 Companion\garmin_teste_ble\bin\gen\006-B4169-00\source\Rez.mcgen"; @line = 314; @position = 18; @symbol_constdef = [exclude,314,18,25]; @symbol_type<0> = [Boolean,314,29,36]; ]
+            const exclude as Boolean = true;
+        }
+        [ @file = "d:\Documents\Projetos\S16 Companion\garmin_teste_ble\bin\gen\006-B4169-00\source\Rez.mcgen"; @line = 317; @symbol_moduledef = [system_loc__hint_button_right_bottom,317,15,51]; ]
+        module system_loc__hint_button_right_bottom {
+            [ @file = "d:\Documents\Projetos\S16 Companion\garmin_teste_ble\bin\gen\006-B4169-00\source\Rez.mcgen"; @line = 317; ]
+            <init> {
+            }
+            [ @file = "d:\Documents\Projetos\S16 Companion\garmin_teste_ble\bin\gen\006-B4169-00\source\Rez.mcgen"; @line = 318; @position = 18; @symbol_constdef = [exclude,318,18,25]; @symbol_type<0> = [Boolean,318,29,36]; ]
+            const exclude as Boolean = true;
+        }
+        [ @file = "d:\Documents\Projetos\S16 Companion\garmin_teste_ble\bin\gen\006-B4169-00\source\Rez.mcgen"; @line = 321; @symbol_moduledef = [confirmation_icon_dark__hint_reject,321,15,50]; ]
+        module confirmation_icon_dark__hint_reject {
+            [ @file = "d:\Documents\Projetos\S16 Companion\garmin_teste_ble\bin\gen\006-B4169-00\source\Rez.mcgen"; @line = 321; ]
+            <init> {
+            }
+            [ @file = "d:\Documents\Projetos\S16 Companion\garmin_teste_ble\bin\gen\006-B4169-00\source\Rez.mcgen"; @line = 322; @position = 18; @symbol_constdef = [filename,322,18,26]; @symbol_type<0> = [String,322,30,36]; ]
+            const filename as String = "C:\\Users\\Leandro Serra Acosta\\AppData\\Roaming\\Garmin\\ConnectIQ\\Devices\\edgeexplore2\\confirmation_icon__hint_reject.svg";
+            [ @file = "d:\Documents\Projetos\S16 Companion\garmin_teste_ble\bin\gen\006-B4169-00\source\Rez.mcgen"; @line = 323; @position = 18; @symbol_constdef = [disableTransparency,323,18,37]; @symbol_type<0> = [Boolean,323,41,48]; ]
+            const disableTransparency as Boolean = true;
+            [ @file = "d:\Documents\Projetos\S16 Companion\garmin_teste_ble\bin\gen\006-B4169-00\source\Rez.mcgen"; @line = 324; @position = 18; @symbol_constdef = [dithering,324,18,27]; @symbol_type<0> = [String,324,31,37]; ]
+            const dithering as String = "none";
+            [ @file = "d:\Documents\Projetos\S16 Companion\garmin_teste_ble\bin\gen\006-B4169-00\source\Rez.mcgen"; @line = 325; @position = 18; @symbol_constdef = [automaticPalette,325,18,34]; @symbol_type<0> = [Boolean,325,38,45]; ]
+            const automaticPalette as Boolean = true;
+        }
+        [ @file = "d:\Documents\Projetos\S16 Companion\garmin_teste_ble\bin\gen\006-B4169-00\source\Rez.mcgen"; @line = 328; @symbol_moduledef = [confirmation_color_dark__body,328,15,44]; ]
+        module confirmation_color_dark__body {
+            [ @file = "d:\Documents\Projetos\S16 Companion\garmin_teste_ble\bin\gen\006-B4169-00\source\Rez.mcgen"; @line = 328; ]
+            <init> {
+[ "d:\Documents\Projetos\S16 Companion\garmin_teste_ble\bin\gen\006-B4169-00\source\Rez.mcgen" 330 18 ]
+                symbol [ Graphics %tmp.27 330 31 39 ];
+                %tmp.27 = getm $.Toybox.Graphics;
+                symbol [ COLOR_TRANSPARENT %tmp.28 330 40 57 ];
+                %tmp.28 = getv %tmp.27 :COLOR_TRANSPARENT;
+                putv self :background %tmp.28;
+            }
+            [ @file = "d:\Documents\Projetos\S16 Companion\garmin_teste_ble\bin\gen\006-B4169-00\source\Rez.mcgen"; @line = 329; @position = 18; @symbol_constdef = [color,329,18,23]; @symbol_type<0> = [Number,329,27,33]; ]
+            const color as Number = 0xFFFFFF;
+            [ @file = "d:\Documents\Projetos\S16 Companion\garmin_teste_ble\bin\gen\006-B4169-00\source\Rez.mcgen"; @line = 330; @position = 18; @symbol_constdef = [background,330,18,28]; ]
+            const background;
+        }
+        [ @file = "d:\Documents\Projetos\S16 Companion\garmin_teste_ble\bin\gen\006-B4169-00\source\Rez.mcgen"; @line = 333; @symbol_moduledef = [confirmation_icon_light__hint_confirm,333,15,52]; ]
+        module confirmation_icon_light__hint_confirm {
+            [ @file = "d:\Documents\Projetos\S16 Companion\garmin_teste_ble\bin\gen\006-B4169-00\source\Rez.mcgen"; @line = 333; ]
+            <init> {
+            }
+            [ @file = "d:\Documents\Projetos\S16 Companion\garmin_teste_ble\bin\gen\006-B4169-00\source\Rez.mcgen"; @line = 334; @position = 18; @symbol_constdef = [filename,334,18,26]; @symbol_type<0> = [String,334,30,36]; ]
+            const filename as String = "C:\\Users\\Leandro Serra Acosta\\AppData\\Roaming\\Garmin\\ConnectIQ\\Devices\\edgeexplore2\\confirmation_icon__hint_completion.svg";
+            [ @file = "d:\Documents\Projetos\S16 Companion\garmin_teste_ble\bin\gen\006-B4169-00\source\Rez.mcgen"; @line = 335; @position = 18; @symbol_constdef = [disableTransparency,335,18,37]; @symbol_type<0> = [Boolean,335,41,48]; ]
+            const disableTransparency as Boolean = true;
+            [ @file = "d:\Documents\Projetos\S16 Companion\garmin_teste_ble\bin\gen\006-B4169-00\source\Rez.mcgen"; @line = 336; @position = 18; @symbol_constdef = [dithering,336,18,27]; @symbol_type<0> = [String,336,31,37]; ]
+            const dithering as String = "none";
+            [ @file = "d:\Documents\Projetos\S16 Companion\garmin_teste_ble\bin\gen\006-B4169-00\source\Rez.mcgen"; @line = 337; @position = 18; @symbol_constdef = [automaticPalette,337,18,34]; @symbol_type<0> = [Boolean,337,38,45]; ]
+            const automaticPalette as Boolean = true;
+        }
+        [ @file = "d:\Documents\Projetos\S16 Companion\garmin_teste_ble\bin\gen\006-B4169-00\source\Rez.mcgen"; @line = 340; @symbol_moduledef = [prompt_color_dark__title,340,15,39]; ]
+        module prompt_color_dark__title {
+            [ @file = "d:\Documents\Projetos\S16 Companion\garmin_teste_ble\bin\gen\006-B4169-00\source\Rez.mcgen"; @line = 340; ]
+            <init> {
+[ "d:\Documents\Projetos\S16 Companion\garmin_teste_ble\bin\gen\006-B4169-00\source\Rez.mcgen" 342 18 ]
+                symbol [ Graphics %tmp.29 342 31 39 ];
+                %tmp.29 = getm $.Toybox.Graphics;
+                symbol [ COLOR_TRANSPARENT %tmp.30 342 40 57 ];
+                %tmp.30 = getv %tmp.29 :COLOR_TRANSPARENT;
+                putv self :background %tmp.30;
+            }
+            [ @file = "d:\Documents\Projetos\S16 Companion\garmin_teste_ble\bin\gen\006-B4169-00\source\Rez.mcgen"; @line = 341; @position = 18; @symbol_constdef = [color,341,18,23]; @symbol_type<0> = [Number,341,27,33]; ]
+            const color as Number = 0xFFFFFF;
+            [ @file = "d:\Documents\Projetos\S16 Companion\garmin_teste_ble\bin\gen\006-B4169-00\source\Rez.mcgen"; @line = 342; @position = 18; @symbol_constdef = [background,342,18,28]; ]
+            const background;
+        }
+        [ @file = "d:\Documents\Projetos\S16 Companion\garmin_teste_ble\bin\gen\006-B4169-00\source\Rez.mcgen"; @line = 345; @symbol_moduledef = [system_icon_destructive__cancel,345,15,46]; ]
+        module system_icon_destructive__cancel {
+            [ @file = "d:\Documents\Projetos\S16 Companion\garmin_teste_ble\bin\gen\006-B4169-00\source\Rez.mcgen"; @line = 345; ]
+            <init> {
+            }
+            [ @file = "d:\Documents\Projetos\S16 Companion\garmin_teste_ble\bin\gen\006-B4169-00\source\Rez.mcgen"; @line = 346; @position = 18; @symbol_constdef = [filename,346,18,26]; @symbol_type<0> = [String,346,30,36]; ]
+            const filename as String = "C:\\Users\\Leandro Serra Acosta\\AppData\\Roaming\\Garmin\\ConnectIQ\\Devices\\edgeexplore2\\system_icon_destructive__cancel.svg";
+            [ @file = "d:\Documents\Projetos\S16 Companion\garmin_teste_ble\bin\gen\006-B4169-00\source\Rez.mcgen"; @line = 347; @position = 18; @symbol_constdef = [disableTransparency,347,18,37]; @symbol_type<0> = [Boolean,347,41,48]; ]
+            const disableTransparency as Boolean = true;
+            [ @file = "d:\Documents\Projetos\S16 Companion\garmin_teste_ble\bin\gen\006-B4169-00\source\Rez.mcgen"; @line = 348; @position = 18; @symbol_constdef = [dithering,348,18,27]; @symbol_type<0> = [String,348,31,37]; ]
+            const dithering as String = "none";
+            [ @file = "d:\Documents\Projetos\S16 Companion\garmin_teste_ble\bin\gen\006-B4169-00\source\Rez.mcgen"; @line = 349; @position = 18; @symbol_constdef = [automaticPalette,349,18,34]; @symbol_type<0> = [Boolean,349,38,45]; ]
+            const automaticPalette as Boolean = true;
+        }
+        [ @file = "d:\Documents\Projetos\S16 Companion\garmin_teste_ble\bin\gen\006-B4169-00\source\Rez.mcgen"; @line = 352; @symbol_moduledef = [system_icon_light__hint_button_right_bottom,352,15,58]; ]
+        module system_icon_light__hint_button_right_bottom {
+            [ @file = "d:\Documents\Projetos\S16 Companion\garmin_teste_ble\bin\gen\006-B4169-00\source\Rez.mcgen"; @line = 352; ]
+            <init> {
+            }
+            [ @file = "d:\Documents\Projetos\S16 Companion\garmin_teste_ble\bin\gen\006-B4169-00\source\Rez.mcgen"; @line = 353; @position = 18; @symbol_constdef = [exclude,353,18,25]; @symbol_type<0> = [Boolean,353,29,36]; ]
+            const exclude as Boolean = true;
+        }
+        [ @file = "d:\Documents\Projetos\S16 Companion\garmin_teste_ble\bin\gen\006-B4169-00\source\Rez.mcgen"; @line = 356; @symbol_moduledef = [prompt_loc__title,356,15,32]; ]
+        module prompt_loc__title {
+            [ @file = "d:\Documents\Projetos\S16 Companion\garmin_teste_ble\bin\gen\006-B4169-00\source\Rez.mcgen"; @line = 356; ]
+            <init> {
+            }
+            [ @file = "d:\Documents\Projetos\S16 Companion\garmin_teste_ble\bin\gen\006-B4169-00\source\Rez.mcgen"; @line = 357; @position = 18; @symbol_constdef = [exclude,357,18,25]; @symbol_type<0> = [Boolean,357,29,36]; ]
+            const exclude as Boolean = true;
+        }
+        [ @file = "d:\Documents\Projetos\S16 Companion\garmin_teste_ble\bin\gen\006-B4169-00\source\Rez.mcgen"; @line = 360; @symbol_moduledef = [confirmation_font_enhanced_readability__body,360,15,59]; ]
+        module confirmation_font_enhanced_readability__body {
+            [ @file = "d:\Documents\Projetos\S16 Companion\garmin_teste_ble\bin\gen\006-B4169-00\source\Rez.mcgen"; @line = 360; ]
+            <init> {
+            }
+            [ @file = "d:\Documents\Projetos\S16 Companion\garmin_teste_ble\bin\gen\006-B4169-00\source\Rez.mcgen"; @line = 361; @position = 18; @symbol_constdef = [exclude,361,18,25]; @symbol_type<0> = [Boolean,361,29,36]; ]
+            const exclude as Boolean = true;
+        }
+        [ @file = "d:\Documents\Projetos\S16 Companion\garmin_teste_ble\bin\gen\006-B4169-00\source\Rez.mcgen"; @line = 364; @symbol_moduledef = [prompt_color_light__title,364,15,40]; ]
+        module prompt_color_light__title {
+            [ @file = "d:\Documents\Projetos\S16 Companion\garmin_teste_ble\bin\gen\006-B4169-00\source\Rez.mcgen"; @line = 364; ]
+            <init> {
+[ "d:\Documents\Projetos\S16 Companion\garmin_teste_ble\bin\gen\006-B4169-00\source\Rez.mcgen" 366 18 ]
+                symbol [ Graphics %tmp.31 366 31 39 ];
+                %tmp.31 = getm $.Toybox.Graphics;
+                symbol [ COLOR_TRANSPARENT %tmp.32 366 40 57 ];
+                %tmp.32 = getv %tmp.31 :COLOR_TRANSPARENT;
+                putv self :background %tmp.32;
+            }
+            [ @file = "d:\Documents\Projetos\S16 Companion\garmin_teste_ble\bin\gen\006-B4169-00\source\Rez.mcgen"; @line = 365; @position = 18; @symbol_constdef = [color,365,18,23]; @symbol_type<0> = [Number,365,27,33]; ]
+            const color as Number = 0x000000;
+            [ @file = "d:\Documents\Projetos\S16 Companion\garmin_teste_ble\bin\gen\006-B4169-00\source\Rez.mcgen"; @line = 366; @position = 18; @symbol_constdef = [background,366,18,28]; ]
+            const background;
+        }
+        [ @file = "d:\Documents\Projetos\S16 Companion\garmin_teste_ble\bin\gen\006-B4169-00\source\Rez.mcgen"; @line = 369; @symbol_moduledef = [system_icon_dark__hint_button_right_top,369,15,54]; ]
+        module system_icon_dark__hint_button_right_top {
+            [ @file = "d:\Documents\Projetos\S16 Companion\garmin_teste_ble\bin\gen\006-B4169-00\source\Rez.mcgen"; @line = 369; ]
+            <init> {
+            }
+            [ @file = "d:\Documents\Projetos\S16 Companion\garmin_teste_ble\bin\gen\006-B4169-00\source\Rez.mcgen"; @line = 370; @position = 18; @symbol_constdef = [exclude,370,18,25]; @symbol_type<0> = [Boolean,370,29,36]; ]
+            const exclude as Boolean = true;
+        }
+        [ @file = "d:\Documents\Projetos\S16 Companion\garmin_teste_ble\bin\gen\006-B4169-00\source\Rez.mcgen"; @line = 373; @symbol_moduledef = [system_icon_dark__hint_button_left_middle,373,15,56]; ]
+        module system_icon_dark__hint_button_left_middle {
+            [ @file = "d:\Documents\Projetos\S16 Companion\garmin_teste_ble\bin\gen\006-B4169-00\source\Rez.mcgen"; @line = 373; ]
+            <init> {
+            }
+            [ @file = "d:\Documents\Projetos\S16 Companion\garmin_teste_ble\bin\gen\006-B4169-00\source\Rez.mcgen"; @line = 374; @position = 18; @symbol_constdef = [exclude,374,18,25]; @symbol_type<0> = [Boolean,374,29,36]; ]
+            const exclude as Boolean = true;
+        }
+        [ @file = "d:\Documents\Projetos\S16 Companion\garmin_teste_ble\bin\gen\006-B4169-00\source\Rez.mcgen"; @line = 377; @symbol_moduledef = [confirmation_icon_dark__hint_keep,377,15,48]; ]
+        module confirmation_icon_dark__hint_keep {
+            [ @file = "d:\Documents\Projetos\S16 Companion\garmin_teste_ble\bin\gen\006-B4169-00\source\Rez.mcgen"; @line = 377; ]
+            <init> {
+            }
+            [ @file = "d:\Documents\Projetos\S16 Companion\garmin_teste_ble\bin\gen\006-B4169-00\source\Rez.mcgen"; @line = 378; @position = 18; @symbol_constdef = [filename,378,18,26]; @symbol_type<0> = [String,378,30,36]; ]
+            const filename as String = "C:\\Users\\Leandro Serra Acosta\\AppData\\Roaming\\Garmin\\ConnectIQ\\Devices\\edgeexplore2\\confirmation_icon__hint_keep.svg";
+            [ @file = "d:\Documents\Projetos\S16 Companion\garmin_teste_ble\bin\gen\006-B4169-00\source\Rez.mcgen"; @line = 379; @position = 18; @symbol_constdef = [disableTransparency,379,18,37]; @symbol_type<0> = [Boolean,379,41,48]; ]
+            const disableTransparency as Boolean = false;
+            [ @file = "d:\Documents\Projetos\S16 Companion\garmin_teste_ble\bin\gen\006-B4169-00\source\Rez.mcgen"; @line = 380; @position = 18; @symbol_constdef = [dithering,380,18,27]; @symbol_type<0> = [String,380,31,37]; ]
+            const dithering as String = "none";
+            [ @file = "d:\Documents\Projetos\S16 Companion\garmin_teste_ble\bin\gen\006-B4169-00\source\Rez.mcgen"; @line = 381; @position = 18; @symbol_constdef = [automaticPalette,381,18,34]; @symbol_type<0> = [Boolean,381,38,45]; ]
+            const automaticPalette as Boolean = true;
+        }
+        [ @file = "d:\Documents\Projetos\S16 Companion\garmin_teste_ble\bin\gen\006-B4169-00\source\Rez.mcgen"; @line = 384; @symbol_moduledef = [system_icon_light__cancel,384,15,40]; ]
+        module system_icon_light__cancel {
+            [ @file = "d:\Documents\Projetos\S16 Companion\garmin_teste_ble\bin\gen\006-B4169-00\source\Rez.mcgen"; @line = 384; ]
+            <init> {
+            }
+            [ @file = "d:\Documents\Projetos\S16 Companion\garmin_teste_ble\bin\gen\006-B4169-00\source\Rez.mcgen"; @line = 385; @position = 18; @symbol_constdef = [filename,385,18,26]; @symbol_type<0> = [String,385,30,36]; ]
+            const filename as String = "C:\\Users\\Leandro Serra Acosta\\AppData\\Roaming\\Garmin\\ConnectIQ\\Devices\\edgeexplore2\\system_icon_light__cancel.svg";
+            [ @file = "d:\Documents\Projetos\S16 Companion\garmin_teste_ble\bin\gen\006-B4169-00\source\Rez.mcgen"; @line = 386; @position = 18; @symbol_constdef = [disableTransparency,386,18,37]; @symbol_type<0> = [Boolean,386,41,48]; ]
+            const disableTransparency as Boolean = true;
+            [ @file = "d:\Documents\Projetos\S16 Companion\garmin_teste_ble\bin\gen\006-B4169-00\source\Rez.mcgen"; @line = 387; @position = 18; @symbol_constdef = [dithering,387,18,27]; @symbol_type<0> = [String,387,31,37]; ]
+            const dithering as String = "none";
+            [ @file = "d:\Documents\Projetos\S16 Companion\garmin_teste_ble\bin\gen\006-B4169-00\source\Rez.mcgen"; @line = 388; @position = 18; @symbol_constdef = [automaticPalette,388,18,34]; @symbol_type<0> = [Boolean,388,38,45]; ]
+            const automaticPalette as Boolean = true;
+        }
+        [ @file = "d:\Documents\Projetos\S16 Companion\garmin_teste_ble\bin\gen\006-B4169-00\source\Rez.mcgen"; @line = 391; @symbol_moduledef = [confirmation_icon_light__hint_reject,391,15,51]; ]
+        module confirmation_icon_light__hint_reject {
+            [ @file = "d:\Documents\Projetos\S16 Companion\garmin_teste_ble\bin\gen\006-B4169-00\source\Rez.mcgen"; @line = 391; ]
+            <init> {
+            }
+            [ @file = "d:\Documents\Projetos\S16 Companion\garmin_teste_ble\bin\gen\006-B4169-00\source\Rez.mcgen"; @line = 392; @position = 18; @symbol_constdef = [filename,392,18,26]; @symbol_type<0> = [String,392,30,36]; ]
+            const filename as String = "C:\\Users\\Leandro Serra Acosta\\AppData\\Roaming\\Garmin\\ConnectIQ\\Devices\\edgeexplore2\\confirmation_icon__hint_reject.svg";
+            [ @file = "d:\Documents\Projetos\S16 Companion\garmin_teste_ble\bin\gen\006-B4169-00\source\Rez.mcgen"; @line = 393; @position = 18; @symbol_constdef = [disableTransparency,393,18,37]; @symbol_type<0> = [Boolean,393,41,48]; ]
+            const disableTransparency as Boolean = true;
+            [ @file = "d:\Documents\Projetos\S16 Companion\garmin_teste_ble\bin\gen\006-B4169-00\source\Rez.mcgen"; @line = 394; @position = 18; @symbol_constdef = [dithering,394,18,27]; @symbol_type<0> = [String,394,31,37]; ]
+            const dithering as String = "none";
+            [ @file = "d:\Documents\Projetos\S16 Companion\garmin_teste_ble\bin\gen\006-B4169-00\source\Rez.mcgen"; @line = 395; @position = 18; @symbol_constdef = [automaticPalette,395,18,34]; @symbol_type<0> = [Boolean,395,38,45]; ]
+            const automaticPalette as Boolean = true;
+        }
+        [ @file = "d:\Documents\Projetos\S16 Companion\garmin_teste_ble\bin\gen\006-B4169-00\source\Rez.mcgen"; @line = 398; @symbol_moduledef = [system_icon_light__about,398,15,39]; ]
+        module system_icon_light__about {
+            [ @file = "d:\Documents\Projetos\S16 Companion\garmin_teste_ble\bin\gen\006-B4169-00\source\Rez.mcgen"; @line = 398; ]
+            <init> {
+            }
+            [ @file = "d:\Documents\Projetos\S16 Companion\garmin_teste_ble\bin\gen\006-B4169-00\source\Rez.mcgen"; @line = 399; @position = 18; @symbol_constdef = [filename,399,18,26]; @symbol_type<0> = [String,399,30,36]; ]
+            const filename as String = "C:\\Users\\Leandro Serra Acosta\\AppData\\Roaming\\Garmin\\ConnectIQ\\Devices\\edgeexplore2\\system_icon_light__about.svg";
+            [ @file = "d:\Documents\Projetos\S16 Companion\garmin_teste_ble\bin\gen\006-B4169-00\source\Rez.mcgen"; @line = 400; @position = 18; @symbol_constdef = [disableTransparency,400,18,37]; @symbol_type<0> = [Boolean,400,41,48]; ]
+            const disableTransparency as Boolean = true;
+            [ @file = "d:\Documents\Projetos\S16 Companion\garmin_teste_ble\bin\gen\006-B4169-00\source\Rez.mcgen"; @line = 401; @position = 18; @symbol_constdef = [dithering,401,18,27]; @symbol_type<0> = [String,401,31,37]; ]
+            const dithering as String = "none";
+            [ @file = "d:\Documents\Projetos\S16 Companion\garmin_teste_ble\bin\gen\006-B4169-00\source\Rez.mcgen"; @line = 402; @position = 18; @symbol_constdef = [automaticPalette,402,18,34]; @symbol_type<0> = [Boolean,402,38,45]; ]
+            const automaticPalette as Boolean = true;
+        }
+        [ @file = "d:\Documents\Projetos\S16 Companion\garmin_teste_ble\bin\gen\006-B4169-00\source\Rez.mcgen"; @line = 405; @symbol_moduledef = [system_size__toast_icon,405,15,38]; ]
+        module system_size__toast_icon {
+            [ @file = "d:\Documents\Projetos\S16 Companion\garmin_teste_ble\bin\gen\006-B4169-00\source\Rez.mcgen"; @line = 405; ]
+            <init> {
+            }
+            [ @file = "d:\Documents\Projetos\S16 Companion\garmin_teste_ble\bin\gen\006-B4169-00\source\Rez.mcgen"; @line = 406; @position = 18; @symbol_constdef = [scaleX,406,18,24]; @symbol_type<0> = [Number,406,28,34]; ]
+            const scaleX as Number = 32;
+            [ @file = "d:\Documents\Projetos\S16 Companion\garmin_teste_ble\bin\gen\006-B4169-00\source\Rez.mcgen"; @line = 407; @position = 18; @symbol_constdef = [scaleY,407,18,24]; @symbol_type<0> = [Number,407,28,34]; ]
+            const scaleY as Number = 32;
+            [ @file = "d:\Documents\Projetos\S16 Companion\garmin_teste_ble\bin\gen\006-B4169-00\source\Rez.mcgen"; @line = 408; @position = 18; @symbol_constdef = [scaleRelativeTo,408,18,33]; @symbol_type<0> = [String,408,37,43]; ]
+            const scaleRelativeTo as String = "screen";
+        }
+        [ @file = "d:\Documents\Projetos\S16 Companion\garmin_teste_ble\bin\gen\006-B4169-00\source\Rez.mcgen"; @line = 411; @symbol_moduledef = [system_icon_dark__hint_button_right_middle,411,15,57]; ]
+        module system_icon_dark__hint_button_right_middle {
+            [ @file = "d:\Documents\Projetos\S16 Companion\garmin_teste_ble\bin\gen\006-B4169-00\source\Rez.mcgen"; @line = 411; ]
+            <init> {
+            }
+            [ @file = "d:\Documents\Projetos\S16 Companion\garmin_teste_ble\bin\gen\006-B4169-00\source\Rez.mcgen"; @line = 412; @position = 18; @symbol_constdef = [exclude,412,18,25]; @symbol_type<0> = [Boolean,412,29,36]; ]
+            const exclude as Boolean = true;
+        }
+        [ @file = "d:\Documents\Projetos\S16 Companion\garmin_teste_ble\bin\gen\006-B4169-00\source\Rez.mcgen"; @line = 415; @symbol_moduledef = [confirmation_icon__hint_reject,415,15,45]; ]
+        module confirmation_icon__hint_reject {
+            [ @file = "d:\Documents\Projetos\S16 Companion\garmin_teste_ble\bin\gen\006-B4169-00\source\Rez.mcgen"; @line = 415; ]
+            <init> {
+            }
+            [ @file = "d:\Documents\Projetos\S16 Companion\garmin_teste_ble\bin\gen\006-B4169-00\source\Rez.mcgen"; @line = 416; @position = 18; @symbol_constdef = [filename,416,18,26]; @symbol_type<0> = [String,416,30,36]; ]
+            const filename as String = "C:\\Users\\Leandro Serra Acosta\\AppData\\Roaming\\Garmin\\ConnectIQ\\Devices\\edgeexplore2\\confirmation_icon__hint_reject.svg";
+            [ @file = "d:\Documents\Projetos\S16 Companion\garmin_teste_ble\bin\gen\006-B4169-00\source\Rez.mcgen"; @line = 417; @position = 18; @symbol_constdef = [disableTransparency,417,18,37]; @symbol_type<0> = [Boolean,417,41,48]; ]
+            const disableTransparency as Boolean = true;
+            [ @file = "d:\Documents\Projetos\S16 Companion\garmin_teste_ble\bin\gen\006-B4169-00\source\Rez.mcgen"; @line = 418; @position = 18; @symbol_constdef = [dithering,418,18,27]; @symbol_type<0> = [String,418,31,37]; ]
+            const dithering as String = "none";
+            [ @file = "d:\Documents\Projetos\S16 Companion\garmin_teste_ble\bin\gen\006-B4169-00\source\Rez.mcgen"; @line = 419; @position = 18; @symbol_constdef = [automaticPalette,419,18,34]; @symbol_type<0> = [Boolean,419,38,45]; ]
+            const automaticPalette as Boolean = true;
+        }
+        [ @file = "d:\Documents\Projetos\S16 Companion\garmin_teste_ble\bin\gen\006-B4169-00\source\Rez.mcgen"; @line = 422; @symbol_moduledef = [system_icon_light__hint_action_menu,422,15,50]; ]
+        module system_icon_light__hint_action_menu {
+            [ @file = "d:\Documents\Projetos\S16 Companion\garmin_teste_ble\bin\gen\006-B4169-00\source\Rez.mcgen"; @line = 422; ]
+            <init> {
+            }
+            [ @file = "d:\Documents\Projetos\S16 Companion\garmin_teste_ble\bin\gen\006-B4169-00\source\Rez.mcgen"; @line = 423; @position = 18; @symbol_constdef = [exclude,423,18,25]; @symbol_type<0> = [Boolean,423,29,36]; ]
+            const exclude as Boolean = true;
+        }
+        [ @file = "d:\Documents\Projetos\S16 Companion\garmin_teste_ble\bin\gen\006-B4169-00\source\Rez.mcgen"; @line = 426; @symbol_moduledef = [system_icon_light__hint_button_right_middle,426,15,58]; ]
+        module system_icon_light__hint_button_right_middle {
+            [ @file = "d:\Documents\Projetos\S16 Companion\garmin_teste_ble\bin\gen\006-B4169-00\source\Rez.mcgen"; @line = 426; ]
+            <init> {
+            }
+            [ @file = "d:\Documents\Projetos\S16 Companion\garmin_teste_ble\bin\gen\006-B4169-00\source\Rez.mcgen"; @line = 427; @position = 18; @symbol_constdef = [exclude,427,18,25]; @symbol_type<0> = [Boolean,427,29,36]; ]
+            const exclude as Boolean = true;
+        }
+        [ @file = "d:\Documents\Projetos\S16 Companion\garmin_teste_ble\bin\gen\006-B4169-00\source\Rez.mcgen"; @line = 430; @symbol_moduledef = [system_icon_destructive__hint_button_right_middle,430,15,64]; ]
+        module system_icon_destructive__hint_button_right_middle {
+            [ @file = "d:\Documents\Projetos\S16 Companion\garmin_teste_ble\bin\gen\006-B4169-00\source\Rez.mcgen"; @line = 430; ]
+            <init> {
+            }
+            [ @file = "d:\Documents\Projetos\S16 Companion\garmin_teste_ble\bin\gen\006-B4169-00\source\Rez.mcgen"; @line = 431; @position = 18; @symbol_constdef = [exclude,431,18,25]; @symbol_type<0> = [Boolean,431,29,36]; ]
+            const exclude as Boolean = true;
+        }
+        [ @file = "d:\Documents\Projetos\S16 Companion\garmin_teste_ble\bin\gen\006-B4169-00\source\Rez.mcgen"; @line = 434; @symbol_moduledef = [confirmation_loc__hint_reject,434,15,44]; ]
+        module confirmation_loc__hint_reject {
+            [ @file = "d:\Documents\Projetos\S16 Companion\garmin_teste_ble\bin\gen\006-B4169-00\source\Rez.mcgen"; @line = 434; ]
+            <init> {
+            }
+            [ @file = "d:\Documents\Projetos\S16 Companion\garmin_teste_ble\bin\gen\006-B4169-00\source\Rez.mcgen"; @line = 435; @position = 18; @symbol_constdef = [x,435,18,19]; @symbol_type<0> = [Number,435,23,29]; ]
+            const x as Number = 54;
+            [ @file = "d:\Documents\Projetos\S16 Companion\garmin_teste_ble\bin\gen\006-B4169-00\source\Rez.mcgen"; @line = 436; @position = 18; @symbol_constdef = [y,436,18,19]; @symbol_type<0> = [Number,436,23,29]; ]
+            const y as Number = 317;
+            [ @file = "d:\Documents\Projetos\S16 Companion\garmin_teste_ble\bin\gen\006-B4169-00\source\Rez.mcgen"; @line = 437; @position = 18; @symbol_constdef = [horizontalJustification,437,18,41]; @symbol_type<0> = [String,437,45,51]; ]
+            const horizontalJustification as String = "center";
+            [ @file = "d:\Documents\Projetos\S16 Companion\garmin_teste_ble\bin\gen\006-B4169-00\source\Rez.mcgen"; @line = 438; @position = 18; @symbol_constdef = [verticalJustification,438,18,39]; @symbol_type<0> = [String,438,43,49]; ]
+            const verticalJustification as String = "center";
+        }
+        [ @file = "d:\Documents\Projetos\S16 Companion\garmin_teste_ble\bin\gen\006-B4169-00\source\Rez.mcgen"; @line = 441; @symbol_moduledef = [confirmation_icon_dark__hint_delete,441,15,50]; ]
+        module confirmation_icon_dark__hint_delete {
+            [ @file = "d:\Documents\Projetos\S16 Companion\garmin_teste_ble\bin\gen\006-B4169-00\source\Rez.mcgen"; @line = 441; ]
+            <init> {
+            }
+            [ @file = "d:\Documents\Projetos\S16 Companion\garmin_teste_ble\bin\gen\006-B4169-00\source\Rez.mcgen"; @line = 442; @position = 18; @symbol_constdef = [filename,442,18,26]; @symbol_type<0> = [String,442,30,36]; ]
+            const filename as String = "C:\\Users\\Leandro Serra Acosta\\AppData\\Roaming\\Garmin\\ConnectIQ\\Devices\\edgeexplore2\\system_icon_dark__discard.svg";
+            [ @file = "d:\Documents\Projetos\S16 Companion\garmin_teste_ble\bin\gen\006-B4169-00\source\Rez.mcgen"; @line = 443; @position = 18; @symbol_constdef = [disableTransparency,443,18,37]; @symbol_type<0> = [Boolean,443,41,48]; ]
+            const disableTransparency as Boolean = true;
+            [ @file = "d:\Documents\Projetos\S16 Companion\garmin_teste_ble\bin\gen\006-B4169-00\source\Rez.mcgen"; @line = 444; @position = 18; @symbol_constdef = [dithering,444,18,27]; @symbol_type<0> = [String,444,31,37]; ]
+            const dithering as String = "none";
+            [ @file = "d:\Documents\Projetos\S16 Companion\garmin_teste_ble\bin\gen\006-B4169-00\source\Rez.mcgen"; @line = 445; @position = 18; @symbol_constdef = [automaticPalette,445,18,34]; @symbol_type<0> = [Boolean,445,38,45]; ]
+            const automaticPalette as Boolean = true;
+        }
+        [ @file = "d:\Documents\Projetos\S16 Companion\garmin_teste_ble\bin\gen\006-B4169-00\source\Rez.mcgen"; @line = 448; @symbol_moduledef = [activity_color_dark__background,448,15,46]; ]
+        module activity_color_dark__background {
+            [ @file = "d:\Documents\Projetos\S16 Companion\garmin_teste_ble\bin\gen\006-B4169-00\source\Rez.mcgen"; @line = 448; ]
+            <init> {
+            }
+            [ @file = "d:\Documents\Projetos\S16 Companion\garmin_teste_ble\bin\gen\006-B4169-00\source\Rez.mcgen"; @line = 449; @position = 18; @symbol_constdef = [color,449,18,23]; @symbol_type<0> = [Number,449,27,33]; ]
+            const color as Number = 0x000000;
+            [ @file = "d:\Documents\Projetos\S16 Companion\garmin_teste_ble\bin\gen\006-B4169-00\source\Rez.mcgen"; @line = 450; @position = 18; @symbol_constdef = [background,450,18,28]; @symbol_type<0> = [Number,450,32,38]; ]
+            const background as Number = 0x000000;
+        }
+        [ @file = "d:\Documents\Projetos\S16 Companion\garmin_teste_ble\bin\gen\006-B4169-00\source\Rez.mcgen"; @line = 453; @symbol_moduledef = [system_icon_light__hint_button_left_bottom,453,15,57]; ]
+        module system_icon_light__hint_button_left_bottom {
+            [ @file = "d:\Documents\Projetos\S16 Companion\garmin_teste_ble\bin\gen\006-B4169-00\source\Rez.mcgen"; @line = 453; ]
+            <init> {
+            }
+            [ @file = "d:\Documents\Projetos\S16 Companion\garmin_teste_ble\bin\gen\006-B4169-00\source\Rez.mcgen"; @line = 454; @position = 18; @symbol_constdef = [exclude,454,18,25]; @symbol_type<0> = [Boolean,454,29,36]; ]
+            const exclude as Boolean = true;
+        }
+        [ @file = "d:\Documents\Projetos\S16 Companion\garmin_teste_ble\bin\gen\006-B4169-00\source\Rez.mcgen"; @line = 457; @symbol_moduledef = [system_icon_positive__hint_button_left_middle,457,15,60]; ]
+        module system_icon_positive__hint_button_left_middle {
+            [ @file = "d:\Documents\Projetos\S16 Companion\garmin_teste_ble\bin\gen\006-B4169-00\source\Rez.mcgen"; @line = 457; ]
+            <init> {
+            }
+            [ @file = "d:\Documents\Projetos\S16 Companion\garmin_teste_ble\bin\gen\006-B4169-00\source\Rez.mcgen"; @line = 458; @position = 18; @symbol_constdef = [exclude,458,18,25]; @symbol_type<0> = [Boolean,458,29,36]; ]
+            const exclude as Boolean = true;
+        }
+        [ @file = "d:\Documents\Projetos\S16 Companion\garmin_teste_ble\bin\gen\006-B4169-00\source\Rez.mcgen"; @line = 461; @symbol_moduledef = [system_size__menu_icon,461,15,37]; ]
+        module system_size__menu_icon {
+            [ @file = "d:\Documents\Projetos\S16 Companion\garmin_teste_ble\bin\gen\006-B4169-00\source\Rez.mcgen"; @line = 461; ]
+            <init> {
+            }
+            [ @file = "d:\Documents\Projetos\S16 Companion\garmin_teste_ble\bin\gen\006-B4169-00\source\Rez.mcgen"; @line = 462; @position = 18; @symbol_constdef = [scaleX,462,18,24]; @symbol_type<0> = [Number,462,28,34]; ]
+            const scaleX as Number = 36;
+            [ @file = "d:\Documents\Projetos\S16 Companion\garmin_teste_ble\bin\gen\006-B4169-00\source\Rez.mcgen"; @line = 463; @position = 18; @symbol_constdef = [scaleY,463,18,24]; @symbol_type<0> = [Number,463,28,34]; ]
+            const scaleY as Number = 36;
+            [ @file = "d:\Documents\Projetos\S16 Companion\garmin_teste_ble\bin\gen\006-B4169-00\source\Rez.mcgen"; @line = 464; @position = 18; @symbol_constdef = [scaleRelativeTo,464,18,33]; @symbol_type<0> = [String,464,37,43]; ]
+            const scaleRelativeTo as String = "screen";
+        }
+        [ @file = "d:\Documents\Projetos\S16 Companion\garmin_teste_ble\bin\gen\006-B4169-00\source\Rez.mcgen"; @line = 467; @symbol_moduledef = [system_icon_destructive__warning,467,15,47]; ]
+        module system_icon_destructive__warning {
+            [ @file = "d:\Documents\Projetos\S16 Companion\garmin_teste_ble\bin\gen\006-B4169-00\source\Rez.mcgen"; @line = 467; ]
+            <init> {
+            }
+            [ @file = "d:\Documents\Projetos\S16 Companion\garmin_teste_ble\bin\gen\006-B4169-00\source\Rez.mcgen"; @line = 468; @position = 18; @symbol_constdef = [filename,468,18,26]; @symbol_type<0> = [String,468,30,36]; ]
+            const filename as String = "C:\\Users\\Leandro Serra Acosta\\AppData\\Roaming\\Garmin\\ConnectIQ\\Devices\\edgeexplore2\\system_icon_destructive__warning.svg";
+            [ @file = "d:\Documents\Projetos\S16 Companion\garmin_teste_ble\bin\gen\006-B4169-00\source\Rez.mcgen"; @line = 469; @position = 18; @symbol_constdef = [disableTransparency,469,18,37]; @symbol_type<0> = [Boolean,469,41,48]; ]
+            const disableTransparency as Boolean = true;
+            [ @file = "d:\Documents\Projetos\S16 Companion\garmin_teste_ble\bin\gen\006-B4169-00\source\Rez.mcgen"; @line = 470; @position = 18; @symbol_constdef = [dithering,470,18,27]; @symbol_type<0> = [String,470,31,37]; ]
+            const dithering as String = "none";
+            [ @file = "d:\Documents\Projetos\S16 Companion\garmin_teste_ble\bin\gen\006-B4169-00\source\Rez.mcgen"; @line = 471; @position = 18; @symbol_constdef = [automaticPalette,471,18,34]; @symbol_type<0> = [Boolean,471,38,45]; ]
+            const automaticPalette as Boolean = true;
+        }
+        [ @file = "d:\Documents\Projetos\S16 Companion\garmin_teste_ble\bin\gen\006-B4169-00\source\Rez.mcgen"; @line = 474; @symbol_moduledef = [system_loc__hint_button_right_middle,474,15,51]; ]
+        module system_loc__hint_button_right_middle {
+            [ @file = "d:\Documents\Projetos\S16 Companion\garmin_teste_ble\bin\gen\006-B4169-00\source\Rez.mcgen"; @line = 474; ]
+            <init> {
+            }
+            [ @file = "d:\Documents\Projetos\S16 Companion\garmin_teste_ble\bin\gen\006-B4169-00\source\Rez.mcgen"; @line = 475; @position = 18; @symbol_constdef = [exclude,475,18,25]; @symbol_type<0> = [Boolean,475,29,36]; ]
+            const exclude as Boolean = true;
+        }
+        [ @file = "d:\Documents\Projetos\S16 Companion\garmin_teste_ble\bin\gen\006-B4169-00\source\Rez.mcgen"; @line = 478; @symbol_moduledef = [system_icon_dark__cancel,478,15,39]; ]
+        module system_icon_dark__cancel {
+            [ @file = "d:\Documents\Projetos\S16 Companion\garmin_teste_ble\bin\gen\006-B4169-00\source\Rez.mcgen"; @line = 478; ]
+            <init> {
+            }
+            [ @file = "d:\Documents\Projetos\S16 Companion\garmin_teste_ble\bin\gen\006-B4169-00\source\Rez.mcgen"; @line = 479; @position = 18; @symbol_constdef = [filename,479,18,26]; @symbol_type<0> = [String,479,30,36]; ]
+            const filename as String = "C:\\Users\\Leandro Serra Acosta\\AppData\\Roaming\\Garmin\\ConnectIQ\\Devices\\edgeexplore2\\system_icon_dark__cancel.svg";
+            [ @file = "d:\Documents\Projetos\S16 Companion\garmin_teste_ble\bin\gen\006-B4169-00\source\Rez.mcgen"; @line = 480; @position = 18; @symbol_constdef = [disableTransparency,480,18,37]; @symbol_type<0> = [Boolean,480,41,48]; ]
+            const disableTransparency as Boolean = true;
+            [ @file = "d:\Documents\Projetos\S16 Companion\garmin_teste_ble\bin\gen\006-B4169-00\source\Rez.mcgen"; @line = 481; @position = 18; @symbol_constdef = [dithering,481,18,27]; @symbol_type<0> = [String,481,31,37]; ]
+            const dithering as String = "none";
+            [ @file = "d:\Documents\Projetos\S16 Companion\garmin_teste_ble\bin\gen\006-B4169-00\source\Rez.mcgen"; @line = 482; @position = 18; @symbol_constdef = [automaticPalette,482,18,34]; @symbol_type<0> = [Boolean,482,38,45]; ]
+            const automaticPalette as Boolean = true;
+        }
+        [ @file = "d:\Documents\Projetos\S16 Companion\garmin_teste_ble\bin\gen\006-B4169-00\source\Rez.mcgen"; @line = 485; @symbol_moduledef = [prompt_size__body_with_title,485,15,43]; ]
+        module prompt_size__body_with_title {
+            [ @file = "d:\Documents\Projetos\S16 Companion\garmin_teste_ble\bin\gen\006-B4169-00\source\Rez.mcgen"; @line = 485; ]
+            <init> {
+            }
+            [ @file = "d:\Documents\Projetos\S16 Companion\garmin_teste_ble\bin\gen\006-B4169-00\source\Rez.mcgen"; @line = 486; @position = 18; @symbol_constdef = [width,486,18,23]; @symbol_type<0> = [Number,486,27,33]; ]
+            const width as Number = 206;
+            [ @file = "d:\Documents\Projetos\S16 Companion\garmin_teste_ble\bin\gen\006-B4169-00\source\Rez.mcgen"; @line = 487; @position = 18; @symbol_constdef = [height,487,18,24]; @symbol_type<0> = [Number,487,28,34]; ]
+            const height as Number = 158;
+        }
+        [ @file = "d:\Documents\Projetos\S16 Companion\garmin_teste_ble\bin\gen\006-B4169-00\source\Rez.mcgen"; @line = 490; @symbol_moduledef = [system_loc__hint_button_right_top,490,15,48]; ]
+        module system_loc__hint_button_right_top {
+            [ @file = "d:\Documents\Projetos\S16 Companion\garmin_teste_ble\bin\gen\006-B4169-00\source\Rez.mcgen"; @line = 490; ]
+            <init> {
+            }
+            [ @file = "d:\Documents\Projetos\S16 Companion\garmin_teste_ble\bin\gen\006-B4169-00\source\Rez.mcgen"; @line = 491; @position = 18; @symbol_constdef = [exclude,491,18,25]; @symbol_type<0> = [Boolean,491,29,36]; ]
+            const exclude as Boolean = true;
+        }
+        [ @file = "d:\Documents\Projetos\S16 Companion\garmin_teste_ble\bin\gen\006-B4169-00\source\Rez.mcgen"; @line = 494; @symbol_moduledef = [system_color_light__text,494,15,39]; ]
+        module system_color_light__text {
+            [ @file = "d:\Documents\Projetos\S16 Companion\garmin_teste_ble\bin\gen\006-B4169-00\source\Rez.mcgen"; @line = 494; ]
+            <init> {
+[ "d:\Documents\Projetos\S16 Companion\garmin_teste_ble\bin\gen\006-B4169-00\source\Rez.mcgen" 496 18 ]
+                symbol [ Graphics %tmp.33 496 31 39 ];
+                %tmp.33 = getm $.Toybox.Graphics;
+                symbol [ COLOR_TRANSPARENT %tmp.34 496 40 57 ];
+                %tmp.34 = getv %tmp.33 :COLOR_TRANSPARENT;
+                putv self :background %tmp.34;
+            }
+            [ @file = "d:\Documents\Projetos\S16 Companion\garmin_teste_ble\bin\gen\006-B4169-00\source\Rez.mcgen"; @line = 495; @position = 18; @symbol_constdef = [color,495,18,23]; @symbol_type<0> = [Number,495,27,33]; ]
+            const color as Number = 0x000000;
+            [ @file = "d:\Documents\Projetos\S16 Companion\garmin_teste_ble\bin\gen\006-B4169-00\source\Rez.mcgen"; @line = 496; @position = 18; @symbol_constdef = [background,496,18,28]; ]
+            const background;
+        }
+        [ @file = "d:\Documents\Projetos\S16 Companion\garmin_teste_ble\bin\gen\006-B4169-00\source\Rez.mcgen"; @line = 499; @symbol_moduledef = [system_icon_light__check,499,15,39]; ]
+        module system_icon_light__check {
+            [ @file = "d:\Documents\Projetos\S16 Companion\garmin_teste_ble\bin\gen\006-B4169-00\source\Rez.mcgen"; @line = 499; ]
+            <init> {
+            }
+            [ @file = "d:\Documents\Projetos\S16 Companion\garmin_teste_ble\bin\gen\006-B4169-00\source\Rez.mcgen"; @line = 500; @position = 18; @symbol_constdef = [filename,500,18,26]; @symbol_type<0> = [String,500,30,36]; ]
+            const filename as String = "C:\\Users\\Leandro Serra Acosta\\AppData\\Roaming\\Garmin\\ConnectIQ\\Devices\\edgeexplore2\\system_icon_light__check.svg";
+            [ @file = "d:\Documents\Projetos\S16 Companion\garmin_teste_ble\bin\gen\006-B4169-00\source\Rez.mcgen"; @line = 501; @position = 18; @symbol_constdef = [disableTransparency,501,18,37]; @symbol_type<0> = [Boolean,501,41,48]; ]
+            const disableTransparency as Boolean = true;
+            [ @file = "d:\Documents\Projetos\S16 Companion\garmin_teste_ble\bin\gen\006-B4169-00\source\Rez.mcgen"; @line = 502; @position = 18; @symbol_constdef = [dithering,502,18,27]; @symbol_type<0> = [String,502,31,37]; ]
+            const dithering as String = "none";
+            [ @file = "d:\Documents\Projetos\S16 Companion\garmin_teste_ble\bin\gen\006-B4169-00\source\Rez.mcgen"; @line = 503; @position = 18; @symbol_constdef = [automaticPalette,503,18,34]; @symbol_type<0> = [Boolean,503,38,45]; ]
+            const automaticPalette as Boolean = true;
+        }
+        [ @file = "d:\Documents\Projetos\S16 Companion\garmin_teste_ble\bin\gen\006-B4169-00\source\Rez.mcgen"; @line = 506; @symbol_moduledef = [confirmation_input__reject,506,15,41]; ]
+        module confirmation_input__reject {
+            [ @file = "d:\Documents\Projetos\S16 Companion\garmin_teste_ble\bin\gen\006-B4169-00\source\Rez.mcgen"; @line = 506; ]
+            <init> {
+            }
+            [ @file = "d:\Documents\Projetos\S16 Companion\garmin_teste_ble\bin\gen\006-B4169-00\source\Rez.mcgen"; @line = 507; @position = 18; @symbol_constdef = [y1,507,18,20]; @symbol_type<0> = [Number,507,24,30]; ]
+            const y1 as Number = 317;
+            [ @file = "d:\Documents\Projetos\S16 Companion\garmin_teste_ble\bin\gen\006-B4169-00\source\Rez.mcgen"; @line = 508; @position = 18; @symbol_constdef = [x1,508,18,20]; @symbol_type<0> = [Number,508,24,30]; ]
+            const x1 as Number = 54;
+            [ @file = "d:\Documents\Projetos\S16 Companion\garmin_teste_ble\bin\gen\006-B4169-00\source\Rez.mcgen"; @line = 509; @position = 18; @symbol_constdef = [y2,509,18,20]; @symbol_type<0> = [Number,509,24,30]; ]
+            const y2 as Number = 345;
+            [ @file = "d:\Documents\Projetos\S16 Companion\garmin_teste_ble\bin\gen\006-B4169-00\source\Rez.mcgen"; @line = 510; @position = 18; @symbol_constdef = [x2,510,18,20]; @symbol_type<0> = [Number,510,24,30]; ]
+            const x2 as Number = 72;
+        }
+        [ @file = "d:\Documents\Projetos\S16 Companion\garmin_teste_ble\bin\gen\006-B4169-00\source\Rez.mcgen"; @line = 513; @symbol_moduledef = [system_icon_light__revert,513,15,40]; ]
+        module system_icon_light__revert {
+            [ @file = "d:\Documents\Projetos\S16 Companion\garmin_teste_ble\bin\gen\006-B4169-00\source\Rez.mcgen"; @line = 513; ]
+            <init> {
+            }
+            [ @file = "d:\Documents\Projetos\S16 Companion\garmin_teste_ble\bin\gen\006-B4169-00\source\Rez.mcgen"; @line = 514; @position = 18; @symbol_constdef = [filename,514,18,26]; @symbol_type<0> = [String,514,30,36]; ]
+            const filename as String = "C:\\Users\\Leandro Serra Acosta\\AppData\\Roaming\\Garmin\\ConnectIQ\\Devices\\edgeexplore2\\system_icon_light__revert.svg";
+            [ @file = "d:\Documents\Projetos\S16 Companion\garmin_teste_ble\bin\gen\006-B4169-00\source\Rez.mcgen"; @line = 515; @position = 18; @symbol_constdef = [disableTransparency,515,18,37]; @symbol_type<0> = [Boolean,515,41,48]; ]
+            const disableTransparency as Boolean = true;
+            [ @file = "d:\Documents\Projetos\S16 Companion\garmin_teste_ble\bin\gen\006-B4169-00\source\Rez.mcgen"; @line = 516; @position = 18; @symbol_constdef = [dithering,516,18,27]; @symbol_type<0> = [String,516,31,37]; ]
+            const dithering as String = "none";
+            [ @file = "d:\Documents\Projetos\S16 Companion\garmin_teste_ble\bin\gen\006-B4169-00\source\Rez.mcgen"; @line = 517; @position = 18; @symbol_constdef = [automaticPalette,517,18,34]; @symbol_type<0> = [Boolean,517,38,45]; ]
+            const automaticPalette as Boolean = true;
+        }
+        [ @file = "d:\Documents\Projetos\S16 Companion\garmin_teste_ble\bin\gen\006-B4169-00\source\Rez.mcgen"; @line = 520; @symbol_moduledef = [system_size__subwindow,520,15,37]; ]
+        module system_size__subwindow {
+            [ @file = "d:\Documents\Projetos\S16 Companion\garmin_teste_ble\bin\gen\006-B4169-00\source\Rez.mcgen"; @line = 520; ]
+            <init> {
+            }
+            [ @file = "d:\Documents\Projetos\S16 Companion\garmin_teste_ble\bin\gen\006-B4169-00\source\Rez.mcgen"; @line = 521; @position = 18; @symbol_constdef = [exclude,521,18,25]; @symbol_type<0> = [Boolean,521,29,36]; ]
+            const exclude as Boolean = true;
+        }
+        [ @file = "d:\Documents\Projetos\S16 Companion\garmin_teste_ble\bin\gen\006-B4169-00\source\Rez.mcgen"; @line = 524; @symbol_moduledef = [system_icon_positive__hint_button_left_bottom,524,15,60]; ]
+        module system_icon_positive__hint_button_left_bottom {
+            [ @file = "d:\Documents\Projetos\S16 Companion\garmin_teste_ble\bin\gen\006-B4169-00\source\Rez.mcgen"; @line = 524; ]
+            <init> {
+            }
+            [ @file = "d:\Documents\Projetos\S16 Companion\garmin_teste_ble\bin\gen\006-B4169-00\source\Rez.mcgen"; @line = 525; @position = 18; @symbol_constdef = [exclude,525,18,25]; @symbol_type<0> = [Boolean,525,29,36]; ]
+            const exclude as Boolean = true;
+        }
+        [ @file = "d:\Documents\Projetos\S16 Companion\garmin_teste_ble\bin\gen\006-B4169-00\source\Rez.mcgen"; @line = 528; @symbol_moduledef = [system_icon_dark__check,528,15,38]; ]
+        module system_icon_dark__check {
+            [ @file = "d:\Documents\Projetos\S16 Companion\garmin_teste_ble\bin\gen\006-B4169-00\source\Rez.mcgen"; @line = 528; ]
+            <init> {
+            }
+            [ @file = "d:\Documents\Projetos\S16 Companion\garmin_teste_ble\bin\gen\006-B4169-00\source\Rez.mcgen"; @line = 529; @position = 18; @symbol_constdef = [filename,529,18,26]; @symbol_type<0> = [String,529,30,36]; ]
+            const filename as String = "C:\\Users\\Leandro Serra Acosta\\AppData\\Roaming\\Garmin\\ConnectIQ\\Devices\\edgeexplore2\\system_icon_dark__check.svg";
+            [ @file = "d:\Documents\Projetos\S16 Companion\garmin_teste_ble\bin\gen\006-B4169-00\source\Rez.mcgen"; @line = 530; @position = 18; @symbol_constdef = [disableTransparency,530,18,37]; @symbol_type<0> = [Boolean,530,41,48]; ]
+            const disableTransparency as Boolean = true;
+            [ @file = "d:\Documents\Projetos\S16 Companion\garmin_teste_ble\bin\gen\006-B4169-00\source\Rez.mcgen"; @line = 531; @position = 18; @symbol_constdef = [dithering,531,18,27]; @symbol_type<0> = [String,531,31,37]; ]
+            const dithering as String = "none";
+            [ @file = "d:\Documents\Projetos\S16 Companion\garmin_teste_ble\bin\gen\006-B4169-00\source\Rez.mcgen"; @line = 532; @position = 18; @symbol_constdef = [automaticPalette,532,18,34]; @symbol_type<0> = [Boolean,532,38,45]; ]
+            const automaticPalette as Boolean = true;
+        }
+        [ @file = "d:\Documents\Projetos\S16 Companion\garmin_teste_ble\bin\gen\006-B4169-00\source\Rez.mcgen"; @line = 535; @symbol_moduledef = [confirmation_loc__hint_keep,535,15,42]; ]
+        module confirmation_loc__hint_keep {
+            [ @file = "d:\Documents\Projetos\S16 Companion\garmin_teste_ble\bin\gen\006-B4169-00\source\Rez.mcgen"; @line = 535; ]
+            <init> {
+            }
+            [ @file = "d:\Documents\Projetos\S16 Companion\garmin_teste_ble\bin\gen\006-B4169-00\source\Rez.mcgen"; @line = 536; @position = 18; @symbol_constdef = [x,536,18,19]; @symbol_type<0> = [Number,536,23,29]; ]
+            const x as Number = 54;
+            [ @file = "d:\Documents\Projetos\S16 Companion\garmin_teste_ble\bin\gen\006-B4169-00\source\Rez.mcgen"; @line = 537; @position = 18; @symbol_constdef = [y,537,18,19]; @symbol_type<0> = [Number,537,23,29]; ]
+            const y as Number = 317;
+            [ @file = "d:\Documents\Projetos\S16 Companion\garmin_teste_ble\bin\gen\006-B4169-00\source\Rez.mcgen"; @line = 538; @position = 18; @symbol_constdef = [horizontalJustification,538,18,41]; @symbol_type<0> = [String,538,45,51]; ]
+            const horizontalJustification as String = "center";
+            [ @file = "d:\Documents\Projetos\S16 Companion\garmin_teste_ble\bin\gen\006-B4169-00\source\Rez.mcgen"; @line = 539; @position = 18; @symbol_constdef = [verticalJustification,539,18,39]; @symbol_type<0> = [String,539,43,49]; ]
+            const verticalJustification as String = "center";
+        }
+        [ @file = "d:\Documents\Projetos\S16 Companion\garmin_teste_ble\bin\gen\006-B4169-00\source\Rez.mcgen"; @line = 542; @symbol_moduledef = [confirmation_loc__hint_delete,542,15,44]; ]
+        module confirmation_loc__hint_delete {
+            [ @file = "d:\Documents\Projetos\S16 Companion\garmin_teste_ble\bin\gen\006-B4169-00\source\Rez.mcgen"; @line = 542; ]
+            <init> {
+            }
+            [ @file = "d:\Documents\Projetos\S16 Companion\garmin_teste_ble\bin\gen\006-B4169-00\source\Rez.mcgen"; @line = 543; @position = 18; @symbol_constdef = [x,543,18,19]; @symbol_type<0> = [Number,543,23,29]; ]
+            const x as Number = 186;
+            [ @file = "d:\Documents\Projetos\S16 Companion\garmin_teste_ble\bin\gen\006-B4169-00\source\Rez.mcgen"; @line = 544; @position = 18; @symbol_constdef = [y,544,18,19]; @symbol_type<0> = [Number,544,23,29]; ]
+            const y as Number = 317;
+            [ @file = "d:\Documents\Projetos\S16 Companion\garmin_teste_ble\bin\gen\006-B4169-00\source\Rez.mcgen"; @line = 545; @position = 18; @symbol_constdef = [horizontalJustification,545,18,41]; @symbol_type<0> = [String,545,45,51]; ]
+            const horizontalJustification as String = "center";
+            [ @file = "d:\Documents\Projetos\S16 Companion\garmin_teste_ble\bin\gen\006-B4169-00\source\Rez.mcgen"; @line = 546; @position = 18; @symbol_constdef = [verticalJustification,546,18,39]; @symbol_type<0> = [String,546,43,49]; ]
+            const verticalJustification as String = "center";
+        }
+        [ @file = "d:\Documents\Projetos\S16 Companion\garmin_teste_ble\bin\gen\006-B4169-00\source\Rez.mcgen"; @line = 549; @symbol_moduledef = [system_icon_positive__hint_action_menu,549,15,53]; ]
+        module system_icon_positive__hint_action_menu {
+            [ @file = "d:\Documents\Projetos\S16 Companion\garmin_teste_ble\bin\gen\006-B4169-00\source\Rez.mcgen"; @line = 549; ]
+            <init> {
+            }
+            [ @file = "d:\Documents\Projetos\S16 Companion\garmin_teste_ble\bin\gen\006-B4169-00\source\Rez.mcgen"; @line = 550; @position = 18; @symbol_constdef = [exclude,550,18,25]; @symbol_type<0> = [Boolean,550,29,36]; ]
+            const exclude as Boolean = true;
+        }
+        [ @file = "d:\Documents\Projetos\S16 Companion\garmin_teste_ble\bin\gen\006-B4169-00\source\Rez.mcgen"; @line = 553; @symbol_moduledef = [system_icon_positive__hint_button_right_middle,553,15,61]; ]
+        module system_icon_positive__hint_button_right_middle {
+            [ @file = "d:\Documents\Projetos\S16 Companion\garmin_teste_ble\bin\gen\006-B4169-00\source\Rez.mcgen"; @line = 553; ]
+            <init> {
+            }
+            [ @file = "d:\Documents\Projetos\S16 Companion\garmin_teste_ble\bin\gen\006-B4169-00\source\Rez.mcgen"; @line = 554; @position = 18; @symbol_constdef = [exclude,554,18,25]; @symbol_type<0> = [Boolean,554,29,36]; ]
+            const exclude as Boolean = true;
+        }
+        [ @file = "d:\Documents\Projetos\S16 Companion\garmin_teste_ble\bin\gen\006-B4169-00\source\Rez.mcgen"; @line = 557; @symbol_moduledef = [system_icon_light__hint_button_left_middle,557,15,57]; ]
+        module system_icon_light__hint_button_left_middle {
+            [ @file = "d:\Documents\Projetos\S16 Companion\garmin_teste_ble\bin\gen\006-B4169-00\source\Rez.mcgen"; @line = 557; ]
+            <init> {
+            }
+            [ @file = "d:\Documents\Projetos\S16 Companion\garmin_teste_ble\bin\gen\006-B4169-00\source\Rez.mcgen"; @line = 558; @position = 18; @symbol_constdef = [exclude,558,18,25]; @symbol_type<0> = [Boolean,558,29,36]; ]
+            const exclude as Boolean = true;
+        }
+        [ @file = "d:\Documents\Projetos\S16 Companion\garmin_teste_ble\bin\gen\006-B4169-00\source\Rez.mcgen"; @line = 561; @symbol_moduledef = [system_icon_dark__hint_button_right_bottom,561,15,57]; ]
+        module system_icon_dark__hint_button_right_bottom {
+            [ @file = "d:\Documents\Projetos\S16 Companion\garmin_teste_ble\bin\gen\006-B4169-00\source\Rez.mcgen"; @line = 561; ]
+            <init> {
+            }
+            [ @file = "d:\Documents\Projetos\S16 Companion\garmin_teste_ble\bin\gen\006-B4169-00\source\Rez.mcgen"; @line = 562; @position = 18; @symbol_constdef = [exclude,562,18,25]; @symbol_type<0> = [Boolean,562,29,36]; ]
+            const exclude as Boolean = true;
+        }
+        [ @file = "d:\Documents\Projetos\S16 Companion\garmin_teste_ble\bin\gen\006-B4169-00\source\Rez.mcgen"; @line = 565; @symbol_moduledef = [system_icon_positive__hint_button_right_bottom,565,15,61]; ]
+        module system_icon_positive__hint_button_right_bottom {
+            [ @file = "d:\Documents\Projetos\S16 Companion\garmin_teste_ble\bin\gen\006-B4169-00\source\Rez.mcgen"; @line = 565; ]
+            <init> {
+            }
+            [ @file = "d:\Documents\Projetos\S16 Companion\garmin_teste_ble\bin\gen\006-B4169-00\source\Rez.mcgen"; @line = 566; @position = 18; @symbol_constdef = [exclude,566,18,25]; @symbol_type<0> = [Boolean,566,29,36]; ]
+            const exclude as Boolean = true;
+        }
+        [ @file = "d:\Documents\Projetos\S16 Companion\garmin_teste_ble\bin\gen\006-B4169-00\source\Rez.mcgen"; @line = 569; @symbol_moduledef = [system_icon_dark__revert,569,15,39]; ]
+        module system_icon_dark__revert {
+            [ @file = "d:\Documents\Projetos\S16 Companion\garmin_teste_ble\bin\gen\006-B4169-00\source\Rez.mcgen"; @line = 569; ]
+            <init> {
+            }
+            [ @file = "d:\Documents\Projetos\S16 Companion\garmin_teste_ble\bin\gen\006-B4169-00\source\Rez.mcgen"; @line = 570; @position = 18; @symbol_constdef = [filename,570,18,26]; @symbol_type<0> = [String,570,30,36]; ]
+            const filename as String = "C:\\Users\\Leandro Serra Acosta\\AppData\\Roaming\\Garmin\\ConnectIQ\\Devices\\edgeexplore2\\system_icon_dark__revert.svg";
+            [ @file = "d:\Documents\Projetos\S16 Companion\garmin_teste_ble\bin\gen\006-B4169-00\source\Rez.mcgen"; @line = 571; @position = 18; @symbol_constdef = [disableTransparency,571,18,37]; @symbol_type<0> = [Boolean,571,41,48]; ]
+            const disableTransparency as Boolean = true;
+            [ @file = "d:\Documents\Projetos\S16 Companion\garmin_teste_ble\bin\gen\006-B4169-00\source\Rez.mcgen"; @line = 572; @position = 18; @symbol_constdef = [dithering,572,18,27]; @symbol_type<0> = [String,572,31,37]; ]
+            const dithering as String = "none";
+            [ @file = "d:\Documents\Projetos\S16 Companion\garmin_teste_ble\bin\gen\006-B4169-00\source\Rez.mcgen"; @line = 573; @position = 18; @symbol_constdef = [automaticPalette,573,18,34]; @symbol_type<0> = [Boolean,573,38,45]; ]
+            const automaticPalette as Boolean = true;
+        }
+        [ @file = "d:\Documents\Projetos\S16 Companion\garmin_teste_ble\bin\gen\006-B4169-00\source\Rez.mcgen"; @line = 576; @symbol_moduledef = [confirmation_icon_light__hint_delete,576,15,51]; ]
+        module confirmation_icon_light__hint_delete {
+            [ @file = "d:\Documents\Projetos\S16 Companion\garmin_teste_ble\bin\gen\006-B4169-00\source\Rez.mcgen"; @line = 576; ]
+            <init> {
+            }
+            [ @file = "d:\Documents\Projetos\S16 Companion\garmin_teste_ble\bin\gen\006-B4169-00\source\Rez.mcgen"; @line = 577; @position = 18; @symbol_constdef = [filename,577,18,26]; @symbol_type<0> = [String,577,30,36]; ]
+            const filename as String = "C:\\Users\\Leandro Serra Acosta\\AppData\\Roaming\\Garmin\\ConnectIQ\\Devices\\edgeexplore2\\system_icon_dark__discard.svg";
+            [ @file = "d:\Documents\Projetos\S16 Companion\garmin_teste_ble\bin\gen\006-B4169-00\source\Rez.mcgen"; @line = 578; @position = 18; @symbol_constdef = [disableTransparency,578,18,37]; @symbol_type<0> = [Boolean,578,41,48]; ]
+            const disableTransparency as Boolean = true;
+            [ @file = "d:\Documents\Projetos\S16 Companion\garmin_teste_ble\bin\gen\006-B4169-00\source\Rez.mcgen"; @line = 579; @position = 18; @symbol_constdef = [dithering,579,18,27]; @symbol_type<0> = [String,579,31,37]; ]
+            const dithering as String = "none";
+            [ @file = "d:\Documents\Projetos\S16 Companion\garmin_teste_ble\bin\gen\006-B4169-00\source\Rez.mcgen"; @line = 580; @position = 18; @symbol_constdef = [automaticPalette,580,18,34]; @symbol_type<0> = [Boolean,580,38,45]; ]
+            const automaticPalette as Boolean = true;
+        }
+        [ @file = "d:\Documents\Projetos\S16 Companion\garmin_teste_ble\bin\gen\006-B4169-00\source\Rez.mcgen"; @line = 583; @symbol_moduledef = [system_icon_dark__question,583,15,41]; ]
+        module system_icon_dark__question {
+            [ @file = "d:\Documents\Projetos\S16 Companion\garmin_teste_ble\bin\gen\006-B4169-00\source\Rez.mcgen"; @line = 583; ]
+            <init> {
+            }
+            [ @file = "d:\Documents\Projetos\S16 Companion\garmin_teste_ble\bin\gen\006-B4169-00\source\Rez.mcgen"; @line = 584; @position = 18; @symbol_constdef = [filename,584,18,26]; @symbol_type<0> = [String,584,30,36]; ]
+            const filename as String = "C:\\Users\\Leandro Serra Acosta\\AppData\\Roaming\\Garmin\\ConnectIQ\\Devices\\edgeexplore2\\system_icon_dark__question.svg";
+            [ @file = "d:\Documents\Projetos\S16 Companion\garmin_teste_ble\bin\gen\006-B4169-00\source\Rez.mcgen"; @line = 585; @position = 18; @symbol_constdef = [disableTransparency,585,18,37]; @symbol_type<0> = [Boolean,585,41,48]; ]
+            const disableTransparency as Boolean = true;
+            [ @file = "d:\Documents\Projetos\S16 Companion\garmin_teste_ble\bin\gen\006-B4169-00\source\Rez.mcgen"; @line = 586; @position = 18; @symbol_constdef = [dithering,586,18,27]; @symbol_type<0> = [String,586,31,37]; ]
+            const dithering as String = "none";
+            [ @file = "d:\Documents\Projetos\S16 Companion\garmin_teste_ble\bin\gen\006-B4169-00\source\Rez.mcgen"; @line = 587; @position = 18; @symbol_constdef = [automaticPalette,587,18,34]; @symbol_type<0> = [Boolean,587,38,45]; ]
+            const automaticPalette as Boolean = true;
+        }
+        [ @file = "d:\Documents\Projetos\S16 Companion\garmin_teste_ble\bin\gen\006-B4169-00\source\Rez.mcgen"; @line = 590; @symbol_moduledef = [system_icon_light__discard,590,15,41]; ]
+        module system_icon_light__discard {
+            [ @file = "d:\Documents\Projetos\S16 Companion\garmin_teste_ble\bin\gen\006-B4169-00\source\Rez.mcgen"; @line = 590; ]
+            <init> {
+            }
+            [ @file = "d:\Documents\Projetos\S16 Companion\garmin_teste_ble\bin\gen\006-B4169-00\source\Rez.mcgen"; @line = 591; @position = 18; @symbol_constdef = [filename,591,18,26]; @symbol_type<0> = [String,591,30,36]; ]
+            const filename as String = "C:\\Users\\Leandro Serra Acosta\\AppData\\Roaming\\Garmin\\ConnectIQ\\Devices\\edgeexplore2\\system_icon_light__discard.svg";
+            [ @file = "d:\Documents\Projetos\S16 Companion\garmin_teste_ble\bin\gen\006-B4169-00\source\Rez.mcgen"; @line = 592; @position = 18; @symbol_constdef = [disableTransparency,592,18,37]; @symbol_type<0> = [Boolean,592,41,48]; ]
+            const disableTransparency as Boolean = true;
+            [ @file = "d:\Documents\Projetos\S16 Companion\garmin_teste_ble\bin\gen\006-B4169-00\source\Rez.mcgen"; @line = 593; @position = 18; @symbol_constdef = [dithering,593,18,27]; @symbol_type<0> = [String,593,31,37]; ]
+            const dithering as String = "none";
+            [ @file = "d:\Documents\Projetos\S16 Companion\garmin_teste_ble\bin\gen\006-B4169-00\source\Rez.mcgen"; @line = 594; @position = 18; @symbol_constdef = [automaticPalette,594,18,34]; @symbol_type<0> = [Boolean,594,38,45]; ]
+            const automaticPalette as Boolean = true;
+        }
+        [ @file = "d:\Documents\Projetos\S16 Companion\garmin_teste_ble\bin\gen\006-B4169-00\source\Rez.mcgen"; @line = 597; @symbol_moduledef = [device_info,597,15,26]; ]
+        module device_info {
+            [ @file = "d:\Documents\Projetos\S16 Companion\garmin_teste_ble\bin\gen\006-B4169-00\source\Rez.mcgen"; @line = 597; ]
+            <init> {
+[ "d:\Documents\Projetos\S16 Companion\garmin_teste_ble\bin\gen\006-B4169-00\source\Rez.mcgen" 599 18 ]
+                symbol [ Toybox %tmp.36 599 32 38 ];
+                %tmp.36 = getv ? :Toybox;
+                symbol [ System %tmp.37 599 39 45 ];
+                %tmp.37 = getv %tmp.36 :System;
+                symbol [ SCREEN_SHAPE_RECTANGLE %tmp.38 599 46 68 ];
+                %tmp.38 = getv %tmp.37 :SCREEN_SHAPE_RECTANGLE;
+                putv self :screenShape %tmp.38;
+            }
+            [ @file = "d:\Documents\Projetos\S16 Companion\garmin_teste_ble\bin\gen\006-B4169-00\source\Rez.mcgen"; @line = 598; @position = 18; @symbol_constdef = [screenWidth,598,18,29]; @symbol_type<0> = [Number,598,33,39]; ]
+            const screenWidth as Number = 240;
+            [ @file = "d:\Documents\Projetos\S16 Companion\garmin_teste_ble\bin\gen\006-B4169-00\source\Rez.mcgen"; @line = 599; @position = 18; @symbol_constdef = [screenShape,599,18,29]; ]
+            const screenShape;
+            [ @file = "d:\Documents\Projetos\S16 Companion\garmin_teste_ble\bin\gen\006-B4169-00\source\Rez.mcgen"; @line = 600; @position = 18; @symbol_constdef = [hasNightMode,600,18,30]; @symbol_type<0> = [Boolean,600,34,41]; ]
+            const hasNightMode as Boolean = true;
+            [ @file = "d:\Documents\Projetos\S16 Companion\garmin_teste_ble\bin\gen\006-B4169-00\source\Rez.mcgen"; @line = 601; @position = 18; @symbol_constdef = [hasGpu,601,18,24]; @symbol_type<0> = [Boolean,601,28,35]; ]
+            const hasGpu as Boolean = false;
+            [ @file = "d:\Documents\Projetos\S16 Companion\garmin_teste_ble\bin\gen\006-B4169-00\source\Rez.mcgen"; @line = 602; @position = 18; @symbol_constdef = [screenHeight,602,18,30]; @symbol_type<0> = [Number,602,34,40]; ]
+            const screenHeight as Number = 400;
+            [ @file = "d:\Documents\Projetos\S16 Companion\garmin_teste_ble\bin\gen\006-B4169-00\source\Rez.mcgen"; @line = 603; @position = 18; @symbol_constdef = [hasTouchScreen,603,18,32]; @symbol_type<0> = [Boolean,603,36,43]; ]
+            const hasTouchScreen as Boolean = true;
+            [ @file = "d:\Documents\Projetos\S16 Companion\garmin_teste_ble\bin\gen\006-B4169-00\source\Rez.mcgen"; @line = 604; @position = 18; @symbol_constdef = [hasEnhancedReadabilityMode,604,18,44]; @symbol_type<0> = [Boolean,604,48,55]; ]
+            const hasEnhancedReadabilityMode as Boolean = false;
+        }
+        [ @file = "d:\Documents\Projetos\S16 Companion\garmin_teste_ble\bin\gen\006-B4169-00\source\Rez.mcgen"; @line = 607; @symbol_moduledef = [confirmation_icon_dark__hint_confirm,607,15,51]; ]
+        module confirmation_icon_dark__hint_confirm {
+            [ @file = "d:\Documents\Projetos\S16 Companion\garmin_teste_ble\bin\gen\006-B4169-00\source\Rez.mcgen"; @line = 607; ]
+            <init> {
+            }
+            [ @file = "d:\Documents\Projetos\S16 Companion\garmin_teste_ble\bin\gen\006-B4169-00\source\Rez.mcgen"; @line = 608; @position = 18; @symbol_constdef = [filename,608,18,26]; @symbol_type<0> = [String,608,30,36]; ]
+            const filename as String = "C:\\Users\\Leandro Serra Acosta\\AppData\\Roaming\\Garmin\\ConnectIQ\\Devices\\edgeexplore2\\confirmation_icon__hint_completion.svg";
+            [ @file = "d:\Documents\Projetos\S16 Companion\garmin_teste_ble\bin\gen\006-B4169-00\source\Rez.mcgen"; @line = 609; @position = 18; @symbol_constdef = [disableTransparency,609,18,37]; @symbol_type<0> = [Boolean,609,41,48]; ]
+            const disableTransparency as Boolean = true;
+            [ @file = "d:\Documents\Projetos\S16 Companion\garmin_teste_ble\bin\gen\006-B4169-00\source\Rez.mcgen"; @line = 610; @position = 18; @symbol_constdef = [dithering,610,18,27]; @symbol_type<0> = [String,610,31,37]; ]
+            const dithering as String = "none";
+            [ @file = "d:\Documents\Projetos\S16 Companion\garmin_teste_ble\bin\gen\006-B4169-00\source\Rez.mcgen"; @line = 611; @position = 18; @symbol_constdef = [automaticPalette,611,18,34]; @symbol_type<0> = [Boolean,611,38,45]; ]
+            const automaticPalette as Boolean = true;
+        }
+        [ @file = "d:\Documents\Projetos\S16 Companion\garmin_teste_ble\bin\gen\006-B4169-00\source\Rez.mcgen"; @line = 614; @symbol_moduledef = [prompt_font__body_no_title,614,15,41]; ]
+        module prompt_font__body_no_title {
+            [ @file = "d:\Documents\Projetos\S16 Companion\garmin_teste_ble\bin\gen\006-B4169-00\source\Rez.mcgen"; @line = 614; ]
+            <init> {
+[ "d:\Documents\Projetos\S16 Companion\garmin_teste_ble\bin\gen\006-B4169-00\source\Rez.mcgen" 615 18 ]
+                symbol [ Graphics %tmp.39 615 34 42 ];
+                %tmp.39 = getm $.Toybox.Graphics;
+                symbol [ TEXT_JUSTIFY_CENTER %tmp.40 615 43 62 ];
+                %tmp.40 = getv %tmp.39 :TEXT_JUSTIFY_CENTER;
+                symbol [ Graphics %tmp.41 615 63 71 ];
+                %tmp.41 = getm $.Toybox.Graphics;
+                symbol [ TEXT_JUSTIFY_VCENTER %tmp.42 615 72 92 ];
+                %tmp.42 = getv %tmp.41 :TEXT_JUSTIFY_VCENTER;
+                %tmp.43 = bitor %tmp.40 %tmp.42;
+                putv self :justification %tmp.43;
+[ "d:\Documents\Projetos\S16 Companion\garmin_teste_ble\bin\gen\006-B4169-00\source\Rez.mcgen" 616 18 ]
+                symbol [ Graphics %tmp.44 616 25 33 ];
+                %tmp.44 = getm $.Toybox.Graphics;
+                symbol [ FONT_MEDIUM %tmp.45 616 34 45 ];
+                %tmp.45 = getv %tmp.44 :FONT_MEDIUM;
+                putv self :font %tmp.45;
+            }
+            [ @file = "d:\Documents\Projetos\S16 Companion\garmin_teste_ble\bin\gen\006-B4169-00\source\Rez.mcgen"; @line = 615; @position = 18; @symbol_constdef = [justification,615,18,31]; ]
+            const justification;
+            [ @file = "d:\Documents\Projetos\S16 Companion\garmin_teste_ble\bin\gen\006-B4169-00\source\Rez.mcgen"; @line = 616; @position = 18; @symbol_constdef = [font,616,18,22]; ]
+            const font;
+        }
+        [ @file = "d:\Documents\Projetos\S16 Companion\garmin_teste_ble\bin\gen\006-B4169-00\source\Rez.mcgen"; @line = 619; @symbol_moduledef = [prompt_size__title_icon,619,15,38]; ]
+        module prompt_size__title_icon {
+            [ @file = "d:\Documents\Projetos\S16 Companion\garmin_teste_ble\bin\gen\006-B4169-00\source\Rez.mcgen"; @line = 619; ]
+            <init> {
+            }
+            [ @file = "d:\Documents\Projetos\S16 Companion\garmin_teste_ble\bin\gen\006-B4169-00\source\Rez.mcgen"; @line = 620; @position = 18; @symbol_constdef = [scaleX,620,18,24]; @symbol_type<0> = [Number,620,28,34]; ]
+            const scaleX as Number = 64;
+            [ @file = "d:\Documents\Projetos\S16 Companion\garmin_teste_ble\bin\gen\006-B4169-00\source\Rez.mcgen"; @line = 621; @position = 18; @symbol_constdef = [scaleY,621,18,24]; @symbol_type<0> = [Number,621,28,34]; ]
+            const scaleY as Number = 64;
+            [ @file = "d:\Documents\Projetos\S16 Companion\garmin_teste_ble\bin\gen\006-B4169-00\source\Rez.mcgen"; @line = 622; @position = 18; @symbol_constdef = [scaleRelativeTo,622,18,33]; @symbol_type<0> = [String,622,37,43]; ]
+            const scaleRelativeTo as String = "screen";
+        }
+        [ @file = "d:\Documents\Projetos\S16 Companion\garmin_teste_ble\bin\gen\006-B4169-00\source\Rez.mcgen"; @line = 625; @symbol_moduledef = [system_icon_dark__warning,625,15,40]; ]
+        module system_icon_dark__warning {
+            [ @file = "d:\Documents\Projetos\S16 Companion\garmin_teste_ble\bin\gen\006-B4169-00\source\Rez.mcgen"; @line = 625; ]
+            <init> {
+            }
+            [ @file = "d:\Documents\Projetos\S16 Companion\garmin_teste_ble\bin\gen\006-B4169-00\source\Rez.mcgen"; @line = 626; @position = 18; @symbol_constdef = [filename,626,18,26]; @symbol_type<0> = [String,626,30,36]; ]
+            const filename as String = "C:\\Users\\Leandro Serra Acosta\\AppData\\Roaming\\Garmin\\ConnectIQ\\Devices\\edgeexplore2\\system_icon_dark__warning.svg";
+            [ @file = "d:\Documents\Projetos\S16 Companion\garmin_teste_ble\bin\gen\006-B4169-00\source\Rez.mcgen"; @line = 627; @position = 18; @symbol_constdef = [disableTransparency,627,18,37]; @symbol_type<0> = [Boolean,627,41,48]; ]
+            const disableTransparency as Boolean = true;
+            [ @file = "d:\Documents\Projetos\S16 Companion\garmin_teste_ble\bin\gen\006-B4169-00\source\Rez.mcgen"; @line = 628; @position = 18; @symbol_constdef = [dithering,628,18,27]; @symbol_type<0> = [String,628,31,37]; ]
+            const dithering as String = "none";
+            [ @file = "d:\Documents\Projetos\S16 Companion\garmin_teste_ble\bin\gen\006-B4169-00\source\Rez.mcgen"; @line = 629; @position = 18; @symbol_constdef = [automaticPalette,629,18,34]; @symbol_type<0> = [Boolean,629,38,45]; ]
+            const automaticPalette as Boolean = true;
+        }
+        [ @file = "d:\Documents\Projetos\S16 Companion\garmin_teste_ble\bin\gen\006-B4169-00\source\Rez.mcgen"; @line = 632; @symbol_moduledef = [prompt_loc__title_icon,632,15,37]; ]
+        module prompt_loc__title_icon {
+            [ @file = "d:\Documents\Projetos\S16 Companion\garmin_teste_ble\bin\gen\006-B4169-00\source\Rez.mcgen"; @line = 632; ]
+            <init> {
+            }
+            [ @file = "d:\Documents\Projetos\S16 Companion\garmin_teste_ble\bin\gen\006-B4169-00\source\Rez.mcgen"; @line = 633; @position = 18; @symbol_constdef = [x,633,18,19]; @symbol_type<0> = [Number,633,23,29]; ]
+            const x as Number = 120;
+            [ @file = "d:\Documents\Projetos\S16 Companion\garmin_teste_ble\bin\gen\006-B4169-00\source\Rez.mcgen"; @line = 634; @position = 18; @symbol_constdef = [y,634,18,19]; @symbol_type<0> = [Number,634,23,29]; ]
+            const y as Number = 43;
+            [ @file = "d:\Documents\Projetos\S16 Companion\garmin_teste_ble\bin\gen\006-B4169-00\source\Rez.mcgen"; @line = 635; @position = 18; @symbol_constdef = [horizontalJustification,635,18,41]; @symbol_type<0> = [String,635,45,51]; ]
+            const horizontalJustification as String = "center";
+            [ @file = "d:\Documents\Projetos\S16 Companion\garmin_teste_ble\bin\gen\006-B4169-00\source\Rez.mcgen"; @line = 636; @position = 18; @symbol_constdef = [verticalJustification,636,18,39]; @symbol_type<0> = [String,636,43,49]; ]
+            const verticalJustification as String = "center";
+        }
+        [ @file = "d:\Documents\Projetos\S16 Companion\garmin_teste_ble\bin\gen\006-B4169-00\source\Rez.mcgen"; @line = 639; @symbol_moduledef = [prompt_font_enhanced_readability__title,639,15,54]; ]
+        module prompt_font_enhanced_readability__title {
+            [ @file = "d:\Documents\Projetos\S16 Companion\garmin_teste_ble\bin\gen\006-B4169-00\source\Rez.mcgen"; @line = 639; ]
+            <init> {
+            }
+            [ @file = "d:\Documents\Projetos\S16 Companion\garmin_teste_ble\bin\gen\006-B4169-00\source\Rez.mcgen"; @line = 640; @position = 18; @symbol_constdef = [exclude,640,18,25]; @symbol_type<0> = [Boolean,640,29,36]; ]
+            const exclude as Boolean = true;
+        }
+        [ @file = "d:\Documents\Projetos\S16 Companion\garmin_teste_ble\bin\gen\006-B4169-00\source\Rez.mcgen"; @line = 643; @symbol_moduledef = [prompt_color_dark__body,643,15,38]; ]
+        module prompt_color_dark__body {
+            [ @file = "d:\Documents\Projetos\S16 Companion\garmin_teste_ble\bin\gen\006-B4169-00\source\Rez.mcgen"; @line = 643; ]
+            <init> {
+[ "d:\Documents\Projetos\S16 Companion\garmin_teste_ble\bin\gen\006-B4169-00\source\Rez.mcgen" 645 18 ]
+                symbol [ Graphics %tmp.46 645 31 39 ];
+                %tmp.46 = getm $.Toybox.Graphics;
+                symbol [ COLOR_TRANSPARENT %tmp.47 645 40 57 ];
+                %tmp.47 = getv %tmp.46 :COLOR_TRANSPARENT;
+                putv self :background %tmp.47;
+            }
+            [ @file = "d:\Documents\Projetos\S16 Companion\garmin_teste_ble\bin\gen\006-B4169-00\source\Rez.mcgen"; @line = 644; @position = 18; @symbol_constdef = [color,644,18,23]; @symbol_type<0> = [Number,644,27,33]; ]
+            const color as Number = 0xFFFFFF;
+            [ @file = "d:\Documents\Projetos\S16 Companion\garmin_teste_ble\bin\gen\006-B4169-00\source\Rez.mcgen"; @line = 645; @position = 18; @symbol_constdef = [background,645,18,28]; ]
+            const background;
+        }
+        [ @file = "d:\Documents\Projetos\S16 Companion\garmin_teste_ble\bin\gen\006-B4169-00\source\Rez.mcgen"; @line = 648; @symbol_moduledef = [confirmation_icon__hint_delete,648,15,45]; ]
+        module confirmation_icon__hint_delete {
+            [ @file = "d:\Documents\Projetos\S16 Companion\garmin_teste_ble\bin\gen\006-B4169-00\source\Rez.mcgen"; @line = 648; ]
+            <init> {
+            }
+            [ @file = "d:\Documents\Projetos\S16 Companion\garmin_teste_ble\bin\gen\006-B4169-00\source\Rez.mcgen"; @line = 649; @position = 18; @symbol_constdef = [filename,649,18,26]; @symbol_type<0> = [String,649,30,36]; ]
+            const filename as String = "C:\\Users\\Leandro Serra Acosta\\AppData\\Roaming\\Garmin\\ConnectIQ\\Devices\\edgeexplore2\\system_icon_dark__discard.svg";
+            [ @file = "d:\Documents\Projetos\S16 Companion\garmin_teste_ble\bin\gen\006-B4169-00\source\Rez.mcgen"; @line = 650; @position = 18; @symbol_constdef = [disableTransparency,650,18,37]; @symbol_type<0> = [Boolean,650,41,48]; ]
+            const disableTransparency as Boolean = true;
+            [ @file = "d:\Documents\Projetos\S16 Companion\garmin_teste_ble\bin\gen\006-B4169-00\source\Rez.mcgen"; @line = 651; @position = 18; @symbol_constdef = [dithering,651,18,27]; @symbol_type<0> = [String,651,31,37]; ]
+            const dithering as String = "none";
+            [ @file = "d:\Documents\Projetos\S16 Companion\garmin_teste_ble\bin\gen\006-B4169-00\source\Rez.mcgen"; @line = 652; @position = 18; @symbol_constdef = [automaticPalette,652,18,34]; @symbol_type<0> = [Boolean,652,38,45]; ]
+            const automaticPalette as Boolean = true;
+        }
+        [ @file = "d:\Documents\Projetos\S16 Companion\garmin_teste_ble\bin\gen\006-B4169-00\source\Rez.mcgen"; @line = 655; @symbol_moduledef = [system_icon_light__hint_button_right_top,655,15,55]; ]
+        module system_icon_light__hint_button_right_top {
+            [ @file = "d:\Documents\Projetos\S16 Companion\garmin_teste_ble\bin\gen\006-B4169-00\source\Rez.mcgen"; @line = 655; ]
+            <init> {
+            }
+            [ @file = "d:\Documents\Projetos\S16 Companion\garmin_teste_ble\bin\gen\006-B4169-00\source\Rez.mcgen"; @line = 656; @position = 18; @symbol_constdef = [exclude,656,18,25]; @symbol_type<0> = [Boolean,656,29,36]; ]
+            const exclude as Boolean = true;
+        }
+        [ @file = "d:\Documents\Projetos\S16 Companion\garmin_teste_ble\bin\gen\006-B4169-00\source\Rez.mcgen"; @line = 659; @symbol_moduledef = [confirmation_size__body,659,15,38]; ]
+        module confirmation_size__body {
+            [ @file = "d:\Documents\Projetos\S16 Companion\garmin_teste_ble\bin\gen\006-B4169-00\source\Rez.mcgen"; @line = 659; ]
+            <init> {
+            }
+            [ @file = "d:\Documents\Projetos\S16 Companion\garmin_teste_ble\bin\gen\006-B4169-00\source\Rez.mcgen"; @line = 660; @position = 18; @symbol_constdef = [width,660,18,23]; @symbol_type<0> = [Number,660,27,33]; ]
+            const width as Number = 206;
+            [ @file = "d:\Documents\Projetos\S16 Companion\garmin_teste_ble\bin\gen\006-B4169-00\source\Rez.mcgen"; @line = 661; @position = 18; @symbol_constdef = [height,661,18,24]; @symbol_type<0> = [Number,661,28,34]; ]
+            const height as Number = 85;
+        }
+        [ @file = "d:\Documents\Projetos\S16 Companion\garmin_teste_ble\bin\gen\006-B4169-00\source\Rez.mcgen"; @line = 664; @symbol_moduledef = [system_icon_positive__check,664,15,42]; ]
+        module system_icon_positive__check {
+            [ @file = "d:\Documents\Projetos\S16 Companion\garmin_teste_ble\bin\gen\006-B4169-00\source\Rez.mcgen"; @line = 664; ]
+            <init> {
+            }
+            [ @file = "d:\Documents\Projetos\S16 Companion\garmin_teste_ble\bin\gen\006-B4169-00\source\Rez.mcgen"; @line = 665; @position = 18; @symbol_constdef = [filename,665,18,26]; @symbol_type<0> = [String,665,30,36]; ]
+            const filename as String = "C:\\Users\\Leandro Serra Acosta\\AppData\\Roaming\\Garmin\\ConnectIQ\\Devices\\edgeexplore2\\system_icon_positive__check.svg";
+            [ @file = "d:\Documents\Projetos\S16 Companion\garmin_teste_ble\bin\gen\006-B4169-00\source\Rez.mcgen"; @line = 666; @position = 18; @symbol_constdef = [disableTransparency,666,18,37]; @symbol_type<0> = [Boolean,666,41,48]; ]
+            const disableTransparency as Boolean = true;
+            [ @file = "d:\Documents\Projetos\S16 Companion\garmin_teste_ble\bin\gen\006-B4169-00\source\Rez.mcgen"; @line = 667; @position = 18; @symbol_constdef = [dithering,667,18,27]; @symbol_type<0> = [String,667,31,37]; ]
+            const dithering as String = "none";
+            [ @file = "d:\Documents\Projetos\S16 Companion\garmin_teste_ble\bin\gen\006-B4169-00\source\Rez.mcgen"; @line = 668; @position = 18; @symbol_constdef = [automaticPalette,668,18,34]; @symbol_type<0> = [Boolean,668,38,45]; ]
+            const automaticPalette as Boolean = true;
+        }
+    }
+}
+[ @file = "d:\Documents\Projetos\S16 Companion\garmin_teste_ble\bin\gen\006-B4169-00\source\Rez.mcgen"; @line = 1; ]
+<init> {
+}

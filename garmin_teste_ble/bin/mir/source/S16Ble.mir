@@ -1,0 +1,998 @@
+[ @file = "D:\Documents\Projetos\S16 Companion\garmin_teste_ble\source\S16Ble.mc"; @line = 2; @symbol_importdef<0> = [Toybox,2,7,13]; @symbol_importdef<1> = [BluetoothLowEnergy,2,14,32]; ]
+import Toybox.BluetoothLowEnergy;
+[ @file = "D:\Documents\Projetos\S16 Companion\garmin_teste_ble\source\S16Ble.mc"; @line = 3; @symbol_importdef<0> = [Toybox,3,7,13]; @symbol_importdef<1> = [Lang,3,14,18]; ]
+import Toybox.Lang;
+[ @file = "D:\Documents\Projetos\S16 Companion\garmin_teste_ble\source\S16Ble.mc"; @line = 4; @symbol_importdef<0> = [Toybox,4,7,13]; @symbol_importdef<1> = [System,4,14,20]; ]
+import Toybox.System;
+[ @file = "D:\Documents\Projetos\S16 Companion\garmin_teste_ble\source\S16Ble.mc"; @line = 5; @symbol_importdef<0> = [Toybox,5,7,13]; @symbol_importdef<1> = [WatchUi,5,14,21]; ]
+import Toybox.WatchUi;
+[ @file = "D:\Documents\Projetos\S16 Companion\garmin_teste_ble\source\S16Ble.mc"; @line = 7; @symbol_classdef = [S16Ble,7,6,12]; @symbol_extends<0> = [BluetoothLowEnergy,7,21,39]; @symbol_extends<1> = [BleDelegate,7,40,51]; ]
+class S16Ble extends BluetoothLowEnergy.BleDelegate {
+    [ @file = "D:\Documents\Projetos\S16 Companion\garmin_teste_ble\source\S16Ble.mc"; @line = 7; ]
+    <init> {
+    }
+    [ @file = "D:\Documents\Projetos\S16 Companion\garmin_teste_ble\source\S16Ble.mc"; @line = 7; ]
+    static
+    <init> {
+    }
+    [ @file = "D:\Documents\Projetos\S16 Companion\garmin_teste_ble\source\S16Ble.mc"; @line = 8; @position = 8; @symbol_vardef = [estado,8,8,14]; ]
+    var estado = "iniciando";
+    [ @file = "D:\Documents\Projetos\S16 Companion\garmin_teste_ble\source\S16Ble.mc"; @line = 9; @position = 8; @symbol_vardef = [quadros,9,8,15]; ]
+    var quadros = 0;
+    [ @file = "D:\Documents\Projetos\S16 Companion\garmin_teste_ble\source\S16Ble.mc"; @line = 10; @position = 8; @symbol_vardef = [a9,10,8,10]; ]
+    var a9 = 0;
+    [ @file = "D:\Documents\Projetos\S16 Companion\garmin_teste_ble\source\S16Ble.mc"; @line = 11; @position = 8; @symbol_vardef = [vel,11,8,11]; ]
+    var vel = 0.0;
+    [ @file = "D:\Documents\Projetos\S16 Companion\garmin_teste_ble\source\S16Ble.mc"; @line = 12; @position = 8; @symbol_vardef = [tensao,12,8,14]; ]
+    var tensao = 0.0;
+    [ @file = "D:\Documents\Projetos\S16 Companion\garmin_teste_ble\source\S16Ble.mc"; @line = 13; @position = 8; @symbol_vardef = [achado,13,8,14]; ]
+    var achado = "";
+    [ @file = "D:\Documents\Projetos\S16 Companion\garmin_teste_ble\source\S16Ble.mc"; @line = 14; @position = 8; @symbol_vardef = [ultimo,14,8,14]; ]
+    var ultimo = "";
+    [ @file = "D:\Documents\Projetos\S16 Companion\garmin_teste_ble\source\S16Ble.mc"; @line = 15; @position = 8; @symbol_vardef = [dispositivo,15,8,19]; ]
+    var dispositivo = null;
+    [ @file = "D:\Documents\Projetos\S16 Companion\garmin_teste_ble\source\S16Ble.mc"; @line = 16; @position = 8; @symbol_vardef = [svc,16,8,11]; ]
+    var svc = null;
+    [ @file = "D:\Documents\Projetos\S16 Companion\garmin_teste_ble\source\S16Ble.mc"; @line = 17; @position = 8; @symbol_vardef = [chr,17,8,11]; ]
+    var chr = null;
+    [ @file = "D:\Documents\Projetos\S16 Companion\garmin_teste_ble\source\S16Ble.mc"; @line = 19; @symbol_functiondef = [initialize,19,13,23]; ]
+    function initialize() as Void {
+D__Documents_Projetos_S16_Companion_garmin_teste_ble_source_S16Ble_mc_19_26_24_4_start:
+[ "D:\Documents\Projetos\S16 Companion\garmin_teste_ble\source\S16Ble.mc" 20 8 ]
+        symbol [ BleDelegate %tmp.2 20 8 19 ];
+        %tmp.2 = getv ? :BleDelegate;
+        symbol [ initialize %tmp.3 20 20 30 ];
+        %tmp.3 = getv function %tmp.2 :initialize;
+        invoke %tmp.2 %tmp.3();
+[ "D:\Documents\Projetos\S16 Companion\garmin_teste_ble\source\S16Ble.mc" 22 8 ]
+        symbol [ BluetoothLowEnergy %tmp.4 22 14 32 ];
+        %tmp.4 = getm $.Toybox.BluetoothLowEnergy;
+        symbol [ stringToUuid %tmp.5 22 33 45 ];
+        %tmp.5 = getv function %tmp.4 :stringToUuid;
+        %tmp.6 = "0000ffe0-0000-1000-8000-00805f9b34fb";
+        %tmp.7 = invoke %tmp.4 %tmp.5(%tmp.6);
+        symbol [ svc ? 22 8 11 ];
+        putv self :svc %tmp.7;
+[ "D:\Documents\Projetos\S16 Companion\garmin_teste_ble\source\S16Ble.mc" 23 8 ]
+        symbol [ BluetoothLowEnergy %tmp.8 23 14 32 ];
+        %tmp.8 = getm $.Toybox.BluetoothLowEnergy;
+        symbol [ stringToUuid %tmp.9 23 33 45 ];
+        %tmp.9 = getv function %tmp.8 :stringToUuid;
+        %tmp.10 = "0000ffe1-0000-1000-8000-00805f9b34fb";
+        %tmp.11 = invoke %tmp.8 %tmp.9(%tmp.10);
+        symbol [ chr ? 23 8 11 ];
+        putv self :chr %tmp.11;
+D__Documents_Projetos_S16_Companion_garmin_teste_ble_source_S16Ble_mc_19_26_24_4_stop:
+    }
+    [ @file = "D:\Documents\Projetos\S16 Companion\garmin_teste_ble\source\S16Ble.mc"; @line = 26; @symbol_functiondef = [iniciar,26,13,20]; ]
+    function iniciar() {
+D__Documents_Projetos_S16_Companion_garmin_teste_ble_source_S16Ble_mc_26_23_41_4_start:
+[ "D:\Documents\Projetos\S16 Companion\garmin_teste_ble\source\S16Ble.mc" 27 8 ]
+        symbol [ System %tmp.1 27 8 14 ];
+        %tmp.1 = getm $.Toybox.System;
+        symbol [ println %tmp.2 27 15 22 ];
+        %tmp.2 = getv function %tmp.1 :println;
+        symbol [ VERSAO %tmp.4 27 23 29 ];
+        %tmp.4 = getv ? :VERSAO;
+        invoke %tmp.1 %tmp.2(%tmp.4);
+[ "D:\Documents\Projetos\S16 Companion\garmin_teste_ble\source\S16Ble.mc" 28 8 ]
+        symbol [ BluetoothLowEnergy %tmp.5 28 8 26 ];
+        %tmp.5 = getm $.Toybox.BluetoothLowEnergy;
+        symbol [ setDelegate %tmp.6 28 27 38 ];
+        %tmp.6 = getv function %tmp.5 :setDelegate;
+        %tmp.7 = self;
+        symbol [ self %tmp.7 28 39 43 ];
+        invoke %tmp.5 %tmp.6(%tmp.7);
+[ "D:\Documents\Projetos\S16 Companion\garmin_teste_ble\source\S16Ble.mc" 29 8 ]
+        try @D__Documents_Projetos_S16_Companion_garmin_teste_ble_source_S16Ble_mc_29_8_40_8_beginTry @D__Documents_Projetos_S16_Companion_garmin_teste_ble_source_S16Ble_mc_29_8_40_8_endTry @D__Documents_Projetos_S16_Companion_garmin_teste_ble_source_S16Ble_mc_29_8_40_8_catch @D__Documents_Projetos_S16_Companion_garmin_teste_ble_source_S16Ble_mc_29_8_40_8_finally;
+D__Documents_Projetos_S16_Companion_garmin_teste_ble_source_S16Ble_mc_29_8_40_8_beginTry:
+D__Documents_Projetos_S16_Companion_garmin_teste_ble_source_S16Ble_mc_29_12_38_8_start:
+[ "D:\Documents\Projetos\S16 Companion\garmin_teste_ble\source\S16Ble.mc" 30 12 ]
+        symbol [ BluetoothLowEnergy %tmp.8 30 12 30 ];
+        %tmp.8 = getm $.Toybox.BluetoothLowEnergy;
+        symbol [ registerProfile %tmp.9 30 31 46 ];
+        %tmp.9 = getv function %tmp.8 :registerProfile;
+        %tmp.10 = newd 2;
+        %tmp.12 = const :uuid;
+        symbol [ uuid %tmp.12 31 17 21 const ];
+        symbol [ svc %tmp.14 31 25 28 ];
+        %tmp.14 = getv ? :svc;
+        %tmp.15 = dup %tmp.10;
+        %tmp.16 = aputv %tmp.15 %tmp.12 %tmp.14;
+        %tmp.18 = const :characteristics;
+        symbol [ characteristics %tmp.18 32 17 32 const ];
+        %tmp.19 = newa 1;
+        %tmp.20 = newd 2;
+        %tmp.22 = const :uuid;
+        symbol [ uuid %tmp.22 33 21 25 const ];
+        symbol [ chr %tmp.24 33 29 32 ];
+        %tmp.24 = getv ? :chr;
+        %tmp.25 = dup %tmp.20;
+        %tmp.26 = aputv %tmp.25 %tmp.22 %tmp.24;
+        %tmp.28 = const :descriptors;
+        symbol [ descriptors %tmp.28 34 21 32 const ];
+        %tmp.29 = newa 1;
+        symbol [ BluetoothLowEnergy %tmp.30 34 38 56 ];
+        %tmp.30 = getm $.Toybox.BluetoothLowEnergy;
+        symbol [ cccdUuid %tmp.31 34 57 65 ];
+        %tmp.31 = getv function %tmp.30 :cccdUuid;
+        %tmp.32 = invoke %tmp.30 %tmp.31();
+        %tmp.33 = dup %tmp.29;
+        %tmp.34 = aputv %tmp.33 0 %tmp.32;
+        %tmp.35 = dup %tmp.26;
+        %tmp.36 = aputv %tmp.35 %tmp.28 %tmp.34;
+        %tmp.37 = dup %tmp.19;
+        %tmp.38 = aputv %tmp.37 0 %tmp.36;
+        %tmp.39 = dup %tmp.16;
+        %tmp.40 = aputv %tmp.39 %tmp.18 %tmp.38;
+        invoke %tmp.8 %tmp.9(%tmp.40);
+[ "D:\Documents\Projetos\S16 Companion\garmin_teste_ble\source\S16Ble.mc" 37 12 ]
+        %tmp.41 = "registrando FFE0...";
+        symbol [ estado ? 37 12 18 ];
+        putv self :estado %tmp.41;
+D__Documents_Projetos_S16_Companion_garmin_teste_ble_source_S16Ble_mc_29_12_38_8_stop:
+D__Documents_Projetos_S16_Companion_garmin_teste_ble_source_S16Ble_mc_29_8_40_8_endTry:
+        jsr @D__Documents_Projetos_S16_Companion_garmin_teste_ble_source_S16Ble_mc_29_8_40_8_finally;
+        goto @D__Documents_Projetos_S16_Companion_garmin_teste_ble_source_S16Ble_mc_29_8_40_8_end;
+D__Documents_Projetos_S16_Companion_garmin_teste_ble_source_S16Ble_mc_29_8_40_8_catch:
+        %tmp.42 = exception;
+        push %tmp.42;
+[ "D:\Documents\Projetos\S16 Companion\garmin_teste_ble\source\S16Ble.mc" 38 10 ]
+        [ "D__Documents_Projetos_S16_Companion_garmin_teste_ble_source_S16Ble_mc_29_8_40_8_catch" "D__Documents_Projetos_S16_Companion_garmin_teste_ble_source_S16Ble_mc_38_10_40_8_end" ]
+        %e.1 = local;
+        symbol [ e %e.1 38 17 18 ];
+        %tmp.43 = dup %tmp.42;
+        lputv %e.1 %tmp.43;
+        symbol [ e %e.1 38 17 18 ];
+D__Documents_Projetos_S16_Companion_garmin_teste_ble_source_S16Ble_mc_38_20_40_8_start:
+[ "D:\Documents\Projetos\S16 Companion\garmin_teste_ble\source\S16Ble.mc" 39 12 ]
+        %tmp.44 = "registro: excecao ";
+        %tmp.45 = lgetv %e.1;
+        symbol [ e %tmp.45 39 44 45 ];
+        symbol [ getErrorMessage %tmp.46 39 46 61 ];
+        %tmp.46 = getv function %tmp.45 :getErrorMessage;
+        %tmp.47 = invoke %tmp.45 %tmp.46();
+        %tmp.48 = add %tmp.44 %tmp.47;
+        symbol [ estado ? 39 12 18 ];
+        putv self :estado %tmp.48;
+D__Documents_Projetos_S16_Companion_garmin_teste_ble_source_S16Ble_mc_38_20_40_8_stop:
+        jsr @D__Documents_Projetos_S16_Companion_garmin_teste_ble_source_S16Ble_mc_29_8_40_8_finally;
+        pop;
+        goto @D__Documents_Projetos_S16_Companion_garmin_teste_ble_source_S16Ble_mc_29_8_40_8_end;
+D__Documents_Projetos_S16_Companion_garmin_teste_ble_source_S16Ble_mc_38_10_40_8_end:
+        try @D__Documents_Projetos_S16_Companion_garmin_teste_ble_source_S16Ble_mc_29_8_40_8_catch @D__Documents_Projetos_S16_Companion_garmin_teste_ble_source_S16Ble_mc_38_10_40_8_end @D__Documents_Projetos_S16_Companion_garmin_teste_ble_source_S16Ble_mc_38_10_40_8_end @D__Documents_Projetos_S16_Companion_garmin_teste_ble_source_S16Ble_mc_29_8_40_8_finally;
+        jsr @D__Documents_Projetos_S16_Companion_garmin_teste_ble_source_S16Ble_mc_29_8_40_8_finally;
+        throw %tmp.42;
+D__Documents_Projetos_S16_Companion_garmin_teste_ble_source_S16Ble_mc_29_8_40_8_finally:
+        jsrret;
+D__Documents_Projetos_S16_Companion_garmin_teste_ble_source_S16Ble_mc_29_8_40_8_end:
+D__Documents_Projetos_S16_Companion_garmin_teste_ble_source_S16Ble_mc_26_23_41_4_stop:
+    }
+    [ @file = "D:\Documents\Projetos\S16 Companion\garmin_teste_ble\source\S16Ble.mc"; @line = 43; @symbol_functiondef = [parar,43,13,18]; ]
+    function parar() {
+D__Documents_Projetos_S16_Companion_garmin_teste_ble_source_S16Ble_mc_43_21_51_4_start:
+[ "D:\Documents\Projetos\S16 Companion\garmin_teste_ble\source\S16Ble.mc" 44 8 ]
+        try @D__Documents_Projetos_S16_Companion_garmin_teste_ble_source_S16Ble_mc_44_8_50_8_beginTry @D__Documents_Projetos_S16_Companion_garmin_teste_ble_source_S16Ble_mc_44_8_50_8_endTry @D__Documents_Projetos_S16_Companion_garmin_teste_ble_source_S16Ble_mc_44_8_50_8_catch @D__Documents_Projetos_S16_Companion_garmin_teste_ble_source_S16Ble_mc_44_8_50_8_finally;
+D__Documents_Projetos_S16_Companion_garmin_teste_ble_source_S16Ble_mc_44_8_50_8_beginTry:
+D__Documents_Projetos_S16_Companion_garmin_teste_ble_source_S16Ble_mc_44_12_49_8_start:
+[ "D:\Documents\Projetos\S16 Companion\garmin_teste_ble\source\S16Ble.mc" 45 12 ]
+        symbol [ BluetoothLowEnergy %tmp.1 45 12 30 ];
+        %tmp.1 = getm $.Toybox.BluetoothLowEnergy;
+        symbol [ setScanState %tmp.2 45 31 43 ];
+        %tmp.2 = getv function %tmp.1 :setScanState;
+        symbol [ BluetoothLowEnergy %tmp.3 45 44 62 ];
+        %tmp.3 = getm $.Toybox.BluetoothLowEnergy;
+        symbol [ SCAN_STATE_OFF %tmp.4 45 63 77 ];
+        %tmp.4 = getv %tmp.3 :SCAN_STATE_OFF;
+        invoke %tmp.1 %tmp.2(%tmp.4);
+[ "D:\Documents\Projetos\S16 Companion\garmin_teste_ble\source\S16Ble.mc" 46 12 ]
+D__Documents_Projetos_S16_Companion_garmin_teste_ble_source_S16Ble_mc_46_12_48_12_if_stmt:
+        symbol [ dispositivo %tmp.6 46 16 27 ];
+        %tmp.6 = getv ? :dispositivo;
+        %tmp.7 = null;
+        %tmp.8 = ne %tmp.6 %tmp.7;
+        bf %tmp.8 @D__Documents_Projetos_S16_Companion_garmin_teste_ble_source_S16Ble_mc_46_12_48_12_if_end;
+D__Documents_Projetos_S16_Companion_garmin_teste_ble_source_S16Ble_mc_46_12_48_12_if_true:
+D__Documents_Projetos_S16_Companion_garmin_teste_ble_source_S16Ble_mc_46_37_48_12_start:
+[ "D:\Documents\Projetos\S16 Companion\garmin_teste_ble\source\S16Ble.mc" 47 16 ]
+        symbol [ BluetoothLowEnergy %tmp.9 47 16 34 ];
+        %tmp.9 = getm $.Toybox.BluetoothLowEnergy;
+        symbol [ unpairDevice %tmp.10 47 35 47 ];
+        %tmp.10 = getv function %tmp.9 :unpairDevice;
+        symbol [ dispositivo %tmp.12 47 48 59 ];
+        %tmp.12 = getv ? :dispositivo;
+        %tmp.13 = as %tmp.12 { (!Null) };
+        invoke %tmp.9 %tmp.10(%tmp.13);
+D__Documents_Projetos_S16_Companion_garmin_teste_ble_source_S16Ble_mc_46_37_48_12_stop:
+        goto @D__Documents_Projetos_S16_Companion_garmin_teste_ble_source_S16Ble_mc_46_12_48_12_if_end;
+D__Documents_Projetos_S16_Companion_garmin_teste_ble_source_S16Ble_mc_46_12_48_12_if_end:
+D__Documents_Projetos_S16_Companion_garmin_teste_ble_source_S16Ble_mc_44_12_49_8_stop:
+D__Documents_Projetos_S16_Companion_garmin_teste_ble_source_S16Ble_mc_44_8_50_8_endTry:
+        jsr @D__Documents_Projetos_S16_Companion_garmin_teste_ble_source_S16Ble_mc_44_8_50_8_finally;
+        goto @D__Documents_Projetos_S16_Companion_garmin_teste_ble_source_S16Ble_mc_44_8_50_8_end;
+D__Documents_Projetos_S16_Companion_garmin_teste_ble_source_S16Ble_mc_44_8_50_8_catch:
+        %tmp.14 = exception;
+        push %tmp.14;
+[ "D:\Documents\Projetos\S16 Companion\garmin_teste_ble\source\S16Ble.mc" 49 10 ]
+        [ "D__Documents_Projetos_S16_Companion_garmin_teste_ble_source_S16Ble_mc_44_8_50_8_catch" "D__Documents_Projetos_S16_Companion_garmin_teste_ble_source_S16Ble_mc_49_10_50_8_end" ]
+        %e.1 = local;
+        symbol [ e %e.1 49 17 18 ];
+        %tmp.15 = dup %tmp.14;
+        lputv %e.1 %tmp.15;
+        symbol [ e %e.1 49 17 18 ];
+        jsr @D__Documents_Projetos_S16_Companion_garmin_teste_ble_source_S16Ble_mc_44_8_50_8_finally;
+        pop;
+        goto @D__Documents_Projetos_S16_Companion_garmin_teste_ble_source_S16Ble_mc_44_8_50_8_end;
+D__Documents_Projetos_S16_Companion_garmin_teste_ble_source_S16Ble_mc_49_10_50_8_end:
+        try @D__Documents_Projetos_S16_Companion_garmin_teste_ble_source_S16Ble_mc_44_8_50_8_catch @D__Documents_Projetos_S16_Companion_garmin_teste_ble_source_S16Ble_mc_49_10_50_8_end @D__Documents_Projetos_S16_Companion_garmin_teste_ble_source_S16Ble_mc_49_10_50_8_end @D__Documents_Projetos_S16_Companion_garmin_teste_ble_source_S16Ble_mc_44_8_50_8_finally;
+        jsr @D__Documents_Projetos_S16_Companion_garmin_teste_ble_source_S16Ble_mc_44_8_50_8_finally;
+        throw %tmp.14;
+D__Documents_Projetos_S16_Companion_garmin_teste_ble_source_S16Ble_mc_44_8_50_8_finally:
+        jsrret;
+D__Documents_Projetos_S16_Companion_garmin_teste_ble_source_S16Ble_mc_44_8_50_8_end:
+D__Documents_Projetos_S16_Companion_garmin_teste_ble_source_S16Ble_mc_43_21_51_4_stop:
+    }
+    [ @file = "D:\Documents\Projetos\S16 Companion\garmin_teste_ble\source\S16Ble.mc"; @line = 54; @symbol_functiondef = [onProfileRegister,54,13,30]; @symbol_param<0> = [uuid,54,31,35]; @symbol_param<1> = [status,54,37,43]; ]
+    function onProfileRegister(uuid, status) {
+D__Documents_Projetos_S16_Companion_garmin_teste_ble_source_S16Ble_mc_54_45_62_4_start:
+[ "D:\Documents\Projetos\S16 Companion\garmin_teste_ble\source\S16Ble.mc" 55 8 ]
+D__Documents_Projetos_S16_Companion_garmin_teste_ble_source_S16Ble_mc_55_8_60_8_if_stmt:
+        %tmp.1 = lgetv %status;
+        symbol [ status %tmp.1 55 12 18 ];
+        symbol [ BluetoothLowEnergy %tmp.2 55 22 40 ];
+        %tmp.2 = getm $.Toybox.BluetoothLowEnergy;
+        symbol [ STATUS_SUCCESS %tmp.3 55 41 55 ];
+        %tmp.3 = getv %tmp.2 :STATUS_SUCCESS;
+        %tmp.4 = eq %tmp.1 %tmp.3;
+        bf %tmp.4 @D__Documents_Projetos_S16_Companion_garmin_teste_ble_source_S16Ble_mc_55_8_60_8_if_else_false;
+D__Documents_Projetos_S16_Companion_garmin_teste_ble_source_S16Ble_mc_55_8_60_8_if_true:
+D__Documents_Projetos_S16_Companion_garmin_teste_ble_source_S16Ble_mc_55_57_58_8_start:
+[ "D:\Documents\Projetos\S16 Companion\garmin_teste_ble\source\S16Ble.mc" 56 12 ]
+        %tmp.5 = "registrou; procurando o C3";
+        symbol [ estado ? 56 12 18 ];
+        putv self :estado %tmp.5;
+[ "D:\Documents\Projetos\S16 Companion\garmin_teste_ble\source\S16Ble.mc" 57 12 ]
+        symbol [ BluetoothLowEnergy %tmp.6 57 12 30 ];
+        %tmp.6 = getm $.Toybox.BluetoothLowEnergy;
+        symbol [ setScanState %tmp.7 57 31 43 ];
+        %tmp.7 = getv function %tmp.6 :setScanState;
+        symbol [ BluetoothLowEnergy %tmp.8 57 44 62 ];
+        %tmp.8 = getm $.Toybox.BluetoothLowEnergy;
+        symbol [ SCAN_STATE_SCANNING %tmp.9 57 63 82 ];
+        %tmp.9 = getv %tmp.8 :SCAN_STATE_SCANNING;
+        invoke %tmp.6 %tmp.7(%tmp.9);
+D__Documents_Projetos_S16_Companion_garmin_teste_ble_source_S16Ble_mc_55_57_58_8_stop:
+        goto @D__Documents_Projetos_S16_Companion_garmin_teste_ble_source_S16Ble_mc_55_8_60_8_if_end;
+D__Documents_Projetos_S16_Companion_garmin_teste_ble_source_S16Ble_mc_55_8_60_8_if_else_false:
+D__Documents_Projetos_S16_Companion_garmin_teste_ble_source_S16Ble_mc_58_15_60_8_start:
+[ "D:\Documents\Projetos\S16 Companion\garmin_teste_ble\source\S16Ble.mc" 59 12 ]
+        %tmp.10 = "registro FALHOU: status ";
+        %tmp.11 = lgetv %status;
+        symbol [ status %tmp.11 59 50 56 ];
+        %tmp.12 = add %tmp.10 %tmp.11;
+        symbol [ estado ? 59 12 18 ];
+        putv self :estado %tmp.12;
+D__Documents_Projetos_S16_Companion_garmin_teste_ble_source_S16Ble_mc_58_15_60_8_stop:
+D__Documents_Projetos_S16_Companion_garmin_teste_ble_source_S16Ble_mc_55_8_60_8_if_end:
+[ "D:\Documents\Projetos\S16 Companion\garmin_teste_ble\source\S16Ble.mc" 61 8 ]
+        symbol [ WatchUi %tmp.13 61 8 15 ];
+        %tmp.13 = getm $.Toybox.WatchUi;
+        symbol [ requestUpdate %tmp.14 61 16 29 ];
+        %tmp.14 = getv function %tmp.13 :requestUpdate;
+        invoke %tmp.13 %tmp.14();
+D__Documents_Projetos_S16_Companion_garmin_teste_ble_source_S16Ble_mc_54_45_62_4_stop:
+    }
+    [ @file = "D:\Documents\Projetos\S16 Companion\garmin_teste_ble\source\S16Ble.mc"; @line = 65; @symbol_functiondef = [onScanResults,65,13,26]; @symbol_param<0> = [resultados,65,27,37]; ]
+    function onScanResults(resultados) {
+D__Documents_Projetos_S16_Companion_garmin_teste_ble_source_S16Ble_mc_65_39_95_4_start:
+[ "D:\Documents\Projetos\S16 Companion\garmin_teste_ble\source\S16Ble.mc" 66 8 ]
+        [ "D__Documents_Projetos_S16_Companion_garmin_teste_ble_source_S16Ble_mc_65_39_95_4_start" "D__Documents_Projetos_S16_Companion_garmin_teste_ble_source_S16Ble_mc_65_39_95_4_stop" ]
+        %obj.1 = local;
+        symbol [ obj %obj.1 66 12 15 ];
+        %tmp.1 = lgetv %resultados;
+        symbol [ resultados %tmp.1 66 18 28 ];
+        symbol [ next %tmp.2 66 29 33 ];
+        %tmp.2 = getv function %tmp.1 :next;
+        %tmp.3 = invoke %tmp.1 %tmp.2();
+        lputv %obj.1 %tmp.3;
+        symbol [ obj %obj.1 66 12 15 ];
+[ "D:\Documents\Projetos\S16 Companion\garmin_teste_ble\source\S16Ble.mc" 67 8 ]
+        while @D__Documents_Projetos_S16_Companion_garmin_teste_ble_source_S16Ble_mc_67_8_94_8_while_test @D__Documents_Projetos_S16_Companion_garmin_teste_ble_source_S16Ble_mc_67_8_94_8_while_end;
+D__Documents_Projetos_S16_Companion_garmin_teste_ble_source_S16Ble_mc_67_8_94_8_while_test:
+        %tmp.4 = lgetv %obj.1;
+        symbol [ obj %tmp.4 67 15 18 ];
+        %tmp.5 = null;
+        %tmp.6 = ne %tmp.4 %tmp.5;
+        bf %tmp.6 @D__Documents_Projetos_S16_Companion_garmin_teste_ble_source_S16Ble_mc_67_8_94_8_while_end;
+D__Documents_Projetos_S16_Companion_garmin_teste_ble_source_S16Ble_mc_67_8_94_8_while_begin:
+D__Documents_Projetos_S16_Companion_garmin_teste_ble_source_S16Ble_mc_67_28_94_8_start:
+[ "D:\Documents\Projetos\S16 Companion\garmin_teste_ble\source\S16Ble.mc" 68 12 ]
+        [ "D__Documents_Projetos_S16_Companion_garmin_teste_ble_source_S16Ble_mc_67_28_94_8_start" "D__Documents_Projetos_S16_Companion_garmin_teste_ble_source_S16Ble_mc_67_28_94_8_stop" ]
+        %r.2 = local;
+        symbol [ r %r.2 68 16 17 ];
+        %tmp.7 = lgetv %obj.1;
+        symbol [ obj %tmp.7 68 20 23 ];
+        %tmp.8 = as %tmp.7 { (!Null) };
+        %tmp.9 = as %tmp.8 BluetoothLowEnergy.ScanResult;
+        symbol [ BluetoothLowEnergy %tmp.9 68 27 45 ];
+        symbol [ ScanResult %tmp.9 68 46 56 ];
+        lputv %r.2 %tmp.9;
+        symbol [ r %r.2 68 16 17 ];
+[ "D:\Documents\Projetos\S16 Companion\garmin_teste_ble\source\S16Ble.mc" 69 12 ]
+        %tmp.10 = lgetv %resultados;
+        symbol [ resultados %tmp.10 69 18 28 ];
+        symbol [ next %tmp.11 69 29 33 ];
+        %tmp.11 = getv function %tmp.10 :next;
+        %tmp.12 = invoke %tmp.10 %tmp.11();
+        lputv %obj.1 %tmp.12;
+        symbol [ obj %obj.1 69 12 15 ];
+[ "D:\Documents\Projetos\S16 Companion\garmin_teste_ble\source\S16Ble.mc" 70 12 ]
+        [ "D__Documents_Projetos_S16_Companion_garmin_teste_ble_source_S16Ble_mc_67_28_94_8_start" "D__Documents_Projetos_S16_Companion_garmin_teste_ble_source_S16Ble_mc_67_28_94_8_stop" ]
+        %nome.3 = local;
+        symbol [ nome %nome.3 70 16 20 ];
+        %tmp.13 = lgetv %r.2;
+        symbol [ r %tmp.13 70 23 24 ];
+        symbol [ getDeviceName %tmp.14 70 25 38 ];
+        %tmp.14 = getv function %tmp.13 :getDeviceName;
+        %tmp.15 = invoke %tmp.13 %tmp.14();
+        lputv %nome.3 %tmp.15;
+        symbol [ nome %nome.3 70 16 20 ];
+[ "D:\Documents\Projetos\S16 Companion\garmin_teste_ble\source\S16Ble.mc" 71 12 ]
+        [ "D__Documents_Projetos_S16_Companion_garmin_teste_ble_source_S16Ble_mc_67_28_94_8_start" "D__Documents_Projetos_S16_Companion_garmin_teste_ble_source_S16Ble_mc_67_28_94_8_stop" ]
+        %serve.4 = local;
+        symbol [ serve %serve.4 71 16 21 ];
+        %tmp.16 = false;
+        lputv %serve.4 %tmp.16;
+        symbol [ serve %serve.4 71 16 21 ];
+[ "D:\Documents\Projetos\S16 Companion\garmin_teste_ble\source\S16Ble.mc" 72 12 ]
+D__Documents_Projetos_S16_Companion_garmin_teste_ble_source_S16Ble_mc_72_12_81_12_if_stmt:
+D__Documents_Projetos_S16_Companion_garmin_teste_ble_source_S16Ble_mc_72_16_72_52_begin:
+        %tmp.17 = lgetv %nome.3;
+        symbol [ nome %tmp.17 72 16 20 ];
+        %tmp.18 = null;
+        %tmp.19 = ne %tmp.17 %tmp.18;
+        bf %tmp.19 @D__Documents_Projetos_S16_Companion_garmin_teste_ble_source_S16Ble_mc_72_12_81_12_if_else_false;
+D__Documents_Projetos_S16_Companion_garmin_teste_ble_source_S16Ble_mc_72_32_72_52_true:
+        %tmp.20 = lgetv %nome.3;
+        symbol [ nome %tmp.20 72 32 36 ];
+        %tmp.21 = as %tmp.20 { (!Null) };
+        symbol [ find %tmp.22 72 37 41 ];
+        %tmp.22 = getv function %tmp.21 :find;
+        %tmp.23 = "KSN";
+        %tmp.24 = invoke %tmp.21 %tmp.22(%tmp.23);
+        %tmp.25 = 0;
+        %tmp.26 = eq %tmp.24 %tmp.25;
+        push %tmp.26;
+D__Documents_Projetos_S16_Companion_garmin_teste_ble_source_S16Ble_mc_72_32_72_52_end:
+        %tmp.27 = phi [%tmp.19 @D__Documents_Projetos_S16_Companion_garmin_teste_ble_source_S16Ble_mc_72_16_72_52_begin] [%tmp.26 @D__Documents_Projetos_S16_Companion_garmin_teste_ble_source_S16Ble_mc_72_32_72_52_true] [%tmp.27 @D__Documents_Projetos_S16_Companion_garmin_teste_ble_source_S16Ble_mc_72_32_72_52_end];
+        bf %tmp.27 @D__Documents_Projetos_S16_Companion_garmin_teste_ble_source_S16Ble_mc_72_12_81_12_if_else_false;
+D__Documents_Projetos_S16_Companion_garmin_teste_ble_source_S16Ble_mc_72_12_81_12_if_true:
+D__Documents_Projetos_S16_Companion_garmin_teste_ble_source_S16Ble_mc_72_55_74_12_start:
+[ "D:\Documents\Projetos\S16 Companion\garmin_teste_ble\source\S16Ble.mc" 73 16 ]
+        %tmp.28 = true;
+        lputv %serve.4 %tmp.28;
+        symbol [ serve %serve.4 73 16 21 ];
+D__Documents_Projetos_S16_Companion_garmin_teste_ble_source_S16Ble_mc_72_55_74_12_stop:
+        goto @D__Documents_Projetos_S16_Companion_garmin_teste_ble_source_S16Ble_mc_72_12_81_12_if_end;
+D__Documents_Projetos_S16_Companion_garmin_teste_ble_source_S16Ble_mc_72_12_81_12_if_else_false:
+D__Documents_Projetos_S16_Companion_garmin_teste_ble_source_S16Ble_mc_74_19_81_12_start:
+[ "D:\Documents\Projetos\S16 Companion\garmin_teste_ble\source\S16Ble.mc" 75 16 ]
+        [ "D__Documents_Projetos_S16_Companion_garmin_teste_ble_source_S16Ble_mc_74_19_81_12_start" "D__Documents_Projetos_S16_Companion_garmin_teste_ble_source_S16Ble_mc_74_19_81_12_stop" ]
+        %uuids.5 = local;
+        symbol [ uuids %uuids.5 75 20 25 ];
+        %tmp.29 = lgetv %r.2;
+        symbol [ r %tmp.29 75 28 29 ];
+        symbol [ getServiceUuids %tmp.30 75 30 45 ];
+        %tmp.30 = getv function %tmp.29 :getServiceUuids;
+        %tmp.31 = invoke %tmp.29 %tmp.30();
+        lputv %uuids.5 %tmp.31;
+        symbol [ uuids %uuids.5 75 20 25 ];
+[ "D:\Documents\Projetos\S16 Companion\garmin_teste_ble\source\S16Ble.mc" 76 16 ]
+        for @D__Documents_Projetos_S16_Companion_garmin_teste_ble_source_S16Ble_mc_76_16_80_16_for_test @D__Documents_Projetos_S16_Companion_garmin_teste_ble_source_S16Ble_mc_76_16_80_16_for_incr @D__Documents_Projetos_S16_Companion_garmin_teste_ble_source_S16Ble_mc_76_16_80_16_for_end;
+D__Documents_Projetos_S16_Companion_garmin_teste_ble_source_S16Ble_mc_76_16_80_16_for_init:
+        [ "D__Documents_Projetos_S16_Companion_garmin_teste_ble_source_S16Ble_mc_76_16_80_16_for_begin" "D__Documents_Projetos_S16_Companion_garmin_teste_ble_source_S16Ble_mc_76_16_80_16_for_end" ]
+        %u.6 = local;
+        symbol [ u %u.6 76 25 26 ];
+        %tmp.32 = lgetv %uuids.5;
+        symbol [ uuids %tmp.32 76 29 34 ];
+        symbol [ next %tmp.33 76 35 39 ];
+        %tmp.33 = getv function %tmp.32 :next;
+        %tmp.34 = invoke %tmp.32 %tmp.33();
+        lputv %u.6 %tmp.34;
+        symbol [ u %u.6 76 25 26 ];
+D__Documents_Projetos_S16_Companion_garmin_teste_ble_source_S16Ble_mc_76_16_80_16_for_test:
+        %tmp.35 = lgetv %u.6;
+        symbol [ u %tmp.35 76 43 44 ];
+        %tmp.36 = null;
+        %tmp.37 = ne %tmp.35 %tmp.36;
+        bf %tmp.37 @D__Documents_Projetos_S16_Companion_garmin_teste_ble_source_S16Ble_mc_76_16_80_16_for_end;
+D__Documents_Projetos_S16_Companion_garmin_teste_ble_source_S16Ble_mc_76_16_80_16_for_begin:
+D__Documents_Projetos_S16_Companion_garmin_teste_ble_source_S16Ble_mc_76_72_80_16_start:
+[ "D:\Documents\Projetos\S16 Companion\garmin_teste_ble\source\S16Ble.mc" 77 20 ]
+D__Documents_Projetos_S16_Companion_garmin_teste_ble_source_S16Ble_mc_77_20_79_20_if_stmt:
+        %tmp.38 = lgetv %u.6;
+        symbol [ u %tmp.38 77 24 25 ];
+        %tmp.39 = as %tmp.38 { (!Null) };
+        symbol [ equals %tmp.40 77 26 32 ];
+        %tmp.40 = getv function %tmp.39 :equals;
+        symbol [ svc %tmp.42 77 33 36 ];
+        %tmp.42 = getv ? :svc;
+        %tmp.43 = invoke %tmp.39 %tmp.40(%tmp.42);
+        bf %tmp.43 @D__Documents_Projetos_S16_Companion_garmin_teste_ble_source_S16Ble_mc_77_20_79_20_if_end;
+D__Documents_Projetos_S16_Companion_garmin_teste_ble_source_S16Ble_mc_77_20_79_20_if_true:
+D__Documents_Projetos_S16_Companion_garmin_teste_ble_source_S16Ble_mc_77_39_79_20_start:
+[ "D:\Documents\Projetos\S16 Companion\garmin_teste_ble\source\S16Ble.mc" 78 24 ]
+        %tmp.44 = true;
+        lputv %serve.4 %tmp.44;
+        symbol [ serve %serve.4 78 24 29 ];
+D__Documents_Projetos_S16_Companion_garmin_teste_ble_source_S16Ble_mc_77_39_79_20_stop:
+        goto @D__Documents_Projetos_S16_Companion_garmin_teste_ble_source_S16Ble_mc_77_20_79_20_if_end;
+D__Documents_Projetos_S16_Companion_garmin_teste_ble_source_S16Ble_mc_77_20_79_20_if_end:
+D__Documents_Projetos_S16_Companion_garmin_teste_ble_source_S16Ble_mc_76_72_80_16_stop:
+D__Documents_Projetos_S16_Companion_garmin_teste_ble_source_S16Ble_mc_76_16_80_16_for_incr:
+[ "D:\Documents\Projetos\S16 Companion\garmin_teste_ble\source\S16Ble.mc" 76 ]
+        %tmp.45 = lgetv %uuids.5;
+        symbol [ uuids %tmp.45 76 58 63 ];
+        symbol [ next %tmp.46 76 64 68 ];
+        %tmp.46 = getv function %tmp.45 :next;
+        %tmp.47 = invoke %tmp.45 %tmp.46();
+        lputv %u.6 %tmp.47;
+        symbol [ u %u.6 76 54 55 ];
+        goto @D__Documents_Projetos_S16_Companion_garmin_teste_ble_source_S16Ble_mc_76_16_80_16_for_test;
+D__Documents_Projetos_S16_Companion_garmin_teste_ble_source_S16Ble_mc_76_16_80_16_for_end:
+D__Documents_Projetos_S16_Companion_garmin_teste_ble_source_S16Ble_mc_74_19_81_12_stop:
+D__Documents_Projetos_S16_Companion_garmin_teste_ble_source_S16Ble_mc_72_12_81_12_if_end:
+[ "D:\Documents\Projetos\S16 Companion\garmin_teste_ble\source\S16Ble.mc" 82 12 ]
+D__Documents_Projetos_S16_Companion_garmin_teste_ble_source_S16Ble_mc_82_12_93_12_if_stmt:
+        %tmp.48 = lgetv %serve.4;
+        symbol [ serve %tmp.48 82 16 21 ];
+        bf %tmp.48 @D__Documents_Projetos_S16_Companion_garmin_teste_ble_source_S16Ble_mc_82_12_93_12_if_end;
+D__Documents_Projetos_S16_Companion_garmin_teste_ble_source_S16Ble_mc_82_12_93_12_if_true:
+D__Documents_Projetos_S16_Companion_garmin_teste_ble_source_S16Ble_mc_82_23_93_12_start:
+[ "D:\Documents\Projetos\S16 Companion\garmin_teste_ble\source\S16Ble.mc" 83 16 ]
+D__Documents_Projetos_S16_Companion_garmin_teste_ble_source_S16Ble_mc_83_25_83_49_begin:
+        %tmp.49 = lgetv %nome.3;
+        symbol [ nome %tmp.49 83 26 30 ];
+        %tmp.50 = null;
+        %tmp.51 = ne %tmp.49 %tmp.50;
+        bf %tmp.51 @D__Documents_Projetos_S16_Companion_garmin_teste_ble_source_S16Ble_mc_83_25_83_49_else_false;
+D__Documents_Projetos_S16_Companion_garmin_teste_ble_source_S16Ble_mc_83_25_83_49_true:
+        %tmp.52 = lgetv %nome.3;
+        symbol [ nome %tmp.52 83 42 46 ];
+        %tmp.53 = as %tmp.52 { (!Null) };
+        push %tmp.53;
+        goto @D__Documents_Projetos_S16_Companion_garmin_teste_ble_source_S16Ble_mc_83_25_83_49_end;
+D__Documents_Projetos_S16_Companion_garmin_teste_ble_source_S16Ble_mc_83_25_83_49_else_false:
+        %tmp.54 = "(sem nome)";
+        push %tmp.54;
+D__Documents_Projetos_S16_Companion_garmin_teste_ble_source_S16Ble_mc_83_25_83_49_end:
+        %tmp.55 = phi [%tmp.51 @D__Documents_Projetos_S16_Companion_garmin_teste_ble_source_S16Ble_mc_83_25_83_49_begin] [%tmp.53 @D__Documents_Projetos_S16_Companion_garmin_teste_ble_source_S16Ble_mc_83_25_83_49_true] [%tmp.54 @D__Documents_Projetos_S16_Companion_garmin_teste_ble_source_S16Ble_mc_83_25_83_49_else_false] [%tmp.55 @D__Documents_Projetos_S16_Companion_garmin_teste_ble_source_S16Ble_mc_83_25_83_49_end];
+        symbol [ achado ? 83 16 22 ];
+        putv self :achado %tmp.55;
+[ "D:\Documents\Projetos\S16 Companion\garmin_teste_ble\source\S16Ble.mc" 84 16 ]
+        symbol [ BluetoothLowEnergy %tmp.56 84 16 34 ];
+        %tmp.56 = getm $.Toybox.BluetoothLowEnergy;
+        symbol [ setScanState %tmp.57 84 35 47 ];
+        %tmp.57 = getv function %tmp.56 :setScanState;
+        symbol [ BluetoothLowEnergy %tmp.58 84 48 66 ];
+        %tmp.58 = getm $.Toybox.BluetoothLowEnergy;
+        symbol [ SCAN_STATE_OFF %tmp.59 84 67 81 ];
+        %tmp.59 = getv %tmp.58 :SCAN_STATE_OFF;
+        invoke %tmp.56 %tmp.57(%tmp.59);
+[ "D:\Documents\Projetos\S16 Companion\garmin_teste_ble\source\S16Ble.mc" 85 16 ]
+        try @D__Documents_Projetos_S16_Companion_garmin_teste_ble_source_S16Ble_mc_85_16_90_16_beginTry @D__Documents_Projetos_S16_Companion_garmin_teste_ble_source_S16Ble_mc_85_16_90_16_endTry @D__Documents_Projetos_S16_Companion_garmin_teste_ble_source_S16Ble_mc_85_16_90_16_catch @D__Documents_Projetos_S16_Companion_garmin_teste_ble_source_S16Ble_mc_85_16_90_16_finally;
+D__Documents_Projetos_S16_Companion_garmin_teste_ble_source_S16Ble_mc_85_16_90_16_beginTry:
+D__Documents_Projetos_S16_Companion_garmin_teste_ble_source_S16Ble_mc_85_20_88_16_start:
+[ "D:\Documents\Projetos\S16 Companion\garmin_teste_ble\source\S16Ble.mc" 86 20 ]
+        symbol [ BluetoothLowEnergy %tmp.60 86 34 52 ];
+        %tmp.60 = getm $.Toybox.BluetoothLowEnergy;
+        symbol [ pairDevice %tmp.61 86 53 63 ];
+        %tmp.61 = getv function %tmp.60 :pairDevice;
+        %tmp.62 = lgetv %r.2;
+        symbol [ r %tmp.62 86 64 65 ];
+        %tmp.63 = invoke %tmp.60 %tmp.61(%tmp.62);
+        symbol [ dispositivo ? 86 20 31 ];
+        putv self :dispositivo %tmp.63;
+[ "D:\Documents\Projetos\S16 Companion\garmin_teste_ble\source\S16Ble.mc" 87 20 ]
+        %tmp.64 = "conectando em ";
+        symbol [ achado %tmp.66 87 48 54 ];
+        %tmp.66 = getv ? :achado;
+        %tmp.67 = add %tmp.64 %tmp.66;
+        symbol [ estado ? 87 20 26 ];
+        putv self :estado %tmp.67;
+D__Documents_Projetos_S16_Companion_garmin_teste_ble_source_S16Ble_mc_85_20_88_16_stop:
+D__Documents_Projetos_S16_Companion_garmin_teste_ble_source_S16Ble_mc_85_16_90_16_endTry:
+        jsr @D__Documents_Projetos_S16_Companion_garmin_teste_ble_source_S16Ble_mc_85_16_90_16_finally;
+        goto @D__Documents_Projetos_S16_Companion_garmin_teste_ble_source_S16Ble_mc_85_16_90_16_end;
+D__Documents_Projetos_S16_Companion_garmin_teste_ble_source_S16Ble_mc_85_16_90_16_catch:
+        %tmp.68 = exception;
+        push %tmp.68;
+[ "D:\Documents\Projetos\S16 Companion\garmin_teste_ble\source\S16Ble.mc" 88 18 ]
+        [ "D__Documents_Projetos_S16_Companion_garmin_teste_ble_source_S16Ble_mc_85_16_90_16_catch" "D__Documents_Projetos_S16_Companion_garmin_teste_ble_source_S16Ble_mc_88_18_90_16_end" ]
+        %e.7 = local;
+        symbol [ e %e.7 88 25 26 ];
+        %tmp.69 = dup %tmp.68;
+        lputv %e.7 %tmp.69;
+        symbol [ e %e.7 88 25 26 ];
+D__Documents_Projetos_S16_Companion_garmin_teste_ble_source_S16Ble_mc_88_28_90_16_start:
+[ "D:\Documents\Projetos\S16 Companion\garmin_teste_ble\source\S16Ble.mc" 89 20 ]
+        %tmp.70 = "pairDevice: excecao ";
+        %tmp.71 = lgetv %e.7;
+        symbol [ e %tmp.71 89 54 55 ];
+        symbol [ getErrorMessage %tmp.72 89 56 71 ];
+        %tmp.72 = getv function %tmp.71 :getErrorMessage;
+        %tmp.73 = invoke %tmp.71 %tmp.72();
+        %tmp.74 = add %tmp.70 %tmp.73;
+        symbol [ estado ? 89 20 26 ];
+        putv self :estado %tmp.74;
+D__Documents_Projetos_S16_Companion_garmin_teste_ble_source_S16Ble_mc_88_28_90_16_stop:
+        jsr @D__Documents_Projetos_S16_Companion_garmin_teste_ble_source_S16Ble_mc_85_16_90_16_finally;
+        pop;
+        goto @D__Documents_Projetos_S16_Companion_garmin_teste_ble_source_S16Ble_mc_85_16_90_16_end;
+D__Documents_Projetos_S16_Companion_garmin_teste_ble_source_S16Ble_mc_88_18_90_16_end:
+        try @D__Documents_Projetos_S16_Companion_garmin_teste_ble_source_S16Ble_mc_85_16_90_16_catch @D__Documents_Projetos_S16_Companion_garmin_teste_ble_source_S16Ble_mc_88_18_90_16_end @D__Documents_Projetos_S16_Companion_garmin_teste_ble_source_S16Ble_mc_88_18_90_16_end @D__Documents_Projetos_S16_Companion_garmin_teste_ble_source_S16Ble_mc_85_16_90_16_finally;
+        jsr @D__Documents_Projetos_S16_Companion_garmin_teste_ble_source_S16Ble_mc_85_16_90_16_finally;
+        throw %tmp.68;
+D__Documents_Projetos_S16_Companion_garmin_teste_ble_source_S16Ble_mc_85_16_90_16_finally:
+        jsrret;
+D__Documents_Projetos_S16_Companion_garmin_teste_ble_source_S16Ble_mc_85_16_90_16_end:
+[ "D:\Documents\Projetos\S16 Companion\garmin_teste_ble\source\S16Ble.mc" 91 16 ]
+        symbol [ WatchUi %tmp.75 91 16 23 ];
+        %tmp.75 = getm $.Toybox.WatchUi;
+        symbol [ requestUpdate %tmp.76 91 24 37 ];
+        %tmp.76 = getv function %tmp.75 :requestUpdate;
+        invoke %tmp.75 %tmp.76();
+[ "D:\Documents\Projetos\S16 Companion\garmin_teste_ble\source\S16Ble.mc" 92 16 ]
+        ret ?;
+D__Documents_Projetos_S16_Companion_garmin_teste_ble_source_S16Ble_mc_82_23_93_12_stop:
+        goto @D__Documents_Projetos_S16_Companion_garmin_teste_ble_source_S16Ble_mc_82_12_93_12_if_end;
+D__Documents_Projetos_S16_Companion_garmin_teste_ble_source_S16Ble_mc_82_12_93_12_if_end:
+D__Documents_Projetos_S16_Companion_garmin_teste_ble_source_S16Ble_mc_67_28_94_8_stop:
+        goto @D__Documents_Projetos_S16_Companion_garmin_teste_ble_source_S16Ble_mc_67_8_94_8_while_test;
+D__Documents_Projetos_S16_Companion_garmin_teste_ble_source_S16Ble_mc_67_8_94_8_while_end:
+D__Documents_Projetos_S16_Companion_garmin_teste_ble_source_S16Ble_mc_65_39_95_4_stop:
+    }
+    [ @file = "D:\Documents\Projetos\S16 Companion\garmin_teste_ble\source\S16Ble.mc"; @line = 98; @symbol_functiondef = [onConnectedStateChanged,98,13,36]; @symbol_param<0> = [device,98,37,43]; @symbol_param<1> = [state,98,45,50]; ]
+    function onConnectedStateChanged(device, state) {
+D__Documents_Projetos_S16_Companion_garmin_teste_ble_source_S16Ble_mc_98_52_125_4_start:
+[ "D:\Documents\Projetos\S16 Companion\garmin_teste_ble\source\S16Ble.mc" 99 8 ]
+D__Documents_Projetos_S16_Companion_garmin_teste_ble_source_S16Ble_mc_99_8_123_8_if_stmt:
+        %tmp.1 = lgetv %state;
+        symbol [ state %tmp.1 99 12 17 ];
+        symbol [ BluetoothLowEnergy %tmp.2 99 21 39 ];
+        %tmp.2 = getm $.Toybox.BluetoothLowEnergy;
+        symbol [ CONNECTION_STATE_CONNECTED %tmp.3 99 40 66 ];
+        %tmp.3 = getv %tmp.2 :CONNECTION_STATE_CONNECTED;
+        %tmp.4 = eq %tmp.1 %tmp.3;
+        bf %tmp.4 @D__Documents_Projetos_S16_Companion_garmin_teste_ble_source_S16Ble_mc_99_8_123_8_if_else_false;
+D__Documents_Projetos_S16_Companion_garmin_teste_ble_source_S16Ble_mc_99_8_123_8_if_true:
+D__Documents_Projetos_S16_Companion_garmin_teste_ble_source_S16Ble_mc_99_68_121_8_start:
+[ "D:\Documents\Projetos\S16 Companion\garmin_teste_ble\source\S16Ble.mc" 100 12 ]
+        [ "D__Documents_Projetos_S16_Companion_garmin_teste_ble_source_S16Ble_mc_99_68_121_8_start" "D__Documents_Projetos_S16_Companion_garmin_teste_ble_source_S16Ble_mc_99_68_121_8_stop" ]
+        %s.1 = local;
+        symbol [ s %s.1 100 16 17 ];
+        %tmp.5 = lgetv %device;
+        symbol [ device %tmp.5 100 20 26 ];
+        symbol [ getService %tmp.6 100 27 37 ];
+        %tmp.6 = getv function %tmp.5 :getService;
+        symbol [ svc %tmp.8 100 38 41 ];
+        %tmp.8 = getv ? :svc;
+        %tmp.9 = invoke %tmp.5 %tmp.6(%tmp.8);
+        lputv %s.1 %tmp.9;
+        symbol [ s %s.1 100 16 17 ];
+[ "D:\Documents\Projetos\S16 Companion\garmin_teste_ble\source\S16Ble.mc" 101 12 ]
+D__Documents_Projetos_S16_Companion_garmin_teste_ble_source_S16Ble_mc_101_12_120_12_if_stmt:
+        %tmp.10 = lgetv %s.1;
+        symbol [ s %tmp.10 101 16 17 ];
+        %tmp.11 = null;
+        %tmp.12 = eq %tmp.10 %tmp.11;
+        bf %tmp.12 @D__Documents_Projetos_S16_Companion_garmin_teste_ble_source_S16Ble_mc_101_12_120_12_if_else_false;
+D__Documents_Projetos_S16_Companion_garmin_teste_ble_source_S16Ble_mc_101_12_120_12_if_true:
+D__Documents_Projetos_S16_Companion_garmin_teste_ble_source_S16Ble_mc_101_27_103_12_start:
+[ "D:\Documents\Projetos\S16 Companion\garmin_teste_ble\source\S16Ble.mc" 102 16 ]
+        %tmp.13 = "conectou, mas nao achou FFE0";
+        symbol [ estado ? 102 16 22 ];
+        putv self :estado %tmp.13;
+D__Documents_Projetos_S16_Companion_garmin_teste_ble_source_S16Ble_mc_101_27_103_12_stop:
+        goto @D__Documents_Projetos_S16_Companion_garmin_teste_ble_source_S16Ble_mc_101_12_120_12_if_end;
+D__Documents_Projetos_S16_Companion_garmin_teste_ble_source_S16Ble_mc_101_12_120_12_if_else_false:
+D__Documents_Projetos_S16_Companion_garmin_teste_ble_source_S16Ble_mc_103_19_120_12_start:
+[ "D:\Documents\Projetos\S16 Companion\garmin_teste_ble\source\S16Ble.mc" 104 16 ]
+        [ "D__Documents_Projetos_S16_Companion_garmin_teste_ble_source_S16Ble_mc_103_19_120_12_start" "D__Documents_Projetos_S16_Companion_garmin_teste_ble_source_S16Ble_mc_103_19_120_12_stop" ]
+        %c.2 = local;
+        symbol [ c %c.2 104 20 21 ];
+        %tmp.14 = lgetv %s.1;
+        symbol [ s %tmp.14 104 24 25 ];
+        %tmp.15 = as %tmp.14 { (!Null) };
+        symbol [ getCharacteristic %tmp.16 104 26 43 ];
+        %tmp.16 = getv function %tmp.15 :getCharacteristic;
+        symbol [ chr %tmp.18 104 44 47 ];
+        %tmp.18 = getv ? :chr;
+        %tmp.19 = invoke %tmp.15 %tmp.16(%tmp.18);
+        lputv %c.2 %tmp.19;
+        symbol [ c %c.2 104 20 21 ];
+[ "D:\Documents\Projetos\S16 Companion\garmin_teste_ble\source\S16Ble.mc" 105 16 ]
+D__Documents_Projetos_S16_Companion_garmin_teste_ble_source_S16Ble_mc_105_16_119_16_if_stmt:
+        %tmp.20 = lgetv %c.2;
+        symbol [ c %tmp.20 105 20 21 ];
+        %tmp.21 = null;
+        %tmp.22 = eq %tmp.20 %tmp.21;
+        bf %tmp.22 @D__Documents_Projetos_S16_Companion_garmin_teste_ble_source_S16Ble_mc_105_16_119_16_if_else_false;
+D__Documents_Projetos_S16_Companion_garmin_teste_ble_source_S16Ble_mc_105_16_119_16_if_true:
+D__Documents_Projetos_S16_Companion_garmin_teste_ble_source_S16Ble_mc_105_31_107_16_start:
+[ "D:\Documents\Projetos\S16 Companion\garmin_teste_ble\source\S16Ble.mc" 106 20 ]
+        %tmp.23 = "conectou, mas nao achou FFE1";
+        symbol [ estado ? 106 20 26 ];
+        putv self :estado %tmp.23;
+D__Documents_Projetos_S16_Companion_garmin_teste_ble_source_S16Ble_mc_105_31_107_16_stop:
+        goto @D__Documents_Projetos_S16_Companion_garmin_teste_ble_source_S16Ble_mc_105_16_119_16_if_end;
+D__Documents_Projetos_S16_Companion_garmin_teste_ble_source_S16Ble_mc_105_16_119_16_if_else_false:
+D__Documents_Projetos_S16_Companion_garmin_teste_ble_source_S16Ble_mc_107_23_119_16_start:
+[ "D:\Documents\Projetos\S16 Companion\garmin_teste_ble\source\S16Ble.mc" 108 20 ]
+        [ "D__Documents_Projetos_S16_Companion_garmin_teste_ble_source_S16Ble_mc_107_23_119_16_start" "D__Documents_Projetos_S16_Companion_garmin_teste_ble_source_S16Ble_mc_107_23_119_16_stop" ]
+        %d.3 = local;
+        symbol [ d %d.3 108 24 25 ];
+        %tmp.24 = lgetv %c.2;
+        symbol [ c %tmp.24 108 28 29 ];
+        %tmp.25 = as %tmp.24 { (!Null) };
+        symbol [ getDescriptor %tmp.26 108 30 43 ];
+        %tmp.26 = getv function %tmp.25 :getDescriptor;
+        symbol [ BluetoothLowEnergy %tmp.27 108 44 62 ];
+        %tmp.27 = getm $.Toybox.BluetoothLowEnergy;
+        symbol [ cccdUuid %tmp.28 108 63 71 ];
+        %tmp.28 = getv function %tmp.27 :cccdUuid;
+        %tmp.29 = invoke %tmp.27 %tmp.28();
+        %tmp.30 = invoke %tmp.25 %tmp.26(%tmp.29);
+        lputv %d.3 %tmp.30;
+        symbol [ d %d.3 108 24 25 ];
+[ "D:\Documents\Projetos\S16 Companion\garmin_teste_ble\source\S16Ble.mc" 109 20 ]
+D__Documents_Projetos_S16_Companion_garmin_teste_ble_source_S16Ble_mc_109_20_118_20_if_stmt:
+        %tmp.31 = lgetv %d.3;
+        symbol [ d %tmp.31 109 24 25 ];
+        %tmp.32 = null;
+        %tmp.33 = eq %tmp.31 %tmp.32;
+        bf %tmp.33 @D__Documents_Projetos_S16_Companion_garmin_teste_ble_source_S16Ble_mc_109_20_118_20_if_else_false;
+D__Documents_Projetos_S16_Companion_garmin_teste_ble_source_S16Ble_mc_109_20_118_20_if_true:
+D__Documents_Projetos_S16_Companion_garmin_teste_ble_source_S16Ble_mc_109_35_111_20_start:
+[ "D:\Documents\Projetos\S16 Companion\garmin_teste_ble\source\S16Ble.mc" 110 24 ]
+        %tmp.34 = "FFE1 sem CCCD";
+        symbol [ estado ? 110 24 30 ];
+        putv self :estado %tmp.34;
+D__Documents_Projetos_S16_Companion_garmin_teste_ble_source_S16Ble_mc_109_35_111_20_stop:
+        goto @D__Documents_Projetos_S16_Companion_garmin_teste_ble_source_S16Ble_mc_109_20_118_20_if_end;
+D__Documents_Projetos_S16_Companion_garmin_teste_ble_source_S16Ble_mc_109_20_118_20_if_else_false:
+D__Documents_Projetos_S16_Companion_garmin_teste_ble_source_S16Ble_mc_111_27_118_20_start:
+[ "D:\Documents\Projetos\S16 Companion\garmin_teste_ble\source\S16Ble.mc" 112 24 ]
+        try @D__Documents_Projetos_S16_Companion_garmin_teste_ble_source_S16Ble_mc_112_24_117_24_beginTry @D__Documents_Projetos_S16_Companion_garmin_teste_ble_source_S16Ble_mc_112_24_117_24_endTry @D__Documents_Projetos_S16_Companion_garmin_teste_ble_source_S16Ble_mc_112_24_117_24_catch @D__Documents_Projetos_S16_Companion_garmin_teste_ble_source_S16Ble_mc_112_24_117_24_finally;
+D__Documents_Projetos_S16_Companion_garmin_teste_ble_source_S16Ble_mc_112_24_117_24_beginTry:
+D__Documents_Projetos_S16_Companion_garmin_teste_ble_source_S16Ble_mc_112_28_115_24_start:
+[ "D:\Documents\Projetos\S16 Companion\garmin_teste_ble\source\S16Ble.mc" 113 28 ]
+        %tmp.35 = lgetv %d.3;
+        symbol [ d %tmp.35 113 28 29 ];
+        %tmp.36 = as %tmp.35 { (!Null) };
+        symbol [ requestWrite %tmp.37 113 30 42 ];
+        %tmp.37 = getv function %tmp.36 :requestWrite;
+        %tmp.38 = newba 2;
+        %tmp.39 = 0x01;
+        %tmp.40 = dup %tmp.38;
+        %tmp.41 = aputv %tmp.40 0 %tmp.39;
+        %tmp.42 = 0x00;
+        %tmp.43 = dup %tmp.41;
+        %tmp.44 = aputv %tmp.43 1 %tmp.42;
+        invoke %tmp.36 %tmp.37(%tmp.44);
+[ "D:\Documents\Projetos\S16 Companion\garmin_teste_ble\source\S16Ble.mc" 114 28 ]
+        %tmp.45 = "assinando FFE1...";
+        symbol [ estado ? 114 28 34 ];
+        putv self :estado %tmp.45;
+D__Documents_Projetos_S16_Companion_garmin_teste_ble_source_S16Ble_mc_112_28_115_24_stop:
+D__Documents_Projetos_S16_Companion_garmin_teste_ble_source_S16Ble_mc_112_24_117_24_endTry:
+        jsr @D__Documents_Projetos_S16_Companion_garmin_teste_ble_source_S16Ble_mc_112_24_117_24_finally;
+        goto @D__Documents_Projetos_S16_Companion_garmin_teste_ble_source_S16Ble_mc_112_24_117_24_end;
+D__Documents_Projetos_S16_Companion_garmin_teste_ble_source_S16Ble_mc_112_24_117_24_catch:
+        %tmp.46 = exception;
+        push %tmp.46;
+[ "D:\Documents\Projetos\S16 Companion\garmin_teste_ble\source\S16Ble.mc" 115 26 ]
+        [ "D__Documents_Projetos_S16_Companion_garmin_teste_ble_source_S16Ble_mc_112_24_117_24_catch" "D__Documents_Projetos_S16_Companion_garmin_teste_ble_source_S16Ble_mc_115_26_117_24_end" ]
+        %e.4 = local;
+        symbol [ e %e.4 115 33 34 ];
+        %tmp.47 = dup %tmp.46;
+        lputv %e.4 %tmp.47;
+        symbol [ e %e.4 115 33 34 ];
+D__Documents_Projetos_S16_Companion_garmin_teste_ble_source_S16Ble_mc_115_36_117_24_start:
+[ "D:\Documents\Projetos\S16 Companion\garmin_teste_ble\source\S16Ble.mc" 116 28 ]
+        %tmp.48 = "assinar: excecao ";
+        %tmp.49 = lgetv %e.4;
+        symbol [ e %tmp.49 116 59 60 ];
+        symbol [ getErrorMessage %tmp.50 116 61 76 ];
+        %tmp.50 = getv function %tmp.49 :getErrorMessage;
+        %tmp.51 = invoke %tmp.49 %tmp.50();
+        %tmp.52 = add %tmp.48 %tmp.51;
+        symbol [ estado ? 116 28 34 ];
+        putv self :estado %tmp.52;
+D__Documents_Projetos_S16_Companion_garmin_teste_ble_source_S16Ble_mc_115_36_117_24_stop:
+        jsr @D__Documents_Projetos_S16_Companion_garmin_teste_ble_source_S16Ble_mc_112_24_117_24_finally;
+        pop;
+        goto @D__Documents_Projetos_S16_Companion_garmin_teste_ble_source_S16Ble_mc_112_24_117_24_end;
+D__Documents_Projetos_S16_Companion_garmin_teste_ble_source_S16Ble_mc_115_26_117_24_end:
+        try @D__Documents_Projetos_S16_Companion_garmin_teste_ble_source_S16Ble_mc_112_24_117_24_catch @D__Documents_Projetos_S16_Companion_garmin_teste_ble_source_S16Ble_mc_115_26_117_24_end @D__Documents_Projetos_S16_Companion_garmin_teste_ble_source_S16Ble_mc_115_26_117_24_end @D__Documents_Projetos_S16_Companion_garmin_teste_ble_source_S16Ble_mc_112_24_117_24_finally;
+        jsr @D__Documents_Projetos_S16_Companion_garmin_teste_ble_source_S16Ble_mc_112_24_117_24_finally;
+        throw %tmp.46;
+D__Documents_Projetos_S16_Companion_garmin_teste_ble_source_S16Ble_mc_112_24_117_24_finally:
+        jsrret;
+D__Documents_Projetos_S16_Companion_garmin_teste_ble_source_S16Ble_mc_112_24_117_24_end:
+D__Documents_Projetos_S16_Companion_garmin_teste_ble_source_S16Ble_mc_111_27_118_20_stop:
+D__Documents_Projetos_S16_Companion_garmin_teste_ble_source_S16Ble_mc_109_20_118_20_if_end:
+D__Documents_Projetos_S16_Companion_garmin_teste_ble_source_S16Ble_mc_107_23_119_16_stop:
+D__Documents_Projetos_S16_Companion_garmin_teste_ble_source_S16Ble_mc_105_16_119_16_if_end:
+D__Documents_Projetos_S16_Companion_garmin_teste_ble_source_S16Ble_mc_103_19_120_12_stop:
+D__Documents_Projetos_S16_Companion_garmin_teste_ble_source_S16Ble_mc_101_12_120_12_if_end:
+D__Documents_Projetos_S16_Companion_garmin_teste_ble_source_S16Ble_mc_99_68_121_8_stop:
+        goto @D__Documents_Projetos_S16_Companion_garmin_teste_ble_source_S16Ble_mc_99_8_123_8_if_end;
+D__Documents_Projetos_S16_Companion_garmin_teste_ble_source_S16Ble_mc_99_8_123_8_if_else_false:
+D__Documents_Projetos_S16_Companion_garmin_teste_ble_source_S16Ble_mc_121_15_123_8_start:
+[ "D:\Documents\Projetos\S16 Companion\garmin_teste_ble\source\S16Ble.mc" 122 12 ]
+        %tmp.53 = "desconectou (o Garmin reconecta sozinho)";
+        symbol [ estado ? 122 12 18 ];
+        putv self :estado %tmp.53;
+D__Documents_Projetos_S16_Companion_garmin_teste_ble_source_S16Ble_mc_121_15_123_8_stop:
+D__Documents_Projetos_S16_Companion_garmin_teste_ble_source_S16Ble_mc_99_8_123_8_if_end:
+[ "D:\Documents\Projetos\S16 Companion\garmin_teste_ble\source\S16Ble.mc" 124 8 ]
+        symbol [ WatchUi %tmp.54 124 8 15 ];
+        %tmp.54 = getm $.Toybox.WatchUi;
+        symbol [ requestUpdate %tmp.55 124 16 29 ];
+        %tmp.55 = getv function %tmp.54 :requestUpdate;
+        invoke %tmp.54 %tmp.55();
+D__Documents_Projetos_S16_Companion_garmin_teste_ble_source_S16Ble_mc_98_52_125_4_stop:
+    }
+    [ @file = "D:\Documents\Projetos\S16 Companion\garmin_teste_ble\source\S16Ble.mc"; @line = 127; @symbol_functiondef = [onDescriptorWrite,127,13,30]; @symbol_param<0> = [descriptor,127,31,41]; @symbol_param<1> = [status,127,43,49]; ]
+    function onDescriptorWrite(descriptor, status) {
+D__Documents_Projetos_S16_Companion_garmin_teste_ble_source_S16Ble_mc_127_51_130_4_start:
+[ "D:\Documents\Projetos\S16 Companion\garmin_teste_ble\source\S16Ble.mc" 128 8 ]
+D__Documents_Projetos_S16_Companion_garmin_teste_ble_source_S16Ble_mc_128_17_128_107_begin:
+        %tmp.1 = lgetv %status;
+        symbol [ status %tmp.1 128 18 24 ];
+        symbol [ BluetoothLowEnergy %tmp.2 128 28 46 ];
+        %tmp.2 = getm $.Toybox.BluetoothLowEnergy;
+        symbol [ STATUS_SUCCESS %tmp.3 128 47 61 ];
+        %tmp.3 = getv %tmp.2 :STATUS_SUCCESS;
+        %tmp.4 = eq %tmp.1 %tmp.3;
+        bf %tmp.4 @D__Documents_Projetos_S16_Companion_garmin_teste_ble_source_S16Ble_mc_128_17_128_107_else_false;
+D__Documents_Projetos_S16_Companion_garmin_teste_ble_source_S16Ble_mc_128_17_128_107_true:
+        %tmp.5 = "RECEBENDO";
+        push %tmp.5;
+        goto @D__Documents_Projetos_S16_Companion_garmin_teste_ble_source_S16Ble_mc_128_17_128_107_end;
+D__Documents_Projetos_S16_Companion_garmin_teste_ble_source_S16Ble_mc_128_17_128_107_else_false:
+        %tmp.6 = "assinar falhou: ";
+        %tmp.7 = lgetv %status;
+        symbol [ status %tmp.7 128 101 107 ];
+        %tmp.8 = add %tmp.6 %tmp.7;
+        push %tmp.8;
+D__Documents_Projetos_S16_Companion_garmin_teste_ble_source_S16Ble_mc_128_17_128_107_end:
+        %tmp.9 = phi [%tmp.4 @D__Documents_Projetos_S16_Companion_garmin_teste_ble_source_S16Ble_mc_128_17_128_107_begin] [%tmp.5 @D__Documents_Projetos_S16_Companion_garmin_teste_ble_source_S16Ble_mc_128_17_128_107_true] [%tmp.8 @D__Documents_Projetos_S16_Companion_garmin_teste_ble_source_S16Ble_mc_128_17_128_107_else_false] [%tmp.9 @D__Documents_Projetos_S16_Companion_garmin_teste_ble_source_S16Ble_mc_128_17_128_107_end];
+        symbol [ estado ? 128 8 14 ];
+        putv self :estado %tmp.9;
+[ "D:\Documents\Projetos\S16 Companion\garmin_teste_ble\source\S16Ble.mc" 129 8 ]
+        symbol [ WatchUi %tmp.10 129 8 15 ];
+        %tmp.10 = getm $.Toybox.WatchUi;
+        symbol [ requestUpdate %tmp.11 129 16 29 ];
+        %tmp.11 = getv function %tmp.10 :requestUpdate;
+        invoke %tmp.10 %tmp.11();
+D__Documents_Projetos_S16_Companion_garmin_teste_ble_source_S16Ble_mc_127_51_130_4_stop:
+    }
+    [ @file = "D:\Documents\Projetos\S16 Companion\garmin_teste_ble\source\S16Ble.mc"; @line = 133; @symbol_functiondef = [onCharacteristicChanged,133,13,36]; @symbol_param<0> = [characteristic,133,37,51]; @symbol_param<1> = [value,133,53,58]; ]
+    function onCharacteristicChanged(characteristic, value) {
+D__Documents_Projetos_S16_Companion_garmin_teste_ble_source_S16Ble_mc_133_60_150_4_start:
+[ "D:\Documents\Projetos\S16 Companion\garmin_teste_ble\source\S16Ble.mc" 134 8 ]
+        symbol [ quadros %tmp.1 134 8 15 ];
+        %tmp.1 = getv self :quadros;
+        %tmp.2 = 1;
+        %tmp.3 = add %tmp.1 %tmp.2;
+        symbol [ quadros ? 134 8 15 ];
+        putv self :quadros dup %tmp.3;
+[ "D:\Documents\Projetos\S16 Companion\garmin_teste_ble\source\S16Ble.mc" 135 8 ]
+        [ "D__Documents_Projetos_S16_Companion_garmin_teste_ble_source_S16Ble_mc_133_60_150_4_start" "D__Documents_Projetos_S16_Companion_garmin_teste_ble_source_S16Ble_mc_133_60_150_4_stop" ]
+        %n.1 = local;
+        symbol [ n %n.1 135 12 13 ];
+        %tmp.4 = lgetv %value;
+        symbol [ value %tmp.4 135 16 21 ];
+        symbol [ size %tmp.5 135 22 26 ];
+        %tmp.5 = getv function %tmp.4 :size;
+        %tmp.6 = invoke %tmp.4 %tmp.5();
+        lputv %n.1 %tmp.6;
+        symbol [ n %n.1 135 12 13 ];
+[ "D:\Documents\Projetos\S16 Companion\garmin_teste_ble\source\S16Ble.mc" 136 8 ]
+D__Documents_Projetos_S16_Companion_garmin_teste_ble_source_S16Ble_mc_136_8_140_8_if_stmt:
+D__Documents_Projetos_S16_Companion_garmin_teste_ble_source_S16Ble_mc_136_12_136_76_begin:
+D__Documents_Projetos_S16_Companion_garmin_teste_ble_source_S16Ble_mc_136_12_136_55_begin:
+D__Documents_Projetos_S16_Companion_garmin_teste_ble_source_S16Ble_mc_136_12_136_35_begin:
+        %tmp.7 = lgetv %n.1;
+        symbol [ n %tmp.7 136 12 13 ];
+        %tmp.8 = 17;
+        %tmp.9 = gte %tmp.7 %tmp.8;
+        bf %tmp.9 @D__Documents_Projetos_S16_Companion_garmin_teste_ble_source_S16Ble_mc_136_8_140_8_if_end;
+D__Documents_Projetos_S16_Companion_garmin_teste_ble_source_S16Ble_mc_136_23_136_35_true:
+        %tmp.10 = lgetv %value;
+        symbol [ value %tmp.10 136 23 28 ];
+        %tmp.11 = 0;
+        %tmp.12 = agetv %tmp.10 %tmp.11;
+        %tmp.13 = 0xAA;
+        %tmp.14 = eq %tmp.12 %tmp.13;
+        push %tmp.14;
+D__Documents_Projetos_S16_Companion_garmin_teste_ble_source_S16Ble_mc_136_23_136_35_end:
+        %tmp.15 = phi [%tmp.9 @D__Documents_Projetos_S16_Companion_garmin_teste_ble_source_S16Ble_mc_136_12_136_35_begin] [%tmp.14 @D__Documents_Projetos_S16_Companion_garmin_teste_ble_source_S16Ble_mc_136_23_136_35_true] [%tmp.15 @D__Documents_Projetos_S16_Companion_garmin_teste_ble_source_S16Ble_mc_136_23_136_35_end];
+        bf %tmp.15 @D__Documents_Projetos_S16_Companion_garmin_teste_ble_source_S16Ble_mc_136_8_140_8_if_end;
+D__Documents_Projetos_S16_Companion_garmin_teste_ble_source_S16Ble_mc_136_43_136_55_true:
+        %tmp.16 = lgetv %value;
+        symbol [ value %tmp.16 136 43 48 ];
+        %tmp.17 = 1;
+        %tmp.18 = agetv %tmp.16 %tmp.17;
+        %tmp.19 = 0x55;
+        %tmp.20 = eq %tmp.18 %tmp.19;
+        push %tmp.20;
+D__Documents_Projetos_S16_Companion_garmin_teste_ble_source_S16Ble_mc_136_43_136_55_end:
+        %tmp.21 = phi [%tmp.15 @D__Documents_Projetos_S16_Companion_garmin_teste_ble_source_S16Ble_mc_136_12_136_55_begin] [%tmp.20 @D__Documents_Projetos_S16_Companion_garmin_teste_ble_source_S16Ble_mc_136_43_136_55_true] [%tmp.21 @D__Documents_Projetos_S16_Companion_garmin_teste_ble_source_S16Ble_mc_136_43_136_55_end];
+        bf %tmp.21 @D__Documents_Projetos_S16_Companion_garmin_teste_ble_source_S16Ble_mc_136_8_140_8_if_end;
+D__Documents_Projetos_S16_Companion_garmin_teste_ble_source_S16Ble_mc_136_63_136_76_true:
+        %tmp.22 = lgetv %value;
+        symbol [ value %tmp.22 136 63 68 ];
+        %tmp.23 = 16;
+        %tmp.24 = agetv %tmp.22 %tmp.23;
+        %tmp.25 = 0xA9;
+        %tmp.26 = eq %tmp.24 %tmp.25;
+        push %tmp.26;
+D__Documents_Projetos_S16_Companion_garmin_teste_ble_source_S16Ble_mc_136_63_136_76_end:
+        %tmp.27 = phi [%tmp.21 @D__Documents_Projetos_S16_Companion_garmin_teste_ble_source_S16Ble_mc_136_12_136_76_begin] [%tmp.26 @D__Documents_Projetos_S16_Companion_garmin_teste_ble_source_S16Ble_mc_136_63_136_76_true] [%tmp.27 @D__Documents_Projetos_S16_Companion_garmin_teste_ble_source_S16Ble_mc_136_63_136_76_end];
+        bf %tmp.27 @D__Documents_Projetos_S16_Companion_garmin_teste_ble_source_S16Ble_mc_136_8_140_8_if_end;
+D__Documents_Projetos_S16_Companion_garmin_teste_ble_source_S16Ble_mc_136_8_140_8_if_true:
+D__Documents_Projetos_S16_Companion_garmin_teste_ble_source_S16Ble_mc_136_82_140_8_start:
+[ "D:\Documents\Projetos\S16 Companion\garmin_teste_ble\source\S16Ble.mc" 137 12 ]
+        symbol [ a9 %tmp.28 137 12 14 ];
+        %tmp.28 = getv self :a9;
+        %tmp.29 = 1;
+        %tmp.30 = add %tmp.28 %tmp.29;
+        symbol [ a9 ? 137 12 14 ];
+        putv self :a9 dup %tmp.30;
+[ "D:\Documents\Projetos\S16 Companion\garmin_teste_ble\source\S16Ble.mc" 138 12 ]
+        %tmp.31 = lgetv %value;
+        symbol [ value %tmp.31 138 22 27 ];
+        %tmp.32 = 2;
+        %tmp.33 = agetv %tmp.31 %tmp.32;
+        %tmp.34 = lgetv %value;
+        symbol [ value %tmp.34 138 34 39 ];
+        %tmp.35 = 3;
+        %tmp.36 = agetv %tmp.34 %tmp.35;
+        %tmp.37 = 8;
+        %tmp.38 = shl %tmp.36 %tmp.37;
+        %tmp.39 = bitor %tmp.33 %tmp.38;
+        %tmp.40 = 100.0;
+        %tmp.41 = div %tmp.39 %tmp.40;
+        symbol [ tensao ? 138 12 18 ];
+        putv self :tensao %tmp.41;
+[ "D:\Documents\Projetos\S16 Companion\garmin_teste_ble\source\S16Ble.mc" 139 12 ]
+        %tmp.42 = lgetv %value;
+        symbol [ value %tmp.42 139 19 24 ];
+        %tmp.43 = 4;
+        %tmp.44 = agetv %tmp.42 %tmp.43;
+        %tmp.45 = lgetv %value;
+        symbol [ value %tmp.45 139 31 36 ];
+        %tmp.46 = 5;
+        %tmp.47 = agetv %tmp.45 %tmp.46;
+        %tmp.48 = 8;
+        %tmp.49 = shl %tmp.47 %tmp.48;
+        %tmp.50 = bitor %tmp.44 %tmp.49;
+        %tmp.51 = 100.0;
+        %tmp.52 = div %tmp.50 %tmp.51;
+        symbol [ vel ? 139 12 15 ];
+        putv self :vel %tmp.52;
+D__Documents_Projetos_S16_Companion_garmin_teste_ble_source_S16Ble_mc_136_82_140_8_stop:
+        goto @D__Documents_Projetos_S16_Companion_garmin_teste_ble_source_S16Ble_mc_136_8_140_8_if_end;
+D__Documents_Projetos_S16_Companion_garmin_teste_ble_source_S16Ble_mc_136_8_140_8_if_end:
+[ "D:\Documents\Projetos\S16 Companion\garmin_teste_ble\source\S16Ble.mc" 141 8 ]
+        [ "D__Documents_Projetos_S16_Companion_garmin_teste_ble_source_S16Ble_mc_133_60_150_4_start" "D__Documents_Projetos_S16_Companion_garmin_teste_ble_source_S16Ble_mc_133_60_150_4_stop" ]
+        %h.2 = local;
+        symbol [ h %h.2 141 12 13 ];
+        %tmp.53 = "";
+        lputv %h.2 %tmp.53;
+        symbol [ h %h.2 141 12 13 ];
+[ "D:\Documents\Projetos\S16 Companion\garmin_teste_ble\source\S16Ble.mc" 142 8 ]
+        for @D__Documents_Projetos_S16_Companion_garmin_teste_ble_source_S16Ble_mc_142_8_144_8_for_test @D__Documents_Projetos_S16_Companion_garmin_teste_ble_source_S16Ble_mc_142_8_144_8_for_incr @D__Documents_Projetos_S16_Companion_garmin_teste_ble_source_S16Ble_mc_142_8_144_8_for_end;
+D__Documents_Projetos_S16_Companion_garmin_teste_ble_source_S16Ble_mc_142_8_144_8_for_init:
+        [ "D__Documents_Projetos_S16_Companion_garmin_teste_ble_source_S16Ble_mc_142_8_144_8_for_begin" "D__Documents_Projetos_S16_Companion_garmin_teste_ble_source_S16Ble_mc_142_8_144_8_for_end" ]
+        %i.3 = local;
+        symbol [ i %i.3 142 17 18 ];
+        %tmp.54 = 0;
+        lputv %i.3 %tmp.54;
+        symbol [ i %i.3 142 17 18 ];
+D__Documents_Projetos_S16_Companion_garmin_teste_ble_source_S16Ble_mc_142_8_144_8_for_test:
+D__Documents_Projetos_S16_Companion_garmin_teste_ble_source_S16Ble_mc_142_24_142_37_begin:
+        %tmp.55 = lgetv %i.3;
+        symbol [ i %tmp.55 142 24 25 ];
+        %tmp.56 = lgetv %n.1;
+        symbol [ n %tmp.56 142 28 29 ];
+        %tmp.57 = lt %tmp.55 %tmp.56;
+        %tmp.58 = dup %tmp.57;
+        bf %tmp.58 @D__Documents_Projetos_S16_Companion_garmin_teste_ble_source_S16Ble_mc_142_33_142_37_end;
+D__Documents_Projetos_S16_Companion_garmin_teste_ble_source_S16Ble_mc_142_33_142_37_true:
+        %tmp.59 = lgetv %i.3;
+        symbol [ i %tmp.59 142 33 34 ];
+        %tmp.60 = 8;
+        %tmp.61 = lt %tmp.59 %tmp.60;
+        %tmp.62 = and %tmp.57 %tmp.61;
+        push %tmp.62;
+D__Documents_Projetos_S16_Companion_garmin_teste_ble_source_S16Ble_mc_142_33_142_37_end:
+        %tmp.63 = phi [%tmp.58 @D__Documents_Projetos_S16_Companion_garmin_teste_ble_source_S16Ble_mc_142_24_142_37_begin] [%tmp.62 @D__Documents_Projetos_S16_Companion_garmin_teste_ble_source_S16Ble_mc_142_33_142_37_true] [%tmp.63 @D__Documents_Projetos_S16_Companion_garmin_teste_ble_source_S16Ble_mc_142_33_142_37_end];
+        bf %tmp.63 @D__Documents_Projetos_S16_Companion_garmin_teste_ble_source_S16Ble_mc_142_8_144_8_for_end;
+D__Documents_Projetos_S16_Companion_garmin_teste_ble_source_S16Ble_mc_142_8_144_8_for_begin:
+D__Documents_Projetos_S16_Companion_garmin_teste_ble_source_S16Ble_mc_142_45_144_8_start:
+[ "D:\Documents\Projetos\S16 Companion\garmin_teste_ble\source\S16Ble.mc" 143 12 ]
+        %tmp.64 = lgetv %h.2;
+        symbol [ h %tmp.64 143 12 13 ];
+        %tmp.65 = lgetv %value;
+        symbol [ value %tmp.65 143 17 22 ];
+        %tmp.66 = lgetv %i.3;
+        symbol [ i %tmp.66 143 23 24 ];
+        %tmp.67 = agetv %tmp.65 %tmp.66;
+        symbol [ format %tmp.68 143 26 32 ];
+        %tmp.68 = getv function %tmp.67 :format;
+        %tmp.69 = "%02X";
+        %tmp.70 = invoke %tmp.67 %tmp.68(%tmp.69);
+        %tmp.71 = " ";
+        %tmp.72 = add %tmp.70 %tmp.71;
+        %tmp.73 = add %tmp.64 %tmp.72;
+        lputv %h.2 %tmp.73;
+        symbol [ h %h.2 143 12 13 ];
+D__Documents_Projetos_S16_Companion_garmin_teste_ble_source_S16Ble_mc_142_45_144_8_stop:
+D__Documents_Projetos_S16_Companion_garmin_teste_ble_source_S16Ble_mc_142_8_144_8_for_incr:
+[ "D:\Documents\Projetos\S16 Companion\garmin_teste_ble\source\S16Ble.mc" 142 ]
+        %tmp.76 = lgetv %i.3;
+        symbol [ i %tmp.76 142 40 41 ];
+        %tmp.77 = add %tmp.76 1;
+        lputv %i.3 %tmp.77;
+        symbol [ i %i.3 142 40 41 ];
+        goto @D__Documents_Projetos_S16_Companion_garmin_teste_ble_source_S16Ble_mc_142_8_144_8_for_test;
+D__Documents_Projetos_S16_Companion_garmin_teste_ble_source_S16Ble_mc_142_8_144_8_for_end:
+[ "D:\Documents\Projetos\S16 Companion\garmin_teste_ble\source\S16Ble.mc" 145 8 ]
+D__Documents_Projetos_S16_Companion_garmin_teste_ble_source_S16Ble_mc_145_8_147_8_if_stmt:
+        %tmp.78 = lgetv %n.1;
+        symbol [ n %tmp.78 145 12 13 ];
+        %tmp.79 = 16;
+        %tmp.80 = gt %tmp.78 %tmp.79;
+        bf %tmp.80 @D__Documents_Projetos_S16_Companion_garmin_teste_ble_source_S16Ble_mc_145_8_147_8_if_end;
+D__Documents_Projetos_S16_Companion_garmin_teste_ble_source_S16Ble_mc_145_8_147_8_if_true:
+D__Documents_Projetos_S16_Companion_garmin_teste_ble_source_S16Ble_mc_145_20_147_8_start:
+[ "D:\Documents\Projetos\S16 Companion\garmin_teste_ble\source\S16Ble.mc" 146 12 ]
+        %tmp.81 = lgetv %h.2;
+        symbol [ h %tmp.81 146 12 13 ];
+        %tmp.82 = ".. ";
+        %tmp.83 = lgetv %value;
+        symbol [ value %tmp.83 146 25 30 ];
+        %tmp.84 = 16;
+        %tmp.85 = agetv %tmp.83 %tmp.84;
+        symbol [ format %tmp.86 146 35 41 ];
+        %tmp.86 = getv function %tmp.85 :format;
+        %tmp.87 = "%02X";
+        %tmp.88 = invoke %tmp.85 %tmp.86(%tmp.87);
+        %tmp.89 = add %tmp.82 %tmp.88;
+        %tmp.90 = add %tmp.81 %tmp.89;
+        lputv %h.2 %tmp.90;
+        symbol [ h %h.2 146 12 13 ];
+D__Documents_Projetos_S16_Companion_garmin_teste_ble_source_S16Ble_mc_145_20_147_8_stop:
+        goto @D__Documents_Projetos_S16_Companion_garmin_teste_ble_source_S16Ble_mc_145_8_147_8_if_end;
+D__Documents_Projetos_S16_Companion_garmin_teste_ble_source_S16Ble_mc_145_8_147_8_if_end:
+[ "D:\Documents\Projetos\S16 Companion\garmin_teste_ble\source\S16Ble.mc" 148 8 ]
+        %tmp.91 = lgetv %h.2;
+        symbol [ h %tmp.91 148 17 18 ];
+        symbol [ ultimo ? 148 8 14 ];
+        putv self :ultimo %tmp.91;
+[ "D:\Documents\Projetos\S16 Companion\garmin_teste_ble\source\S16Ble.mc" 149 8 ]
+        symbol [ WatchUi %tmp.92 149 8 15 ];
+        %tmp.92 = getm $.Toybox.WatchUi;
+        symbol [ requestUpdate %tmp.93 149 16 29 ];
+        %tmp.93 = getv function %tmp.92 :requestUpdate;
+        invoke %tmp.92 %tmp.93();
+D__Documents_Projetos_S16_Companion_garmin_teste_ble_source_S16Ble_mc_133_60_150_4_stop:
+    }
+}
+[ @file = "D:\Documents\Projetos\S16 Companion\garmin_teste_ble\source\S16Ble.mc"; @line = 2; ]
+<init> {
+}

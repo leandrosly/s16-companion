@@ -1,0 +1,483 @@
+[ @file = "D:\Documents\Projetos\S16 Companion\garmin_teste_ble\source\S16TesteView.mc"; @line = 2; @symbol_importdef<0> = [Toybox,2,7,13]; @symbol_importdef<1> = [Graphics,2,14,22]; ]
+import Toybox.Graphics;
+[ @file = "D:\Documents\Projetos\S16 Companion\garmin_teste_ble\source\S16TesteView.mc"; @line = 3; @symbol_importdef<0> = [Toybox,3,7,13]; @symbol_importdef<1> = [Lang,3,14,18]; ]
+import Toybox.Lang;
+[ @file = "D:\Documents\Projetos\S16 Companion\garmin_teste_ble\source\S16TesteView.mc"; @line = 4; @symbol_importdef<0> = [Toybox,4,7,13]; @symbol_importdef<1> = [WatchUi,4,14,21]; ]
+import Toybox.WatchUi;
+[ @file = "D:\Documents\Projetos\S16 Companion\garmin_teste_ble\source\S16TesteView.mc"; @line = 6; @symbol_classdef = [S16TesteView,6,6,18]; @symbol_extends<0> = [WatchUi,6,27,34]; @symbol_extends<1> = [DataField,6,35,44]; ]
+class S16TesteView extends WatchUi.DataField {
+    [ @file = "D:\Documents\Projetos\S16 Companion\garmin_teste_ble\source\S16TesteView.mc"; @line = 6; ]
+    <init> {
+    }
+    [ @file = "D:\Documents\Projetos\S16 Companion\garmin_teste_ble\source\S16TesteView.mc"; @line = 6; ]
+    static
+    <init> {
+    }
+    [ @file = "D:\Documents\Projetos\S16 Companion\garmin_teste_ble\source\S16TesteView.mc"; @line = 8; @symbol_functiondef = [initialize,8,13,23]; ]
+    function initialize() as Void {
+D__Documents_Projetos_S16_Companion_garmin_teste_ble_source_S16TesteView_mc_8_26_10_4_start:
+[ "D:\Documents\Projetos\S16 Companion\garmin_teste_ble\source\S16TesteView.mc" 9 8 ]
+        symbol [ DataField %tmp.2 9 8 17 ];
+        %tmp.2 = getv ? :DataField;
+        symbol [ initialize %tmp.3 9 18 28 ];
+        %tmp.3 = getv function %tmp.2 :initialize;
+        invoke %tmp.2 %tmp.3();
+D__Documents_Projetos_S16_Companion_garmin_teste_ble_source_S16TesteView_mc_8_26_10_4_stop:
+    }
+    [ @file = "D:\Documents\Projetos\S16 Companion\garmin_teste_ble\source\S16TesteView.mc"; @line = 12; @symbol_functiondef = [compute,12,13,20]; @symbol_param<0> = [info,12,21,25]; ]
+    function compute(info) {
+D__Documents_Projetos_S16_Companion_garmin_teste_ble_source_S16TesteView_mc_12_27_14_4_start:
+[ "D:\Documents\Projetos\S16 Companion\garmin_teste_ble\source\S16TesteView.mc" 13 8 ]
+        %tmp.1 = null;
+        ret %tmp.1;
+D__Documents_Projetos_S16_Companion_garmin_teste_ble_source_S16TesteView_mc_12_27_14_4_stop:
+    }
+    [ @file = "D:\Documents\Projetos\S16 Companion\garmin_teste_ble\source\S16TesteView.mc"; @line = 16; @symbol_functiondef = [onUpdate,16,13,21]; @symbol_param<0> = [dc,16,22,24]; ]
+    function onUpdate(dc) {
+D__Documents_Projetos_S16_Companion_garmin_teste_ble_source_S16TesteView_mc_16_26_41_4_start:
+[ "D:\Documents\Projetos\S16 Companion\garmin_teste_ble\source\S16TesteView.mc" 17 8 ]
+        [ "D__Documents_Projetos_S16_Companion_garmin_teste_ble_source_S16TesteView_mc_16_26_41_4_start" "D__Documents_Projetos_S16_Companion_garmin_teste_ble_source_S16TesteView_mc_16_26_41_4_stop" ]
+        %b.1 = local;
+        symbol [ b %b.1 17 12 13 ];
+        %tmp.1 = self;
+        symbol [ getApp %tmp.2 17 16 22 ];
+        %tmp.2 = getv function %tmp.1 :getApp;
+        %tmp.3 = invoke %tmp.1 %tmp.2();
+        symbol [ ble %tmp.4 17 25 28 ];
+        %tmp.4 = getv %tmp.3 :ble;
+        lputv %b.1 %tmp.4;
+        symbol [ b %b.1 17 12 13 ];
+[ "D:\Documents\Projetos\S16 Companion\garmin_teste_ble\source\S16TesteView.mc" 18 8 ]
+        [ "D__Documents_Projetos_S16_Companion_garmin_teste_ble_source_S16TesteView_mc_16_26_41_4_start" "D__Documents_Projetos_S16_Companion_garmin_teste_ble_source_S16TesteView_mc_16_26_41_4_stop" ]
+        %w.2 = local;
+        symbol [ w %w.2 18 12 13 ];
+        %tmp.5 = lgetv %dc;
+        symbol [ dc %tmp.5 18 16 18 ];
+        symbol [ getWidth %tmp.6 18 19 27 ];
+        %tmp.6 = getv function %tmp.5 :getWidth;
+        %tmp.7 = invoke %tmp.5 %tmp.6();
+        lputv %w.2 %tmp.7;
+        symbol [ w %w.2 18 12 13 ];
+[ "D:\Documents\Projetos\S16 Companion\garmin_teste_ble\source\S16TesteView.mc" 19 8 ]
+        [ "D__Documents_Projetos_S16_Companion_garmin_teste_ble_source_S16TesteView_mc_16_26_41_4_start" "D__Documents_Projetos_S16_Companion_garmin_teste_ble_source_S16TesteView_mc_16_26_41_4_stop" ]
+        %h.3 = local;
+        symbol [ h %h.3 19 12 13 ];
+        %tmp.8 = lgetv %dc;
+        symbol [ dc %tmp.8 19 16 18 ];
+        symbol [ getHeight %tmp.9 19 19 28 ];
+        %tmp.9 = getv function %tmp.8 :getHeight;
+        %tmp.10 = invoke %tmp.8 %tmp.9();
+        lputv %h.3 %tmp.10;
+        symbol [ h %h.3 19 12 13 ];
+[ "D:\Documents\Projetos\S16 Companion\garmin_teste_ble\source\S16TesteView.mc" 20 8 ]
+        %tmp.11 = lgetv %dc;
+        symbol [ dc %tmp.11 20 8 10 ];
+        symbol [ setColor %tmp.12 20 11 19 ];
+        %tmp.12 = getv function %tmp.11 :setColor;
+        symbol [ Graphics %tmp.13 20 20 28 ];
+        %tmp.13 = getm $.Toybox.Graphics;
+        symbol [ COLOR_BLACK %tmp.14 20 29 40 ];
+        %tmp.14 = getv %tmp.13 :COLOR_BLACK;
+        symbol [ Graphics %tmp.15 20 42 50 ];
+        %tmp.15 = getm $.Toybox.Graphics;
+        symbol [ COLOR_WHITE %tmp.16 20 51 62 ];
+        %tmp.16 = getv %tmp.15 :COLOR_WHITE;
+        invoke %tmp.11 %tmp.12(%tmp.14, %tmp.16);
+[ "D:\Documents\Projetos\S16 Companion\garmin_teste_ble\source\S16TesteView.mc" 21 8 ]
+        %tmp.17 = lgetv %dc;
+        symbol [ dc %tmp.17 21 8 10 ];
+        symbol [ clear %tmp.18 21 11 16 ];
+        %tmp.18 = getv function %tmp.17 :clear;
+        invoke %tmp.17 %tmp.18();
+[ "D:\Documents\Projetos\S16 Companion\garmin_teste_ble\source\S16TesteView.mc" 22 8 ]
+D__Documents_Projetos_S16_Companion_garmin_teste_ble_source_S16TesteView_mc_22_8_25_8_if_stmt:
+        %tmp.19 = lgetv %b.1;
+        symbol [ b %tmp.19 22 12 13 ];
+        %tmp.20 = null;
+        %tmp.21 = eq %tmp.19 %tmp.20;
+        bf %tmp.21 @D__Documents_Projetos_S16_Companion_garmin_teste_ble_source_S16TesteView_mc_22_8_25_8_if_end;
+D__Documents_Projetos_S16_Companion_garmin_teste_ble_source_S16TesteView_mc_22_8_25_8_if_true:
+D__Documents_Projetos_S16_Companion_garmin_teste_ble_source_S16TesteView_mc_22_23_25_8_start:
+[ "D:\Documents\Projetos\S16 Companion\garmin_teste_ble\source\S16TesteView.mc" 23 12 ]
+        %tmp.22 = lgetv %dc;
+        symbol [ dc %tmp.22 23 12 14 ];
+        symbol [ drawText %tmp.23 23 15 23 ];
+        %tmp.23 = getv function %tmp.22 :drawText;
+        %tmp.24 = lgetv %w.2;
+        symbol [ w %tmp.24 23 24 25 ];
+        %tmp.25 = 2;
+        %tmp.26 = div %tmp.24 %tmp.25;
+        %tmp.27 = lgetv %h.3;
+        symbol [ h %tmp.27 23 31 32 ];
+        %tmp.28 = 2;
+        %tmp.29 = div %tmp.27 %tmp.28;
+        symbol [ Graphics %tmp.30 23 38 46 ];
+        %tmp.30 = getm $.Toybox.Graphics;
+        symbol [ FONT_SMALL %tmp.31 23 47 57 ];
+        %tmp.31 = getv %tmp.30 :FONT_SMALL;
+        %tmp.32 = "sem BLE";
+        symbol [ Graphics %tmp.33 23 70 78 ];
+        %tmp.33 = getm $.Toybox.Graphics;
+        symbol [ TEXT_JUSTIFY_CENTER %tmp.34 23 79 98 ];
+        %tmp.34 = getv %tmp.33 :TEXT_JUSTIFY_CENTER;
+        symbol [ Graphics %tmp.35 23 101 109 ];
+        %tmp.35 = getm $.Toybox.Graphics;
+        symbol [ TEXT_JUSTIFY_VCENTER %tmp.36 23 110 130 ];
+        %tmp.36 = getv %tmp.35 :TEXT_JUSTIFY_VCENTER;
+        %tmp.37 = bitor %tmp.34 %tmp.36;
+        invoke %tmp.22 %tmp.23(%tmp.26, %tmp.29, %tmp.31, %tmp.32, %tmp.37);
+[ "D:\Documents\Projetos\S16 Companion\garmin_teste_ble\source\S16TesteView.mc" 24 12 ]
+        ret ?;
+D__Documents_Projetos_S16_Companion_garmin_teste_ble_source_S16TesteView_mc_22_23_25_8_stop:
+        goto @D__Documents_Projetos_S16_Companion_garmin_teste_ble_source_S16TesteView_mc_22_8_25_8_if_end;
+D__Documents_Projetos_S16_Companion_garmin_teste_ble_source_S16TesteView_mc_22_8_25_8_if_end:
+[ "D:\Documents\Projetos\S16 Companion\garmin_teste_ble\source\S16TesteView.mc" 26 8 ]
+        [ "D__Documents_Projetos_S16_Companion_garmin_teste_ble_source_S16TesteView_mc_16_26_41_4_start" "D__Documents_Projetos_S16_Companion_garmin_teste_ble_source_S16TesteView_mc_16_26_41_4_stop" ]
+        %f.4 = local;
+        symbol [ f %f.4 26 12 13 ];
+        symbol [ Graphics %tmp.38 26 16 24 ];
+        %tmp.38 = getm $.Toybox.Graphics;
+        symbol [ FONT_XTINY %tmp.39 26 25 35 ];
+        %tmp.39 = getv %tmp.38 :FONT_XTINY;
+        lputv %f.4 %tmp.39;
+        symbol [ f %f.4 26 12 13 ];
+[ "D:\Documents\Projetos\S16 Companion\garmin_teste_ble\source\S16TesteView.mc" 27 8 ]
+        [ "D__Documents_Projetos_S16_Companion_garmin_teste_ble_source_S16TesteView_mc_16_26_41_4_start" "D__Documents_Projetos_S16_Companion_garmin_teste_ble_source_S16TesteView_mc_16_26_41_4_stop" ]
+        %lh.5 = local;
+        symbol [ lh %lh.5 27 12 14 ];
+        %tmp.40 = lgetv %dc;
+        symbol [ dc %tmp.40 27 17 19 ];
+        symbol [ getFontHeight %tmp.41 27 20 33 ];
+        %tmp.41 = getv function %tmp.40 :getFontHeight;
+        %tmp.42 = lgetv %f.4;
+        symbol [ f %tmp.42 27 34 35 ];
+        %tmp.43 = invoke %tmp.40 %tmp.41(%tmp.42);
+        %tmp.44 = 2;
+        %tmp.45 = add %tmp.43 %tmp.44;
+        lputv %lh.5 %tmp.45;
+        symbol [ lh %lh.5 27 12 14 ];
+[ "D:\Documents\Projetos\S16 Companion\garmin_teste_ble\source\S16TesteView.mc" 28 8 ]
+        [ "D__Documents_Projetos_S16_Companion_garmin_teste_ble_source_S16TesteView_mc_16_26_41_4_start" "D__Documents_Projetos_S16_Companion_garmin_teste_ble_source_S16TesteView_mc_16_26_41_4_stop" ]
+        %y.6 = local;
+        symbol [ y %y.6 28 12 13 ];
+        %tmp.46 = 4;
+        lputv %y.6 %tmp.46;
+        symbol [ y %y.6 28 12 13 ];
+[ "D:\Documents\Projetos\S16 Companion\garmin_teste_ble\source\S16TesteView.mc" 29 8 ]
+        %tmp.47 = lgetv %dc;
+        symbol [ dc %tmp.47 29 8 10 ];
+        symbol [ drawText %tmp.48 29 11 19 ];
+        %tmp.48 = getv function %tmp.47 :drawText;
+        %tmp.49 = 4;
+        %tmp.50 = lgetv %y.6;
+        symbol [ y %tmp.50 29 23 24 ];
+        %tmp.51 = lgetv %f.4;
+        symbol [ f %tmp.51 29 26 27 ];
+        %tmp.52 = "S16 teste BLE  ";
+        symbol [ VERSAO %tmp.54 29 49 55 ];
+        %tmp.54 = getv ? :VERSAO;
+        %tmp.55 = add %tmp.52 %tmp.54;
+        symbol [ Graphics %tmp.56 29 57 65 ];
+        %tmp.56 = getm $.Toybox.Graphics;
+        symbol [ TEXT_JUSTIFY_LEFT %tmp.57 29 66 83 ];
+        %tmp.57 = getv %tmp.56 :TEXT_JUSTIFY_LEFT;
+        invoke %tmp.47 %tmp.48(%tmp.49, %tmp.50, %tmp.51, %tmp.55, %tmp.57);
+[ "D:\Documents\Projetos\S16 Companion\garmin_teste_ble\source\S16TesteView.mc" 29 86 ]
+        %tmp.58 = lgetv %y.6;
+        symbol [ y %tmp.58 29 86 87 ];
+        %tmp.59 = lgetv %lh.5;
+        symbol [ lh %tmp.59 29 91 93 ];
+        %tmp.60 = add %tmp.58 %tmp.59;
+        lputv %y.6 %tmp.60;
+        symbol [ y %y.6 29 86 87 ];
+[ "D:\Documents\Projetos\S16 Companion\garmin_teste_ble\source\S16TesteView.mc" 30 8 ]
+        %tmp.61 = lgetv %dc;
+        symbol [ dc %tmp.61 30 8 10 ];
+        symbol [ setColor %tmp.62 30 11 19 ];
+        %tmp.62 = getv function %tmp.61 :setColor;
+D__Documents_Projetos_S16_Companion_garmin_teste_ble_source_S16TesteView_mc_30_20_30_86_begin:
+        %tmp.63 = lgetv %b.1;
+        symbol [ b %tmp.63 30 20 21 ];
+        symbol [ estado %tmp.64 30 22 28 ];
+        %tmp.64 = getv %tmp.63 :estado;
+        symbol [ equals %tmp.65 30 29 35 ];
+        %tmp.65 = getv function %tmp.64 :equals;
+        %tmp.66 = "RECEBENDO";
+        %tmp.67 = invoke %tmp.64 %tmp.65(%tmp.66);
+        bf %tmp.67 @D__Documents_Projetos_S16_Companion_garmin_teste_ble_source_S16TesteView_mc_30_20_30_86_else_false;
+D__Documents_Projetos_S16_Companion_garmin_teste_ble_source_S16TesteView_mc_30_20_30_86_true:
+        symbol [ Graphics %tmp.68 30 51 59 ];
+        %tmp.68 = getm $.Toybox.Graphics;
+        symbol [ COLOR_DK_GREEN %tmp.69 30 60 74 ];
+        %tmp.69 = getv %tmp.68 :COLOR_DK_GREEN;
+        push %tmp.69;
+        goto @D__Documents_Projetos_S16_Companion_garmin_teste_ble_source_S16TesteView_mc_30_20_30_86_end;
+D__Documents_Projetos_S16_Companion_garmin_teste_ble_source_S16TesteView_mc_30_20_30_86_else_false:
+        symbol [ Graphics %tmp.70 30 77 85 ];
+        %tmp.70 = getm $.Toybox.Graphics;
+        symbol [ COLOR_RED %tmp.71 30 86 95 ];
+        %tmp.71 = getv %tmp.70 :COLOR_RED;
+        push %tmp.71;
+D__Documents_Projetos_S16_Companion_garmin_teste_ble_source_S16TesteView_mc_30_20_30_86_end:
+        %tmp.72 = phi [%tmp.67 @D__Documents_Projetos_S16_Companion_garmin_teste_ble_source_S16TesteView_mc_30_20_30_86_begin] [%tmp.69 @D__Documents_Projetos_S16_Companion_garmin_teste_ble_source_S16TesteView_mc_30_20_30_86_true] [%tmp.71 @D__Documents_Projetos_S16_Companion_garmin_teste_ble_source_S16TesteView_mc_30_20_30_86_else_false] [%tmp.72 @D__Documents_Projetos_S16_Companion_garmin_teste_ble_source_S16TesteView_mc_30_20_30_86_end];
+        symbol [ Graphics %tmp.73 30 97 105 ];
+        %tmp.73 = getm $.Toybox.Graphics;
+        symbol [ COLOR_TRANSPARENT %tmp.74 30 106 123 ];
+        %tmp.74 = getv %tmp.73 :COLOR_TRANSPARENT;
+        invoke %tmp.61 %tmp.62(%tmp.72, %tmp.74);
+[ "D:\Documents\Projetos\S16 Companion\garmin_teste_ble\source\S16TesteView.mc" 31 8 ]
+        %tmp.75 = lgetv %dc;
+        symbol [ dc %tmp.75 31 8 10 ];
+        symbol [ drawText %tmp.76 31 11 19 ];
+        %tmp.76 = getv function %tmp.75 :drawText;
+        %tmp.77 = 4;
+        %tmp.78 = lgetv %y.6;
+        symbol [ y %tmp.78 31 23 24 ];
+        symbol [ Graphics %tmp.79 31 26 34 ];
+        %tmp.79 = getm $.Toybox.Graphics;
+        symbol [ FONT_SMALL %tmp.80 31 35 45 ];
+        %tmp.80 = getv %tmp.79 :FONT_SMALL;
+        %tmp.81 = lgetv %b.1;
+        symbol [ b %tmp.81 31 47 48 ];
+        symbol [ estado %tmp.82 31 49 55 ];
+        %tmp.82 = getv %tmp.81 :estado;
+        symbol [ Graphics %tmp.83 31 57 65 ];
+        %tmp.83 = getm $.Toybox.Graphics;
+        symbol [ TEXT_JUSTIFY_LEFT %tmp.84 31 66 83 ];
+        %tmp.84 = getv %tmp.83 :TEXT_JUSTIFY_LEFT;
+        invoke %tmp.75 %tmp.76(%tmp.77, %tmp.78, %tmp.80, %tmp.82, %tmp.84);
+[ "D:\Documents\Projetos\S16 Companion\garmin_teste_ble\source\S16TesteView.mc" 31 86 ]
+        %tmp.85 = lgetv %y.6;
+        symbol [ y %tmp.85 31 86 87 ];
+        %tmp.86 = lgetv %dc;
+        symbol [ dc %tmp.86 31 91 93 ];
+        symbol [ getFontHeight %tmp.87 31 94 107 ];
+        %tmp.87 = getv function %tmp.86 :getFontHeight;
+        symbol [ Graphics %tmp.88 31 108 116 ];
+        %tmp.88 = getm $.Toybox.Graphics;
+        symbol [ FONT_SMALL %tmp.89 31 117 127 ];
+        %tmp.89 = getv %tmp.88 :FONT_SMALL;
+        %tmp.90 = invoke %tmp.86 %tmp.87(%tmp.89);
+        %tmp.91 = 2;
+        %tmp.92 = add %tmp.90 %tmp.91;
+        %tmp.93 = add %tmp.85 %tmp.92;
+        lputv %y.6 %tmp.93;
+        symbol [ y %y.6 31 86 87 ];
+[ "D:\Documents\Projetos\S16 Companion\garmin_teste_ble\source\S16TesteView.mc" 32 8 ]
+        %tmp.94 = lgetv %dc;
+        symbol [ dc %tmp.94 32 8 10 ];
+        symbol [ setColor %tmp.95 32 11 19 ];
+        %tmp.95 = getv function %tmp.94 :setColor;
+        symbol [ Graphics %tmp.96 32 20 28 ];
+        %tmp.96 = getm $.Toybox.Graphics;
+        symbol [ COLOR_BLACK %tmp.97 32 29 40 ];
+        %tmp.97 = getv %tmp.96 :COLOR_BLACK;
+        symbol [ Graphics %tmp.98 32 42 50 ];
+        %tmp.98 = getm $.Toybox.Graphics;
+        symbol [ COLOR_TRANSPARENT %tmp.99 32 51 68 ];
+        %tmp.99 = getv %tmp.98 :COLOR_TRANSPARENT;
+        invoke %tmp.94 %tmp.95(%tmp.97, %tmp.99);
+[ "D:\Documents\Projetos\S16 Companion\garmin_teste_ble\source\S16TesteView.mc" 33 8 ]
+        %tmp.100 = lgetv %dc;
+        symbol [ dc %tmp.100 33 8 10 ];
+        symbol [ drawText %tmp.101 33 11 19 ];
+        %tmp.101 = getv function %tmp.100 :drawText;
+        %tmp.102 = 4;
+        %tmp.103 = lgetv %y.6;
+        symbol [ y %tmp.103 33 23 24 ];
+        %tmp.104 = lgetv %f.4;
+        symbol [ f %tmp.104 33 26 27 ];
+        %tmp.105 = "aparelho: ";
+        %tmp.106 = lgetv %b.1;
+        symbol [ b %tmp.106 33 44 45 ];
+        symbol [ achado %tmp.107 33 46 52 ];
+        %tmp.107 = getv %tmp.106 :achado;
+        %tmp.108 = add %tmp.105 %tmp.107;
+        symbol [ Graphics %tmp.109 33 54 62 ];
+        %tmp.109 = getm $.Toybox.Graphics;
+        symbol [ TEXT_JUSTIFY_LEFT %tmp.110 33 63 80 ];
+        %tmp.110 = getv %tmp.109 :TEXT_JUSTIFY_LEFT;
+        invoke %tmp.100 %tmp.101(%tmp.102, %tmp.103, %tmp.104, %tmp.108, %tmp.110);
+[ "D:\Documents\Projetos\S16 Companion\garmin_teste_ble\source\S16TesteView.mc" 33 83 ]
+        %tmp.111 = lgetv %y.6;
+        symbol [ y %tmp.111 33 83 84 ];
+        %tmp.112 = lgetv %lh.5;
+        symbol [ lh %tmp.112 33 88 90 ];
+        %tmp.113 = add %tmp.111 %tmp.112;
+        lputv %y.6 %tmp.113;
+        symbol [ y %y.6 33 83 84 ];
+[ "D:\Documents\Projetos\S16 Companion\garmin_teste_ble\source\S16TesteView.mc" 34 8 ]
+        %tmp.114 = lgetv %dc;
+        symbol [ dc %tmp.114 34 8 10 ];
+        symbol [ drawText %tmp.115 34 11 19 ];
+        %tmp.115 = getv function %tmp.114 :drawText;
+        %tmp.116 = 4;
+        %tmp.117 = lgetv %y.6;
+        symbol [ y %tmp.117 34 23 24 ];
+        %tmp.118 = lgetv %f.4;
+        symbol [ f %tmp.118 34 26 27 ];
+        %tmp.119 = "quadros: ";
+        %tmp.120 = lgetv %b.1;
+        symbol [ b %tmp.120 34 43 44 ];
+        symbol [ quadros %tmp.121 34 45 52 ];
+        %tmp.121 = getv %tmp.120 :quadros;
+        %tmp.122 = add %tmp.119 %tmp.121;
+        %tmp.123 = "   A9: ";
+        %tmp.124 = add %tmp.122 %tmp.123;
+        %tmp.125 = lgetv %b.1;
+        symbol [ b %tmp.125 34 67 68 ];
+        symbol [ a9 %tmp.126 34 69 71 ];
+        %tmp.126 = getv %tmp.125 :a9;
+        %tmp.127 = add %tmp.124 %tmp.126;
+        symbol [ Graphics %tmp.128 34 73 81 ];
+        %tmp.128 = getm $.Toybox.Graphics;
+        symbol [ TEXT_JUSTIFY_LEFT %tmp.129 34 82 99 ];
+        %tmp.129 = getv %tmp.128 :TEXT_JUSTIFY_LEFT;
+        invoke %tmp.114 %tmp.115(%tmp.116, %tmp.117, %tmp.118, %tmp.127, %tmp.129);
+[ "D:\Documents\Projetos\S16 Companion\garmin_teste_ble\source\S16TesteView.mc" 34 102 ]
+        %tmp.130 = lgetv %y.6;
+        symbol [ y %tmp.130 34 102 103 ];
+        %tmp.131 = lgetv %lh.5;
+        symbol [ lh %tmp.131 34 107 109 ];
+        %tmp.132 = add %tmp.130 %tmp.131;
+        lputv %y.6 %tmp.132;
+        symbol [ y %y.6 34 102 103 ];
+[ "D:\Documents\Projetos\S16 Companion\garmin_teste_ble\source\S16TesteView.mc" 35 8 ]
+        %tmp.133 = lgetv %dc;
+        symbol [ dc %tmp.133 35 8 10 ];
+        symbol [ drawText %tmp.134 35 11 19 ];
+        %tmp.134 = getv function %tmp.133 :drawText;
+        %tmp.135 = 4;
+        %tmp.136 = lgetv %y.6;
+        symbol [ y %tmp.136 35 23 24 ];
+        %tmp.137 = lgetv %f.4;
+        symbol [ f %tmp.137 35 26 27 ];
+        %tmp.138 = "ultimo: ";
+        %tmp.139 = lgetv %b.1;
+        symbol [ b %tmp.139 35 42 43 ];
+        symbol [ ultimo %tmp.140 35 44 50 ];
+        %tmp.140 = getv %tmp.139 :ultimo;
+        %tmp.141 = add %tmp.138 %tmp.140;
+        symbol [ Graphics %tmp.142 35 52 60 ];
+        %tmp.142 = getm $.Toybox.Graphics;
+        symbol [ TEXT_JUSTIFY_LEFT %tmp.143 35 61 78 ];
+        %tmp.143 = getv %tmp.142 :TEXT_JUSTIFY_LEFT;
+        invoke %tmp.133 %tmp.134(%tmp.135, %tmp.136, %tmp.137, %tmp.141, %tmp.143);
+[ "D:\Documents\Projetos\S16 Companion\garmin_teste_ble\source\S16TesteView.mc" 35 81 ]
+        %tmp.144 = lgetv %y.6;
+        symbol [ y %tmp.144 35 81 82 ];
+        %tmp.145 = lgetv %lh.5;
+        symbol [ lh %tmp.145 35 86 88 ];
+        %tmp.146 = 4;
+        %tmp.147 = add %tmp.145 %tmp.146;
+        %tmp.148 = add %tmp.144 %tmp.147;
+        lputv %y.6 %tmp.148;
+        symbol [ y %y.6 35 81 82 ];
+[ "D:\Documents\Projetos\S16 Companion\garmin_teste_ble\source\S16TesteView.mc" 36 8 ]
+D__Documents_Projetos_S16_Companion_garmin_teste_ble_source_S16TesteView_mc_36_8_40_8_if_stmt:
+D__Documents_Projetos_S16_Companion_garmin_teste_ble_source_S16TesteView_mc_36_12_36_32_begin:
+        %tmp.149 = lgetv %b.1;
+        symbol [ b %tmp.149 36 12 13 ];
+        symbol [ a9 %tmp.150 36 14 16 ];
+        %tmp.150 = getv %tmp.149 :a9;
+        %tmp.151 = 0;
+        %tmp.152 = gt %tmp.150 %tmp.151;
+        bf %tmp.152 @D__Documents_Projetos_S16_Companion_garmin_teste_ble_source_S16TesteView_mc_36_8_40_8_if_end;
+D__Documents_Projetos_S16_Companion_garmin_teste_ble_source_S16TesteView_mc_36_24_36_32_true:
+        %tmp.153 = lgetv %y.6;
+        symbol [ y %tmp.153 36 24 25 ];
+        %tmp.154 = lgetv %h.3;
+        symbol [ h %tmp.154 36 28 29 ];
+        %tmp.155 = 20;
+        %tmp.156 = sub %tmp.154 %tmp.155;
+        %tmp.157 = lt %tmp.153 %tmp.156;
+        push %tmp.157;
+D__Documents_Projetos_S16_Companion_garmin_teste_ble_source_S16TesteView_mc_36_24_36_32_end:
+        %tmp.158 = phi [%tmp.152 @D__Documents_Projetos_S16_Companion_garmin_teste_ble_source_S16TesteView_mc_36_12_36_32_begin] [%tmp.157 @D__Documents_Projetos_S16_Companion_garmin_teste_ble_source_S16TesteView_mc_36_24_36_32_true] [%tmp.158 @D__Documents_Projetos_S16_Companion_garmin_teste_ble_source_S16TesteView_mc_36_24_36_32_end];
+        bf %tmp.158 @D__Documents_Projetos_S16_Companion_garmin_teste_ble_source_S16TesteView_mc_36_8_40_8_if_end;
+D__Documents_Projetos_S16_Companion_garmin_teste_ble_source_S16TesteView_mc_36_8_40_8_if_true:
+D__Documents_Projetos_S16_Companion_garmin_teste_ble_source_S16TesteView_mc_36_36_40_8_start:
+[ "D:\Documents\Projetos\S16 Companion\garmin_teste_ble\source\S16TesteView.mc" 37 12 ]
+        %tmp.159 = lgetv %dc;
+        symbol [ dc %tmp.159 37 12 14 ];
+        symbol [ drawText %tmp.160 37 15 23 ];
+        %tmp.160 = getv function %tmp.159 :drawText;
+        %tmp.161 = lgetv %w.2;
+        symbol [ w %tmp.161 37 24 25 ];
+        %tmp.162 = 2;
+        %tmp.163 = div %tmp.161 %tmp.162;
+        %tmp.164 = lgetv %y.6;
+        symbol [ y %tmp.164 37 31 32 ];
+        symbol [ Graphics %tmp.165 37 34 42 ];
+        %tmp.165 = getm $.Toybox.Graphics;
+        symbol [ FONT_NUMBER_MEDIUM %tmp.166 37 43 61 ];
+        %tmp.166 = getv %tmp.165 :FONT_NUMBER_MEDIUM;
+        %tmp.167 = lgetv %b.1;
+        symbol [ b %tmp.167 37 63 64 ];
+        symbol [ vel %tmp.168 37 65 68 ];
+        %tmp.168 = getv %tmp.167 :vel;
+        symbol [ format %tmp.169 37 69 75 ];
+        %tmp.169 = getv function %tmp.168 :format;
+        %tmp.170 = "%.1f";
+        %tmp.171 = invoke %tmp.168 %tmp.169(%tmp.170);
+        symbol [ Graphics %tmp.172 37 85 93 ];
+        %tmp.172 = getm $.Toybox.Graphics;
+        symbol [ TEXT_JUSTIFY_CENTER %tmp.173 37 94 113 ];
+        %tmp.173 = getv %tmp.172 :TEXT_JUSTIFY_CENTER;
+        invoke %tmp.159 %tmp.160(%tmp.163, %tmp.164, %tmp.166, %tmp.171, %tmp.173);
+[ "D:\Documents\Projetos\S16 Companion\garmin_teste_ble\source\S16TesteView.mc" 38 12 ]
+        %tmp.174 = lgetv %y.6;
+        symbol [ y %tmp.174 38 12 13 ];
+        %tmp.175 = lgetv %dc;
+        symbol [ dc %tmp.175 38 17 19 ];
+        symbol [ getFontHeight %tmp.176 38 20 33 ];
+        %tmp.176 = getv function %tmp.175 :getFontHeight;
+        symbol [ Graphics %tmp.177 38 34 42 ];
+        %tmp.177 = getm $.Toybox.Graphics;
+        symbol [ FONT_NUMBER_MEDIUM %tmp.178 38 43 61 ];
+        %tmp.178 = getv %tmp.177 :FONT_NUMBER_MEDIUM;
+        %tmp.179 = invoke %tmp.175 %tmp.176(%tmp.178);
+        %tmp.180 = add %tmp.174 %tmp.179;
+        lputv %y.6 %tmp.180;
+        symbol [ y %y.6 38 12 13 ];
+[ "D:\Documents\Projetos\S16 Companion\garmin_teste_ble\source\S16TesteView.mc" 39 12 ]
+        %tmp.181 = lgetv %dc;
+        symbol [ dc %tmp.181 39 12 14 ];
+        symbol [ drawText %tmp.182 39 15 23 ];
+        %tmp.182 = getv function %tmp.181 :drawText;
+        %tmp.183 = lgetv %w.2;
+        symbol [ w %tmp.183 39 24 25 ];
+        %tmp.184 = 2;
+        %tmp.185 = div %tmp.183 %tmp.184;
+        %tmp.186 = lgetv %y.6;
+        symbol [ y %tmp.186 39 31 32 ];
+        symbol [ Graphics %tmp.187 39 34 42 ];
+        %tmp.187 = getm $.Toybox.Graphics;
+        symbol [ FONT_SMALL %tmp.188 39 43 53 ];
+        %tmp.188 = getv %tmp.187 :FONT_SMALL;
+        %tmp.189 = "km/h   ";
+        %tmp.190 = lgetv %b.1;
+        symbol [ b %tmp.190 39 67 68 ];
+        symbol [ tensao %tmp.191 39 69 75 ];
+        %tmp.191 = getv %tmp.190 :tensao;
+        symbol [ format %tmp.192 39 76 82 ];
+        %tmp.192 = getv function %tmp.191 :format;
+        %tmp.193 = "%.1f";
+        %tmp.194 = invoke %tmp.191 %tmp.192(%tmp.193);
+        %tmp.195 = add %tmp.189 %tmp.194;
+        %tmp.196 = " V";
+        %tmp.197 = add %tmp.195 %tmp.196;
+        symbol [ Graphics %tmp.198 39 99 107 ];
+        %tmp.198 = getm $.Toybox.Graphics;
+        symbol [ TEXT_JUSTIFY_CENTER %tmp.199 39 108 127 ];
+        %tmp.199 = getv %tmp.198 :TEXT_JUSTIFY_CENTER;
+        invoke %tmp.181 %tmp.182(%tmp.185, %tmp.186, %tmp.188, %tmp.197, %tmp.199);
+D__Documents_Projetos_S16_Companion_garmin_teste_ble_source_S16TesteView_mc_36_36_40_8_stop:
+        goto @D__Documents_Projetos_S16_Companion_garmin_teste_ble_source_S16TesteView_mc_36_8_40_8_if_end;
+D__Documents_Projetos_S16_Companion_garmin_teste_ble_source_S16TesteView_mc_36_8_40_8_if_end:
+D__Documents_Projetos_S16_Companion_garmin_teste_ble_source_S16TesteView_mc_16_26_41_4_stop:
+    }
+}
+[ @file = "D:\Documents\Projetos\S16 Companion\garmin_teste_ble\source\S16TesteView.mc"; @line = 2; ]
+<init> {
+}

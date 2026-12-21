@@ -1,0 +1,18 @@
+<?xml version="1.0"?>
+<!-- S16 Companion - painel do monociclo no Edge Explore 2 (data field: conecta no C3, mostra e grava no .fit) -->
+<iq:manifest version="3" xmlns:iq="http://www.garmin.com/xml/connectiq">
+    <iq:application id="c2140201-f9c6-42c7-b2c2-da153bce26da" type="datafield" name="@Strings.AppName"
+        entry="S16PainelApp" launcherIcon="@Drawables.LauncherIcon" minApiLevel="3.1.0">
+        <iq:products>
+            <iq:product id="edgeexplore2"/>
+        </iq:products>
+        <iq:permissions>
+            <iq:uses-permission id="BluetoothLowEnergy"/>
+            <iq:uses-permission id="FitContributor"/>
+        </iq:permissions>
+        <iq:languages>
+            <iq:language>por</iq:language>
+        </iq:languages>
+        <iq:barrels/>
+    </iq:application>
+</iq:manifest>

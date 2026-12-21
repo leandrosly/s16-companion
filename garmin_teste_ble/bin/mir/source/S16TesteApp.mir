@@ -1,0 +1,102 @@
+[ @file = "D:\Documents\Projetos\S16 Companion\garmin_teste_ble\source\S16TesteApp.mc"; @line = 16; @symbol_importdef<0> = [Toybox,16,7,13]; @symbol_importdef<1> = [Application,16,14,25]; ]
+import Toybox.Application;
+[ @file = "D:\Documents\Projetos\S16 Companion\garmin_teste_ble\source\S16TesteApp.mc"; @line = 17; @symbol_importdef<0> = [Toybox,17,7,13]; @symbol_importdef<1> = [Lang,17,14,18]; ]
+import Toybox.Lang;
+[ @file = "D:\Documents\Projetos\S16 Companion\garmin_teste_ble\source\S16TesteApp.mc"; @line = 18; @symbol_importdef<0> = [Toybox,18,7,13]; @symbol_importdef<1> = [WatchUi,18,14,21]; ]
+import Toybox.WatchUi;
+[ @file = "D:\Documents\Projetos\S16 Companion\garmin_teste_ble\source\S16TesteApp.mc"; @line = 20; @position = 6; @symbol_constdef = [VERSAO,20,6,12]; ]
+const VERSAO = "garmin-teste-202612201440";
+[ @file = "D:\Documents\Projetos\S16 Companion\garmin_teste_ble\source\S16TesteApp.mc"; @line = 22; @symbol_classdef = [S16TesteApp,22,6,17]; @symbol_extends<0> = [Application,22,26,37]; @symbol_extends<1> = [AppBase,22,38,45]; ]
+class S16TesteApp extends Application.AppBase {
+    [ @file = "D:\Documents\Projetos\S16 Companion\garmin_teste_ble\source\S16TesteApp.mc"; @line = 22; ]
+    <init> {
+    }
+    [ @file = "D:\Documents\Projetos\S16 Companion\garmin_teste_ble\source\S16TesteApp.mc"; @line = 22; ]
+    static
+    <init> {
+    }
+    [ @file = "D:\Documents\Projetos\S16 Companion\garmin_teste_ble\source\S16TesteApp.mc"; @line = 23; @position = 8; @symbol_vardef = [ble,23,8,11]; ]
+    var ble = null;
+    [ @file = "D:\Documents\Projetos\S16 Companion\garmin_teste_ble\source\S16TesteApp.mc"; @line = 25; @symbol_functiondef = [initialize,25,13,23]; ]
+    function initialize() as Void {
+D__Documents_Projetos_S16_Companion_garmin_teste_ble_source_S16TesteApp_mc_25_26_27_4_start:
+[ "D:\Documents\Projetos\S16 Companion\garmin_teste_ble\source\S16TesteApp.mc" 26 8 ]
+        symbol [ AppBase %tmp.2 26 8 15 ];
+        %tmp.2 = getv ? :AppBase;
+        symbol [ initialize %tmp.3 26 16 26 ];
+        %tmp.3 = getv function %tmp.2 :initialize;
+        invoke %tmp.2 %tmp.3();
+D__Documents_Projetos_S16_Companion_garmin_teste_ble_source_S16TesteApp_mc_25_26_27_4_stop:
+    }
+    [ @file = "D:\Documents\Projetos\S16 Companion\garmin_teste_ble\source\S16TesteApp.mc"; @line = 29; @symbol_functiondef = [onStart,29,13,20]; @symbol_param<0> = [state,29,21,26]; ]
+    function onStart(state) {
+D__Documents_Projetos_S16_Companion_garmin_teste_ble_source_S16TesteApp_mc_29_28_32_4_start:
+[ "D:\Documents\Projetos\S16 Companion\garmin_teste_ble\source\S16TesteApp.mc" 30 8 ]
+        symbol [ S16Ble %tmp.4 30 18 24 ];
+        %tmp.4 = getv ? :S16Ble;
+        %tmp.1 = newc %tmp.4 ();
+        symbol [ ble ? 30 8 11 ];
+        putv self :ble %tmp.1;
+[ "D:\Documents\Projetos\S16 Companion\garmin_teste_ble\source\S16TesteApp.mc" 31 8 ]
+        symbol [ ble %tmp.6 31 8 11 ];
+        %tmp.6 = getv ? :ble;
+        symbol [ iniciar %tmp.7 31 12 19 ];
+        %tmp.7 = getv function %tmp.6 :iniciar;
+        invoke %tmp.6 %tmp.7();
+D__Documents_Projetos_S16_Companion_garmin_teste_ble_source_S16TesteApp_mc_29_28_32_4_stop:
+    }
+    [ @file = "D:\Documents\Projetos\S16 Companion\garmin_teste_ble\source\S16TesteApp.mc"; @line = 34; @symbol_functiondef = [onStop,34,13,19]; @symbol_param<0> = [state,34,20,25]; ]
+    function onStop(state) {
+D__Documents_Projetos_S16_Companion_garmin_teste_ble_source_S16TesteApp_mc_34_27_38_4_start:
+[ "D:\Documents\Projetos\S16 Companion\garmin_teste_ble\source\S16TesteApp.mc" 35 8 ]
+D__Documents_Projetos_S16_Companion_garmin_teste_ble_source_S16TesteApp_mc_35_8_37_8_if_stmt:
+        symbol [ ble %tmp.2 35 12 15 ];
+        %tmp.2 = getv ? :ble;
+        %tmp.3 = null;
+        %tmp.4 = ne %tmp.2 %tmp.3;
+        bf %tmp.4 @D__Documents_Projetos_S16_Companion_garmin_teste_ble_source_S16TesteApp_mc_35_8_37_8_if_end;
+D__Documents_Projetos_S16_Companion_garmin_teste_ble_source_S16TesteApp_mc_35_8_37_8_if_true:
+D__Documents_Projetos_S16_Companion_garmin_teste_ble_source_S16TesteApp_mc_35_25_37_8_start:
+[ "D:\Documents\Projetos\S16 Companion\garmin_teste_ble\source\S16TesteApp.mc" 36 12 ]
+        symbol [ ble %tmp.6 36 12 15 ];
+        %tmp.6 = getv ? :ble;
+        %tmp.7 = as %tmp.6 { (!Null) };
+        symbol [ parar %tmp.8 36 16 21 ];
+        %tmp.8 = getv function %tmp.7 :parar;
+        invoke %tmp.7 %tmp.8();
+D__Documents_Projetos_S16_Companion_garmin_teste_ble_source_S16TesteApp_mc_35_25_37_8_stop:
+        goto @D__Documents_Projetos_S16_Companion_garmin_teste_ble_source_S16TesteApp_mc_35_8_37_8_if_end;
+D__Documents_Projetos_S16_Companion_garmin_teste_ble_source_S16TesteApp_mc_35_8_37_8_if_end:
+D__Documents_Projetos_S16_Companion_garmin_teste_ble_source_S16TesteApp_mc_34_27_38_4_stop:
+    }
+    [ @file = "D:\Documents\Projetos\S16 Companion\garmin_teste_ble\source\S16TesteApp.mc"; @line = 40; @symbol_functiondef = [getInitialView,40,13,27]; ]
+    function getInitialView() {
+D__Documents_Projetos_S16_Companion_garmin_teste_ble_source_S16TesteApp_mc_40_30_42_4_start:
+[ "D:\Documents\Projetos\S16 Companion\garmin_teste_ble\source\S16TesteApp.mc" 41 8 ]
+        %tmp.1 = newa 1;
+        symbol [ S16TesteView %tmp.5 41 21 33 ];
+        %tmp.5 = getv ? :S16TesteView;
+        %tmp.2 = newc %tmp.5 ();
+        %tmp.6 = dup %tmp.1;
+        %tmp.7 = aputv %tmp.6 0 %tmp.2;
+        ret %tmp.7;
+D__Documents_Projetos_S16_Companion_garmin_teste_ble_source_S16TesteApp_mc_40_30_42_4_stop:
+    }
+}
+[ @file = "D:\Documents\Projetos\S16 Companion\garmin_teste_ble\source\S16TesteApp.mc"; @line = 45; @symbol_functiondef = [getApp,45,9,15]; @symbol_return<0> = [S16TesteApp,45,21,32]; ]
+function getApp() as S16TesteApp {
+D__Documents_Projetos_S16_Companion_garmin_teste_ble_source_S16TesteApp_mc_45_33_47_0_start:
+[ "D:\Documents\Projetos\S16 Companion\garmin_teste_ble\source\S16TesteApp.mc" 46 4 ]
+    symbol [ Application %tmp.1 46 11 22 ];
+    %tmp.1 = getm $.Toybox.Application;
+    symbol [ getApp %tmp.2 46 23 29 ];
+    %tmp.2 = getv function %tmp.1 :getApp;
+    %tmp.3 = invoke %tmp.1 %tmp.2();
+    %tmp.4 = as %tmp.3 S16TesteApp;
+    symbol [ S16TesteApp %tmp.4 46 35 46 ];
+    ret %tmp.4;
+D__Documents_Projetos_S16_Companion_garmin_teste_ble_source_S16TesteApp_mc_45_33_47_0_stop:
+}
+[ @file = "D:\Documents\Projetos\S16 Companion\garmin_teste_ble\source\S16TesteApp.mc"; @line = 16; ]
+<init> {
+}

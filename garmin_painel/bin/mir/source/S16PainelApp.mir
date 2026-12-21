@@ -1,0 +1,102 @@
+[ @file = "D:\Documents\Projetos\S16 Companion\garmin_painel\source\S16PainelApp.mc"; @line = 22; @symbol_importdef<0> = [Toybox,22,7,13]; @symbol_importdef<1> = [Application,22,14,25]; ]
+import Toybox.Application;
+[ @file = "D:\Documents\Projetos\S16 Companion\garmin_painel\source\S16PainelApp.mc"; @line = 23; @symbol_importdef<0> = [Toybox,23,7,13]; @symbol_importdef<1> = [Lang,23,14,18]; ]
+import Toybox.Lang;
+[ @file = "D:\Documents\Projetos\S16 Companion\garmin_painel\source\S16PainelApp.mc"; @line = 24; @symbol_importdef<0> = [Toybox,24,7,13]; @symbol_importdef<1> = [WatchUi,24,14,21]; ]
+import Toybox.WatchUi;
+[ @file = "D:\Documents\Projetos\S16 Companion\garmin_painel\source\S16PainelApp.mc"; @line = 26; @position = 6; @symbol_constdef = [VERSAO,26,6,12]; ]
+const VERSAO = "garmin-painel-202612202255";
+[ @file = "D:\Documents\Projetos\S16 Companion\garmin_painel\source\S16PainelApp.mc"; @line = 28; @symbol_classdef = [S16PainelApp,28,6,18]; @symbol_extends<0> = [Application,28,27,38]; @symbol_extends<1> = [AppBase,28,39,46]; ]
+class S16PainelApp extends Application.AppBase {
+    [ @file = "D:\Documents\Projetos\S16 Companion\garmin_painel\source\S16PainelApp.mc"; @line = 28; ]
+    <init> {
+    }
+    [ @file = "D:\Documents\Projetos\S16 Companion\garmin_painel\source\S16PainelApp.mc"; @line = 28; ]
+    static
+    <init> {
+    }
+    [ @file = "D:\Documents\Projetos\S16 Companion\garmin_painel\source\S16PainelApp.mc"; @line = 29; @position = 8; @symbol_vardef = [ble,29,8,11]; ]
+    var ble = null;
+    [ @file = "D:\Documents\Projetos\S16 Companion\garmin_painel\source\S16PainelApp.mc"; @line = 31; @symbol_functiondef = [initialize,31,13,23]; ]
+    function initialize() as Void {
+D__Documents_Projetos_S16_Companion_garmin_painel_source_S16PainelApp_mc_31_26_33_4_start:
+[ "D:\Documents\Projetos\S16 Companion\garmin_painel\source\S16PainelApp.mc" 32 8 ]
+        symbol [ AppBase %tmp.2 32 8 15 ];
+        %tmp.2 = getv ? :AppBase;
+        symbol [ initialize %tmp.3 32 16 26 ];
+        %tmp.3 = getv function %tmp.2 :initialize;
+        invoke %tmp.2 %tmp.3();
+D__Documents_Projetos_S16_Companion_garmin_painel_source_S16PainelApp_mc_31_26_33_4_stop:
+    }
+    [ @file = "D:\Documents\Projetos\S16 Companion\garmin_painel\source\S16PainelApp.mc"; @line = 35; @symbol_functiondef = [onStart,35,13,20]; @symbol_param<0> = [state,35,21,26]; ]
+    function onStart(state) {
+D__Documents_Projetos_S16_Companion_garmin_painel_source_S16PainelApp_mc_35_28_38_4_start:
+[ "D:\Documents\Projetos\S16 Companion\garmin_painel\source\S16PainelApp.mc" 36 8 ]
+        symbol [ RodaBle %tmp.4 36 18 25 ];
+        %tmp.4 = getv ? :RodaBle;
+        %tmp.1 = newc %tmp.4 ();
+        symbol [ ble ? 36 8 11 ];
+        putv self :ble %tmp.1;
+[ "D:\Documents\Projetos\S16 Companion\garmin_painel\source\S16PainelApp.mc" 37 8 ]
+        symbol [ ble %tmp.6 37 8 11 ];
+        %tmp.6 = getv ? :ble;
+        symbol [ iniciar %tmp.7 37 12 19 ];
+        %tmp.7 = getv function %tmp.6 :iniciar;
+        invoke %tmp.6 %tmp.7();
+D__Documents_Projetos_S16_Companion_garmin_painel_source_S16PainelApp_mc_35_28_38_4_stop:
+    }
+    [ @file = "D:\Documents\Projetos\S16 Companion\garmin_painel\source\S16PainelApp.mc"; @line = 40; @symbol_functiondef = [onStop,40,13,19]; @symbol_param<0> = [state,40,20,25]; ]
+    function onStop(state) {
+D__Documents_Projetos_S16_Companion_garmin_painel_source_S16PainelApp_mc_40_27_44_4_start:
+[ "D:\Documents\Projetos\S16 Companion\garmin_painel\source\S16PainelApp.mc" 41 8 ]
+D__Documents_Projetos_S16_Companion_garmin_painel_source_S16PainelApp_mc_41_8_43_8_if_stmt:
+        symbol [ ble %tmp.2 41 12 15 ];
+        %tmp.2 = getv ? :ble;
+        %tmp.3 = null;
+        %tmp.4 = ne %tmp.2 %tmp.3;
+        bf %tmp.4 @D__Documents_Projetos_S16_Companion_garmin_painel_source_S16PainelApp_mc_41_8_43_8_if_end;
+D__Documents_Projetos_S16_Companion_garmin_painel_source_S16PainelApp_mc_41_8_43_8_if_true:
+D__Documents_Projetos_S16_Companion_garmin_painel_source_S16PainelApp_mc_41_25_43_8_start:
+[ "D:\Documents\Projetos\S16 Companion\garmin_painel\source\S16PainelApp.mc" 42 12 ]
+        symbol [ ble %tmp.6 42 12 15 ];
+        %tmp.6 = getv ? :ble;
+        %tmp.7 = as %tmp.6 { (!Null) };
+        symbol [ parar %tmp.8 42 16 21 ];
+        %tmp.8 = getv function %tmp.7 :parar;
+        invoke %tmp.7 %tmp.8();
+D__Documents_Projetos_S16_Companion_garmin_painel_source_S16PainelApp_mc_41_25_43_8_stop:
+        goto @D__Documents_Projetos_S16_Companion_garmin_painel_source_S16PainelApp_mc_41_8_43_8_if_end;
+D__Documents_Projetos_S16_Companion_garmin_painel_source_S16PainelApp_mc_41_8_43_8_if_end:
+D__Documents_Projetos_S16_Companion_garmin_painel_source_S16PainelApp_mc_40_27_44_4_stop:
+    }
+    [ @file = "D:\Documents\Projetos\S16 Companion\garmin_painel\source\S16PainelApp.mc"; @line = 46; @symbol_functiondef = [getInitialView,46,13,27]; ]
+    function getInitialView() {
+D__Documents_Projetos_S16_Companion_garmin_painel_source_S16PainelApp_mc_46_30_48_4_start:
+[ "D:\Documents\Projetos\S16 Companion\garmin_painel\source\S16PainelApp.mc" 47 8 ]
+        %tmp.1 = newa 1;
+        symbol [ PainelView %tmp.5 47 21 31 ];
+        %tmp.5 = getv ? :PainelView;
+        %tmp.2 = newc %tmp.5 ();
+        %tmp.6 = dup %tmp.1;
+        %tmp.7 = aputv %tmp.6 0 %tmp.2;
+        ret %tmp.7;
+D__Documents_Projetos_S16_Companion_garmin_painel_source_S16PainelApp_mc_46_30_48_4_stop:
+    }
+}
+[ @file = "D:\Documents\Projetos\S16 Companion\garmin_painel\source\S16PainelApp.mc"; @line = 51; @symbol_functiondef = [getApp,51,9,15]; @symbol_return<0> = [S16PainelApp,51,21,33]; ]
+function getApp() as S16PainelApp {
+D__Documents_Projetos_S16_Companion_garmin_painel_source_S16PainelApp_mc_51_34_53_0_start:
+[ "D:\Documents\Projetos\S16 Companion\garmin_painel\source\S16PainelApp.mc" 52 4 ]
+    symbol [ Application %tmp.1 52 11 22 ];
+    %tmp.1 = getm $.Toybox.Application;
+    symbol [ getApp %tmp.2 52 23 29 ];
+    %tmp.2 = getv function %tmp.1 :getApp;
+    %tmp.3 = invoke %tmp.1 %tmp.2();
+    %tmp.4 = as %tmp.3 S16PainelApp;
+    symbol [ S16PainelApp %tmp.4 52 35 47 ];
+    ret %tmp.4;
+D__Documents_Projetos_S16_Companion_garmin_painel_source_S16PainelApp_mc_51_34_53_0_stop:
+}
+[ @file = "D:\Documents\Projetos\S16 Companion\garmin_painel\source\S16PainelApp.mc"; @line = 22; ]
+<init> {
+}

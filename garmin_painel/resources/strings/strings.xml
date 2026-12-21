@@ -1,0 +1,22 @@
+<strings>
+    <string id="AppName">S16 Painel</string>
+    <!-- nomes dos campos gravados no .fit (aparecem nos graficos do Garmin Connect) -->
+    <string id="fVel">Velocidade da roda</string>
+    <string id="fPwm">PWM</string>
+    <string id="fTensao">Tensao</string>
+    <string id="fCorrente">Corrente</string>
+    <string id="fBateria">Bateria da roda</string>
+    <string id="fTempPlaca">Temp. placa</string>
+    <string id="fTempMotor">Temp. motor</string>
+    <string id="fPotencia">Potencia da roda</string>
+    <string id="fTempBat">Temp. bateria</string>
+    <string id="fPwmMax">PWM maximo</string>
+    <string id="fTempMotorMax">Temp. motor maxima</string>
+    <string id="fVelMax">Velocidade maxima da roda</string>
+    <string id="uKmh">km/h</string>
+    <string id="uPct">%</string>
+    <string id="uV">V</string>
+    <string id="uA">A</string>
+    <string id="uC">C</string>
+    <string id="uW">W</string>
+</strings>
