@@ -3,3 +3,5 @@ tmp/
 .history/
 *.lck
 *-backups/
+
+garmin_painel/bin/
