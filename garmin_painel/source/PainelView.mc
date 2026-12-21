@@ -1,5 +1,6 @@
 // S16 Companion - painel: a tela e a gravacao no .fit (veja o cabecalho em S16PainelApp.mc)
 import Toybox.Activity;
+import Toybox.Application;
 import Toybox.FitContributor;
 import Toybox.Graphics;
 import Toybox.Lang;
@@ -25,18 +26,50 @@ class PainelView extends WatchUi.DataField {
     var velMax = 0.0;
 
     // ---- menu de toque (comandos para o C3) ----
-    var menuAberto = false;
-    var menuQuando = 0;                // System.getTimer() do ultimo toque (fecha sozinho em 10 s)
-    var botoes = [];                   // [[x, y, w, h, id], ...] do ultimo desenho
+    var pagina = 0;                    // 0 = painel, 1 e 2 = paginas do menu, 3 = calibrar o toque
+    var menuQuando = 0;                // System.getTimer() do ultimo toque (o menu fecha sozinho em 10 s)
+    var botoes = [];                   // [[x, y, w, h, id], ...] do ultimo desenho do menu
     var largura = 0;
     var altura = 0;
     var toqueX = -1;                   // ultimo toque (ponto azul no menu: confere se o toque cai no lugar)
     var toqueY = -1;
     var apertado = -1;                 // botao que acabou de ser tocado (fica azul um instante)
     var apertadoQuando = 0;
+    var buzina = 5;                    // indice em BUZ_NOME (a que o botao BUZINA toca)
+    // calibracao do toque: ponto na tela = a * cru + b, medida com 2 alvos
+    var cal = [1.0, 0.0, 1.0, 0.0];    // [ax, bx, ay, by]
+    var calPasso = 0;                  // 0 = primeiro alvo, 1 = segundo
+    var calX = 0;
+    var calY = 0;
+    var calMsg = "";
+    var fonteVel = null;
+
+    const BUZ_NOME = ["Ahooga", "Latido", "Mustang", "Mega", "Trem", "Fon-fon", "Bici", "Fon 2 tons"];
+    const BUZ_C3 = [0, 8, 2, 3, 4, 5, 6, 7];            // botao -> buzina do C3 (igual ao display)
+    const MOTOR_NOME = ["VESS", "Harley", "Maquina", "V8"];
+    const LUZ_NOME = ["apagado", "laranja", "vermelho", "piscando"];
+    const FITA_NOME = ["apagado", "cor fixa", "respirando", "arco-iris", "auto", "tracejado"];
+    const COR_NOME = ["vermelho", "laranja", "amarelo", "verde", "ciano", "azul", "violeta", "branco"];
+    const COR_RGB = [0xFF0000, 0xFF8000, 0xFFD000, 0x00FF00, 0x00FFC8, 0x3060FF, 0x9030FF, 0xFFFFFF];
+
+    // ids dos botoes
+    enum {
+        B_LUZ, B_FITAS, B_BUZINA, B_SOM, B_FECHAR, B_PAGINA,
+        B_MOTOR, B_PNEU, B_QUAL_BUZ, B_FREIO, B_COR, B_CALIBRAR,
+        B_VOL_MENOS, B_VOL_MAIS, B_VOL_BARRA
+    }
 
     function initialize() {
         DataField.initialize();
+        fonteVel = WatchUi.loadResource(Rez.Fonts.Velocidade);
+        var g = Application.Storage.getValue("cal");
+        if (g instanceof Array && g.size() == 4) {
+            cal = g;
+        }
+        g = Application.Storage.getValue("buzina");
+        if (g instanceof Number && g >= 0 && g < 8) {
+            buzina = g;
+        }
         fVel       = createField("roda_vel",       0, FitContributor.DATA_TYPE_FLOAT,  { :mesgType => FitContributor.MESG_TYPE_RECORD, :units => "km/h" });
         fPwm       = createField("roda_pwm",       1, FitContributor.DATA_TYPE_UINT8,  { :mesgType => FitContributor.MESG_TYPE_RECORD, :units => "%" });
         fTensao    = createField("roda_tensao",    2, FitContributor.DATA_TYPE_FLOAT,  { :mesgType => FitContributor.MESG_TYPE_RECORD, :units => "V" });
@@ -90,12 +123,16 @@ class PainelView extends WatchUi.DataField {
     }
 
     // ================= desenho =================
-    // cor de um nivel de PWM (0..100)
+    // cor de um nivel de PWM (0..100), igual ao display
     function corPwm(p) {
-        if (p < 50) { return 0x00C040; }
-        if (p < 65) { return 0xC0C000; }
-        if (p < 80) { return 0xFF8000; }
+        if (p < 70) { return 0x00C040; }
+        if (p < 85) { return 0xFFD000; }
         return 0xFF0000;
+    }
+
+    // cor de uma temperatura: branca, amarela a partir de "amarelo", vermelha a partir de "vermelho"
+    function corTemp(t, amarelo, vermelho) {
+        return (t >= vermelho) ? 0xFF0000 : ((t >= amarelo) ? 0xFFD000 : 0xFFFFFF);
     }
 
     function onUpdate(dc) {
@@ -110,43 +147,56 @@ class PainelView extends WatchUi.DataField {
         largura = w;
         altura = h;
         if (h < 300) {
-            menuAberto = false;
+            pagina = 0;
             compacto(dc, b, w, h);
-        } else if (menuAberto && System.getTimer() - menuQuando < 10000) {
+            return;
+        }
+        if (pagina != 0 && System.getTimer() - menuQuando > (pagina == 3 ? 20000 : 10000)) {
+            pagina = 0;
+        }
+        if (pagina == 3) {
+            calibrar(dc, w, h);
+        } else if (pagina != 0) {
             menu(dc, b, w, h);
         } else {
-            menuAberto = false;
             cheio(dc, b, w, h);
         }
     }
 
     // ================= toque =================
-    // Coordenadas do toque -> do campo. Medido no Explore 2 (21/12): descontando a altura da barra de
-    // status inteira, o ponto caia uma barra acima do dedo no topo do campo e certo na base. Por isso o
-    // desconto cresce com a altura: 0 no topo, a barra inteira na base (= escala altura / tela).
-    function toque(x, y) {
+    function toque(cx, cy) {
         if (altura < 300) {
             return false;                               // campo pequeno: deixa o toque para o Edge
         }
-        var sh = System.getDeviceSettings().screenHeight;
-        System.println("toque x=" + x + " y=" + y + " campo=" + largura + "x" + altura + " tela=" + sh);
-        if (sh > altura) {
-            y = y * altura / sh;
+        var b = getApp().ble;
+        menuQuando = System.getTimer();
+        if (pagina == 3) {
+            calibrarToque(cx, cy);
+            WatchUi.requestUpdate();
+            return true;
         }
+        var x = (cal[0] * cx + cal[1]).toNumber();
+        var y = (cal[2] * cy + cal[3]).toNumber();
         toqueX = x;
         toqueY = y;
-        menuQuando = System.getTimer();
-        if (!menuAberto) {
-            menuAberto = true;                          // qualquer toque no painel abre o menu
+        if (pagina == 0) {
+            // cantos de cima = piscas; o resto da tela abre o menu
+            var lado = (y < 140) ? ((x < 62) ? 1 : ((x >= largura - 62) ? 2 : 0)) : 0;
+            if (lado != 0 && b != null && b.comando(2, lado)) {
+                b.pisca = (b.pisca == lado) ? 0 : lado;
+            } else {
+                pagina = 1;                             // (sem C3, o pisca tambem abre o menu, que avisa)
+                toqueX = -1;
+            }
             WatchUi.requestUpdate();
             return true;
         }
         for (var i = 0; i < botoes.size(); i++) {
-            var bt = botoes[i];
+            var bt = botoes[i] as Array<Number>;
             if (x >= bt[0] && x < bt[0] + bt[2] && y >= bt[1] && y < bt[1] + bt[3]) {
                 apertado = bt[4];
                 apertadoQuando = menuQuando;
-                acao(bt[4]);
+                acao(b, bt[4], x);
                 break;
             }
         }
@@ -154,89 +204,215 @@ class PainelView extends WatchUi.DataField {
         return true;
     }
 
-    // comandos do canal (iguais aos do display): 2 pisca, 3 luz base, 6 teste freio, 8 modo fitas,
-    // 12 som liga/desliga, 15 buzina (0x80 | n toca, 0 solta)
-    function acao(id) {
-        var b = getApp().ble;
-        if (id == 7) {
-            menuAberto = false;
+    // comandos do canal (iguais aos do display): 2 pisca, 3 luz base, 6 teste freio, 8 modo fitas, 10 cor
+    // das fitas, 12 som, 13 motor, 14 volume, 15 buzina (0x80 | n toca, 0 solta), 16 pneu
+    function acao(b, id, x) {
+        if (id == B_FECHAR) {
+            pagina = 0;
+            return;
+        }
+        if (id == B_PAGINA) {
+            pagina = (pagina == 1) ? 2 : 1;
+            return;
+        }
+        if (id == B_CALIBRAR) {
+            pagina = 3;
+            calPasso = 0;
+            calMsg = "";
+            return;
+        }
+        if (id == B_QUAL_BUZ) {
+            buzina = (buzina + 1) % 8;
+            Application.Storage.setValue("buzina", buzina);
             return;
         }
         if (b == null) {
             return;
         }
-        if (id == 0) {
-            var n = (b.luzBase < 0) ? 0 : (b.luzBase + 1) % 4;
+        var n;
+        if (id == B_LUZ) {
+            n = (b.luzBase + 1) % 4;
             if (b.comando(3, n)) { b.luzBase = n; }
-        } else if (id == 1) {
-            var m = (b.ledModo < 0) ? 0 : (b.ledModo + 1) % 6;
-            if (b.comando(8, m)) { b.ledModo = m; }
-        } else if (id == 2) {
-            b.comando(2, 1);
-        } else if (id == 3) {
-            b.comando(2, 2);
-        } else if (id == 4) {
-            b.comando(15, 0x85);                        // buzina 5 do C3 = Fon-fon (a 8 e o cachorro)
-            b.comando(15, 0);                           // solta logo depois
-        } else if (id == 5) {
-            var v = (b.somLigado == 1) ? 0 : 1;
-            if (b.comando(12, v)) { b.somLigado = v; }
-        } else if (id == 6) {
+        } else if (id == B_FITAS) {
+            n = (b.ledModo + 1) % 6;
+            if (b.comando(8, n)) { b.ledModo = n; }
+        } else if (id == B_COR) {
+            n = (b.ledCor < 0 || b.ledCor > 7) ? 0 : (b.ledCor + 1) % 8;
+            if (b.comando(10, n)) { b.ledCor = n; }
+        } else if (id == B_BUZINA) {
+            b.comando(15, 0x80 | BUZ_C3[buzina]);
+            b.comando(15, 0);                           // solta logo depois (o C3 toca o som inteiro)
+        } else if (id == B_FREIO) {
             b.comando(6, 0);
+        } else if (id == B_SOM) {
+            n = (b.somLigado == 1) ? 0 : 1;
+            if (b.comando(12, n)) { b.somLigado = n; b.somMexido = menuQuando; }
+        } else if (id == B_MOTOR) {
+            n = (b.somMotor + 1) % 4;
+            if (b.comando(13, n)) { b.somMotor = n; b.somMexido = menuQuando; }
+        } else if (id == B_PNEU) {
+            n = (b.somPneu == 1) ? 0 : 1;
+            if (b.comando(16, n)) { b.somPneu = n; b.somMexido = menuQuando; }
+        } else if (b.somVol >= 0) {                     // volume (so depois que o C3 disse quanto e)
+            var v = b.somVol;
+            if (id == B_VOL_MENOS) {                    // passos finos embaixo, como no display
+                v -= (v <= 10) ? 1 : ((v <= 30) ? 2 : 5);
+            } else if (id == B_VOL_MAIS) {
+                v += (v < 10) ? 1 : ((v < 30) ? 2 : 5);
+            } else {                                    // barra: vai direto para o ponto tocado, de 5 em 5
+                v = ((x - volX0()) * 100 / (volX1() - volX0()) + 2) / 5 * 5;
+            }
+            v = (v < 0) ? 0 : ((v > 100) ? 100 : v);
+            if (b.comando(14, v)) { b.somVol = v; b.somMexido = menuQuando; }
         }
     }
 
-    // menu: 2 colunas x 4 linhas de botoes grandes
+    // comeco e fim do trilho do volume
+    function volX0() { return 60; }
+    function volX1() { return largura - 60; }
+
+    // ================= calibracao do toque: 2 alvos =================
+    function alvoX(i) { return (i == 0) ? 40 : largura - 40; }
+    function alvoY(i) { return (i == 0) ? 50 : altura - 50; }
+
+    function calibrar(dc, w, h) {
+        dc.setColor(Graphics.COLOR_WHITE, Graphics.COLOR_TRANSPARENT);
+        dc.drawText(w / 2, h / 2 - 40, Graphics.FONT_SMALL, "Toque no centro", Graphics.TEXT_JUSTIFY_CENTER);
+        dc.drawText(w / 2, h / 2 - 16, Graphics.FONT_SMALL, "do alvo (" + (calPasso + 1) + " de 2)", Graphics.TEXT_JUSTIFY_CENTER);
+        dc.setColor(0xFF8000, Graphics.COLOR_TRANSPARENT);
+        dc.drawText(w / 2, h / 2 + 16, Graphics.FONT_XTINY, calMsg, Graphics.TEXT_JUSTIFY_CENTER);
+        var x = alvoX(calPasso);
+        var y = alvoY(calPasso);
+        dc.setColor(0x00A0FF, Graphics.COLOR_TRANSPARENT);
+        dc.setPenWidth(2);
+        dc.drawCircle(x, y, 18);
+        dc.drawLine(x - 26, y, x + 27, y);
+        dc.drawLine(x, y - 26, x, y + 27);
+        dc.setPenWidth(1);
+    }
+
+    function calibrarToque(cx, cy) {
+        if (calPasso == 0) {
+            calX = cx;
+            calY = cy;
+            calPasso = 1;
+            calMsg = "";
+            return;
+        }
+        calPasso = 0;
+        var dx = cx - calX;
+        var dy = cy - calY;
+        if (dx > 0 && dy > 0) {
+            var ax = (alvoX(1) - alvoX(0)).toFloat() / dx;
+            var ay = (alvoY(1) - alvoY(0)).toFloat() / dy;
+            var bx = alvoX(0) - ax * calX;
+            var by = alvoY(0) - ay * calY;
+            if (ax > 0.75 && ax < 1.3 && ay > 0.75 && ay < 1.3 && bx.abs() < 60 && by.abs() < 60) {
+                cal = [ax, bx, ay, by];
+                Application.Storage.setValue("cal", cal);
+                pagina = 1;
+                toqueX = -1;
+                return;
+            }
+        }
+        calMsg = "nao bateu, tente de novo";       // toque longe do alvo: nao guarda
+    }
+
+    // ================= menu =================
     function menu(dc, b, w, h) {
         var c3 = b.temCanal();
         dc.setColor(Graphics.COLOR_LT_GRAY, Graphics.COLOR_TRANSPARENT);
-        dc.drawText(w / 2, 4, Graphics.FONT_XTINY, c3 ? "MENU S16  (fecha sozinho em 10 s)" : "MENU S16  - sem C3, comandos parados",
+        dc.drawText(w / 2, 3, Graphics.FONT_XTINY, c3 ? ("MENU S16   " + pagina + "/2") : "sem C3: comandos parados",
             Graphics.TEXT_JUSTIFY_CENTER);
-        var luzes = ["apagado", "laranja", "vermelho", "piscando"];
-        var fitas = ["apagado", "cor fixa", "respirando", "arco-iris", "auto", "tracejado"];
-        var luz = (b.luzBase >= 0 && b.luzBase < 4) ? luzes[b.luzBase] : "?";
-        var fita = (b.ledModo >= 0 && b.ledModo < 6) ? fitas[b.ledModo] : "?";
-        var som = (b.somLigado == 1) ? "ligado" : ((b.somLigado == 0) ? "desligado" : "?");
-        var itens = [
-            ["LUZ BASE", luz], ["FITAS", fita],
-            ["PISCA", "< esquerda"], ["PISCA", "direita >"],
-            ["BUZINA", "fon-fon"], ["SOM", som],
-            ["FREIO", "testar"], ["", "FECHAR"]
-        ];
-        var y0 = 26;
-        var bw = w / 2;
-        var bh = (h - y0) / 4;
-        var piscaFase = (System.getTimer() / 500) % 2 == 0;
-        var azul = apertado >= 0 && System.getTimer() - apertadoQuando < 1200;
         botoes = [];
-        for (var i = 0; i < 8; i++) {
-            var x = (i % 2) * bw;
-            var y = y0 + (i / 2) * bh;
-            botoes.add([x, y, bw, bh, i]);
-            var fundo = 0x202020;
-            if (azul && apertado == i) {
-                fundo = 0x0050C0;
-            } else if ((i == 2 && b.pisca == 1) || (i == 3 && b.pisca == 2)) {
-                fundo = piscaFase ? 0x008030 : 0x204020;
-            } else if (i == 7) {
-                fundo = 0x401010;
+        var y0 = 22;
+        var bh = (h - y0) / 4;
+        if (pagina == 1) {
+            volume(dc, b, c3, w, y0, bh);
+            botao(dc, 0, y0 + bh, bh, B_LUZ, "LUZ BASE", nomeDe(LUZ_NOME, b.luzBase), c3, 0x202020);
+            botao(dc, 1, y0 + bh, bh, B_FITAS, "FITAS", nomeDe(FITA_NOME, b.ledModo), c3, 0x202020);
+            botao(dc, 0, y0 + 2 * bh, bh, B_BUZINA, "BUZINA", BUZ_NOME[buzina], c3, 0x202020);
+            botao(dc, 1, y0 + 2 * bh, bh, B_SOM, "SOM", b.somLigado == 1 ? "ligado" : (b.somLigado == 0 ? "desligado" : "?"),
+                c3, b.somLigado == 1 ? 0x104020 : 0x202020);
+        } else {
+            botao(dc, 0, y0, bh, B_MOTOR, "SOM MOTOR", nomeDe(MOTOR_NOME, b.somMotor), c3, 0x202020);
+            botao(dc, 1, y0, bh, B_PNEU, "PNEU CANTA", b.somPneu == 1 ? "sim" : (b.somPneu == 0 ? "nao" : "?"),
+                c3, b.somPneu == 1 ? 0x104020 : 0x202020);
+            botao(dc, 0, y0 + bh, bh, B_QUAL_BUZ, "QUAL BUZINA", BUZ_NOME[buzina], true, 0x202020);
+            botao(dc, 1, y0 + bh, bh, B_FREIO, "FREIO", "testar", c3, b.freio ? 0x801010 : 0x202020);
+            botao(dc, 0, y0 + 2 * bh, bh, B_COR, "COR FITAS", nomeDe(COR_NOME, b.ledCor), c3, 0x202020);
+            if (b.ledCor >= 0 && b.ledCor < 8) {
+                dc.setColor(COR_RGB[b.ledCor], Graphics.COLOR_TRANSPARENT);
+                dc.fillRectangle(14, y0 + 3 * bh - 16, w / 2 - 28, 5);
             }
-            dc.setColor(fundo, Graphics.COLOR_TRANSPARENT);
-            dc.fillRoundedRectangle(x + 3, y + 3, bw - 6, bh - 6, 8);
-            dc.setColor(0x505050, Graphics.COLOR_TRANSPARENT);
-            dc.drawRoundedRectangle(x + 3, y + 3, bw - 6, bh - 6, 8);
-            var it = itens[i];
-            dc.setColor(Graphics.COLOR_LT_GRAY, Graphics.COLOR_TRANSPARENT);
-            if (!(it[0] as String).equals("")) {
-                dc.drawText(x + 10, y + 6, Graphics.FONT_XTINY, it[0], Graphics.TEXT_JUSTIFY_LEFT);
-            }
-            dc.setColor((c3 || i == 7) ? Graphics.COLOR_WHITE : 0x606060, Graphics.COLOR_TRANSPARENT);
-            dc.drawText(x + bw / 2, y + bh / 2 + 6, Graphics.FONT_SMALL, it[1],
-                Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER);
+            botao(dc, 1, y0 + 2 * bh, bh, B_CALIBRAR, "TOQUE", "calibrar", true, 0x202020);
         }
+        botao(dc, 0, y0 + 3 * bh, bh, B_FECHAR, "", "FECHAR", true, 0x401010);
+        botao(dc, 1, y0 + 3 * bh, bh, B_PAGINA, "", pagina == 1 ? "MAIS >" : "< VOLTA", true, 0x102848);
         if (toqueX >= 0) {                              // onde o ultimo toque caiu (para conferir o alinhamento)
             dc.setColor(0x00A0FF, Graphics.COLOR_TRANSPARENT);
             dc.fillCircle(toqueX, toqueY, 4);
+        }
+    }
+
+    function nomeDe(lista, i) {
+        return (i >= 0 && i < lista.size()) ? lista[i] : "?";
+    }
+
+    function tocado(id) {
+        return apertado == id && System.getTimer() - apertadoQuando < 1200;
+    }
+
+    // botao grande: coluna 0 ou 1
+    function botao(dc, col, y, bh, id, rotulo, valor, ativo, fundo) {
+        var bw = largura / 2;
+        var x = col * bw;
+        botoes.add([x, y, bw, bh, id]);
+        dc.setColor(tocado(id) ? 0x0050C0 : fundo, Graphics.COLOR_TRANSPARENT);
+        dc.fillRoundedRectangle(x + 3, y + 3, bw - 6, bh - 6, 8);
+        dc.setColor(0x505050, Graphics.COLOR_TRANSPARENT);
+        dc.drawRoundedRectangle(x + 3, y + 3, bw - 6, bh - 6, 8);
+        dc.setColor(Graphics.COLOR_LT_GRAY, Graphics.COLOR_TRANSPARENT);
+        dc.drawText(x + bw / 2, y + 9, Graphics.FONT_TINY, rotulo, Graphics.TEXT_JUSTIFY_CENTER);
+        dc.setColor(ativo ? Graphics.COLOR_WHITE : 0x606060, Graphics.COLOR_TRANSPARENT);
+        dc.drawText(x + bw / 2, y + bh / 2 + (rotulo.equals("") ? 0 : 6), Graphics.FONT_MEDIUM, valor,
+            Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER);
+    }
+
+    // volume: [-] trilho com cursor [+]
+    function volume(dc, b, c3, w, y, bh) {
+        var x0 = volX0();
+        var x1 = volX1();
+        var cy = y + bh / 2 + 10;
+        botoes.add([0, y, 46, bh, B_VOL_MENOS]);
+        botoes.add([w - 46, y, 46, bh, B_VOL_MAIS]);
+        botoes.add([46, y, w - 92, bh, B_VOL_BARRA]);
+        dc.setColor(0x505050, Graphics.COLOR_TRANSPARENT);
+        dc.drawRoundedRectangle(3, y + 3, w - 6, bh - 6, 8);
+        var v = b.somVol;
+        dc.setColor(Graphics.COLOR_WHITE, Graphics.COLOR_TRANSPARENT);
+        dc.drawText(w / 2, y + 7, Graphics.FONT_MEDIUM, "VOLUME " + (v >= 0 ? (v + "%") : "?"), Graphics.TEXT_JUSTIFY_CENTER);
+        // [-] e [+] desenhados (ficam iguais em qualquer fonte)
+        for (var i = 0; i < 2; i++) {
+            var bx = (i == 0) ? 8 : w - 46;
+            dc.setColor(tocado(i == 0 ? B_VOL_MENOS : B_VOL_MAIS) ? 0x0050C0 : 0x303030, Graphics.COLOR_TRANSPARENT);
+            dc.fillRoundedRectangle(bx, cy - 22, 38, 44, 6);
+            dc.setColor(c3 ? Graphics.COLOR_WHITE : 0x606060, Graphics.COLOR_TRANSPARENT);
+            dc.fillRectangle(bx + 10, cy - 2, 18, 4);
+            if (i == 1) {
+                dc.fillRectangle(bx + 17, cy - 9, 4, 18);
+            }
+        }
+        dc.setColor(0x404040, Graphics.COLOR_TRANSPARENT);
+        dc.fillRoundedRectangle(x0, cy - 5, x1 - x0, 10, 5);
+        if (v >= 0) {
+            var px = x0 + (x1 - x0) * v / 100;
+            dc.setColor(c3 ? 0x00A0FF : 0x606060, Graphics.COLOR_TRANSPARENT);
+            if (px - x0 >= 10) {
+                dc.fillRoundedRectangle(x0, cy - 5, px - x0, 10, 5);
+            }
+            dc.setColor(Graphics.COLOR_WHITE, Graphics.COLOR_TRANSPARENT);
+            dc.fillCircle(px, cy, 11);
         }
     }
 
@@ -274,62 +450,83 @@ class PainelView extends WatchUi.DataField {
             dc.drawText(w - 4, 2, Graphics.FONT_XTINY, bat + (b.bateriaBms() ? "%  " : "%~ ") + b.tensao.format("%.1f") + "V", Graphics.TEXT_JUSTIFY_RIGHT);
         }
 
-        // ---- arco do PWM: 20 blocos do verde ao vermelho ----
-        var r = w / 2 - 14;
-        var cx = w / 2;
-        var cy = 28 + r;
-        dc.setPenWidth(16);
-        for (var i = 0; i < 20; i++) {
-            var nivel = (i + 1) * 5;
-            var a0 = 180 - i * 9;
-            dc.setColor((ok && p >= nivel - 2) ? corPwm(nivel - 5) : 0x282828, Graphics.COLOR_TRANSPARENT);
-            dc.drawArc(cx, cy, r, Graphics.ARC_CLOCKWISE, a0, a0 - 7);
-        }
-        dc.setPenWidth(1);
+        // ---- piscas: setas nos cantos de cima (tocar liga/desliga) ----
+        seta(dc, 6, 1, b.pisca == 1, piscaFase, b.temCanal());
+        seta(dc, w - 6, 2, b.pisca == 2, piscaFase, b.temCanal());
 
-        // velocidade no meio do arco
+        // ---- velocidade ----
         dc.setColor(Graphics.COLOR_WHITE, Graphics.COLOR_TRANSPARENT);
-        dc.drawText(cx, cy - r / 2 - 8, Graphics.FONT_NUMBER_THAI_HOT, ok ? b.vel.format("%.0f") : "--",
-            Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER);
+        dc.drawText(w / 2, 26, fonteVel, ok ? b.vel.format("%.0f") : "--", Graphics.TEXT_JUSTIFY_CENTER);
         dc.setColor(Graphics.COLOR_LT_GRAY, Graphics.COLOR_TRANSPARENT);
-        var lim = (b.limite > 0) ? ("  lim " + b.limite.format("%.0f")) : "";
-        dc.drawText(cx, cy - 22, Graphics.FONT_XTINY, "km/h" + lim, Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER);
-        // PWM em texto, na base do arco
-        dc.setColor(corPwm(p), Graphics.COLOR_TRANSPARENT);
-        dc.drawText(cx, cy + 2, Graphics.FONT_MEDIUM, ok ? ("PWM " + p + "%") : "PWM --",
-            Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER);
+        var lim = (b.limite > 0) ? ("   lim " + b.limite.format("%.0f")) : "";
+        dc.drawText(w / 2, 130, Graphics.FONT_XTINY, "km/h" + lim, Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER);
 
-        // piscas (setas piscando) e freio (barra vermelha)
-        if (b.pisca == 1 && piscaFase) {
-            dc.setColor(0x00E040, Graphics.COLOR_TRANSPARENT);
-            dc.fillPolygon([[28, cy - 12], [50, cy - 26], [50, cy + 2]]);
+        // ---- barra do PWM, com o pico (igual ao display) ----
+        var by = 144;
+        var bh = 36;
+        dc.setColor(0x505050, Graphics.COLOR_TRANSPARENT);
+        dc.drawRoundedRectangle(6, by, w - 12, bh, 6);
+        var cheia = w - 16;
+        if (p > 0) {
+            dc.setColor(corPwm(p), Graphics.COLOR_TRANSPARENT);
+            dc.fillRectangle(8, by + 2, cheia * (p > 100 ? 100 : p) / 100, bh - 4);
         }
-        if (b.pisca == 2 && piscaFase) {
-            dc.setColor(0x00E040, Graphics.COLOR_TRANSPARENT);
-            dc.fillPolygon([[w - 28, cy - 12], [w - 50, cy - 26], [w - 50, cy + 2]]);
+        var pico = ok ? b.picoPwm() : 0;
+        if (pico > p) {
+            dc.setColor(corPwm(pico), Graphics.COLOR_TRANSPARENT);
+            var xp = 8 + cheia * (pico > 100 ? 100 : pico) / 100;
+            dc.fillRectangle(xp - 4, by + 2, 4, bh - 4);
+            dc.drawText(w - 6, 130, Graphics.FONT_XTINY, "pico " + pico + "%", Graphics.TEXT_JUSTIFY_RIGHT | Graphics.TEXT_JUSTIFY_VCENTER);
         }
+        var tp = (ok && b.pwm >= 0) ? ("PWM " + p + "%") : "PWM --";
+        dc.setColor(Graphics.COLOR_BLACK, Graphics.COLOR_TRANSPARENT);      // sombra: le bem sobre a barra
+        dc.drawText(w / 2 + 1, by + bh / 2 + 1, Graphics.FONT_MEDIUM, tp, Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER);
+        dc.setColor(Graphics.COLOR_WHITE, Graphics.COLOR_TRANSPARENT);
+        dc.drawText(w / 2, by + bh / 2, Graphics.FONT_MEDIUM, tp, Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER);
+
+        // freio: barra vermelha entre o PWM e a grade
         if (b.freio) {
             dc.setColor(0xFF0000, Graphics.COLOR_TRANSPARENT);
-            dc.fillRectangle(30, cy + 18, w - 60, 5);
+            dc.fillRectangle(6, by + bh + 5, w - 12, 7);
         }
 
-        // ---- grade: 3 linhas x 2 colunas ----
-        var y0 = cy + 28;
-        var lh = (h - y0 - 2) / 3;
+        // ---- grade: bateria | corrente,  placa | motor | bateria (temperaturas),  trip | max ----
+        var y0 = by + bh + 17;
+        var lh = (h - y0 - 1) / 3;
         var cw = w / 2;
-        var tm = (b.tempMotor > -100) ? (b.tempMotor.format("%.0f") + "°") : "--";
-        caixa(dc, 0,  y0,          cw, lh, "BATERIA",  ok ? (b.bateria() + "%") : "--",
-            ok ? ((b.bateriaBms() ? "" : "~ ") + b.tensao.format("%.1f") + " V") : "");
-        caixa(dc, cw, y0,          cw, lh, "CORRENTE", ok ? (b.corrente.format("%.1f") + " A") : "--",
-            ok ? ((b.tensao * b.corrente).format("%.0f") + " W") : "");
-        caixa(dc, 0,  y0 + lh,     cw, lh, "PLACA",    ok ? (b.tempPlaca.format("%.0f") + "°") : "--",
-            (b.tempBat > -100) ? ("bat " + b.tempBat + "°") : "");
-        caixa(dc, cw, y0 + lh,     cw, lh, "MOTOR",    tm, "");
-        caixa(dc, 0,  y0 + 2 * lh, cw, lh, "TRIP",     b.tripKm.format("%.2f"), "km");
-        caixa(dc, cw, y0 + 2 * lh, cw, lh, "MAX",      b.maxRoda.format("%.1f"), "km/h");
+        var c3 = w / 3;
+        var branco = Graphics.COLOR_WHITE;
+        caixa(dc, 0,  y0,      cw, lh, "BATERIA",  ok ? (b.bateria() + "%") : "--",
+            ok ? ((b.bateriaBms() ? "" : "~ ") + b.tensao.format("%.1f") + " V") : "", branco);
+        caixa(dc, cw, y0,      cw, lh, "CORRENTE", ok ? (b.corrente.format("%.1f") + " A") : "--",
+            ok ? ((b.tensao * b.corrente).format("%.0f") + " W") : "", branco);
+        caixa(dc, 0,      y0 + lh, c3, lh, "PLACA", ok ? (b.tempPlaca.format("%.0f") + "°") : "--", "",
+            corTemp(b.tempPlaca, 65, 80));
+        caixa(dc, c3,     y0 + lh, c3, lh, "MOTOR", (ok && b.tempMotor > -100) ? (b.tempMotor.format("%.0f") + "°") : "--", "",
+            corTemp(b.tempMotor, 80, 100));
+        caixa(dc, 2 * c3, y0 + lh, c3, lh, "BATERIA", (ok && b.tempBat > -100) ? (b.tempBat + "°") : "--", "",
+            corTemp(b.tempBat, 45, 55));
+        caixa(dc, 0,  y0 + 2 * lh, cw, lh, "TRIP",     b.tripKm.format("%.2f"), "km", branco);
+        caixa(dc, cw, y0 + 2 * lh, cw, lh, "MAX",      b.maxRoda.format("%.1f"), "km/h", branco);
     }
 
-    function caixa(dc, x, y, cw, ch, rotulo, valor, extra) {
+    // seta do pisca encostada em xp (ponta), lado 1 = esquerda, 2 = direita
+    function seta(dc, xp, lado, ligado, fase, c3) {
+        var d = (lado == 1) ? 1 : -1;
+        var cy = 72;
+        var pts = [[xp, cy], [xp + d * 22, cy - 22], [xp + d * 22, cy - 9], [xp + d * 40, cy - 9],
+                   [xp + d * 40, cy + 9], [xp + d * 22, cy + 9], [xp + d * 22, cy + 22]];
+        var cor = 0x303030;                             // apagada: so marca onde tocar
+        if (ligado) {
+            cor = fase ? 0x00E040 : 0x006020;
+        } else if (!c3) {
+            cor = 0x181818;
+        }
+        dc.setColor(cor, Graphics.COLOR_TRANSPARENT);
+        dc.fillPolygon(pts);
+    }
+
+    function caixa(dc, x, y, cw, ch, rotulo, valor, extra, cor) {
         dc.setColor(0x404040, Graphics.COLOR_TRANSPARENT);
         dc.drawRoundedRectangle(x + 2, y + 2, cw - 4, ch - 4, 6);
         dc.setColor(Graphics.COLOR_LT_GRAY, Graphics.COLOR_TRANSPARENT);
@@ -337,8 +534,12 @@ class PainelView extends WatchUi.DataField {
         if (!extra.equals("")) {
             dc.drawText(x + cw - 8, y + 4, Graphics.FONT_XTINY, extra, Graphics.TEXT_JUSTIFY_RIGHT);
         }
-        dc.setColor(Graphics.COLOR_WHITE, Graphics.COLOR_TRANSPARENT);
-        dc.drawText(x + cw / 2, y + ch / 2 + 8, Graphics.FONT_LARGE, valor,
+        dc.setColor(cor, Graphics.COLOR_TRANSPARENT);
+        var f = Graphics.FONT_LARGE;
+        if (dc.getTextWidthInPixels(valor, f) > cw - 8) {
+            f = Graphics.FONT_MEDIUM;                   // nao cabe (ex.: 3 digitos na coluna estreita)
+        }
+        dc.drawText(x + cw / 2, y + ch / 2 + 8, f, valor,
             Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER);
     }
 }

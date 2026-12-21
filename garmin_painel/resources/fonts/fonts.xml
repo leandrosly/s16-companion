@@ -1,0 +1,4 @@
+<fonts>
+    <!-- Roboto Bold (Apache/OFL), so os digitos da velocidade: maior que as fontes do Edge -->
+    <font id="Velocidade" filename="velocidade.fnt" antialias="true"/>
+</fonts>

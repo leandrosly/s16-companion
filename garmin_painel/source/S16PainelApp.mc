@@ -1,18 +1,19 @@
 // =====================================================================
 // S16 Companion - PAINEL do monociclo no Edge Explore 2 (data field do Connect IQ)
-// versao: garmin-painel-202612211948
+// versao: garmin-painel-202612212043
 //
 // Conecta no C3 (a ponte BLE da roda) pela copia do servico FFE0, assina a FFE1 e:
-//   - mostra um painel de tela cheia: velocidade, arco do PWM, bateria, corrente, temperaturas, trip,
+//   - mostra um painel de tela cheia: velocidade, barra do PWM com pico, bateria, corrente, temperaturas, trip,
 //     maxima, piscas e freio (do canal do C3)
 //   - grava no .fit da atividade campos proprios (velocidade da roda, PWM, tensao, corrente, bateria,
 //     temperaturas, potencia + maximos no resumo), que aparecem como graficos no Garmin Connect
 //     (so quando o app vem da loja Connect IQ - "beta app" serve -, porque o Garmin Connect busca la
 //     a descricao dos graficos; instalado pelo .prg no USB, os dados ficam no .fit mas sem grafico)
 //   - bateria em %: a do BMS que o C3 manda no quadro 0x09; sem ele, estimada pela tensao ("~")
-//   - MENU DE TOQUE (tela cheia): tocar no painel abre o menu; botoes mandam ao C3 os mesmos comandos
-//     do display (luz base, fitas, piscas, buzina, som, teste do freio). Fecha sozinho em 10 s.
-//     O ponto azul mostra onde o ultimo toque caiu (para conferir o alinhamento no aparelho).
+//   - TOQUE (tela cheia): setas dos cantos de cima = piscas; o resto do painel abre o menu, que manda ao
+//     C3 os mesmos comandos do display. Pagina 1: volume (barra, - e +), luz base, fitas, buzina, som.
+//     Pagina 2: som do motor, pneu, qual buzina, teste do freio, cor das fitas, calibrar o toque (2 alvos).
+//     Fecha sozinho em 10 s. O ponto azul mostra onde o ultimo toque caiu.
 //
 // Como ele sabe que e o C3 e nao a roda (os dois anunciam com o mesmo nome KSN-...): depois de assinar,
 // manda o "oi" do canal (HELLO); o C3 responde com o quadro de estado marcado (EE 53 31 36). Se em 5 s
@@ -26,7 +27,7 @@ import Toybox.Application;
 import Toybox.Lang;
 import Toybox.WatchUi;
 
-const VERSAO = "garmin-painel-202612211948";
+const VERSAO = "garmin-painel-202612212043";
 
 class S16PainelApp extends Application.AppBase {
     var ble = null;

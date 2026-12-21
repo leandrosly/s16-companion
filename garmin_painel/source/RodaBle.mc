@@ -42,7 +42,16 @@ class RodaBle extends BluetoothLowEnergy.BleDelegate {
     var quandoBms = 0;
     var luzBase = -1;                  // 0 apagado, 1 laranja, 2 vermelho, 3 piscando (-1 = nao chegou)
     var ledModo = -1;                  // modo das fitas (0..5)
+    var ledCor = -1;                   // cor das fitas (0..7 da paleta, 255 = outra)
     var somLigado = -1;                // som do C3: 1 ligado, 0 desligado
+    var somMotor = -1;                 // 0 VESS, 1 Harley, 2 Maquina, 3 V8
+    var somVol = -1;                   // 0..100
+    var somPneu = -1;                  // pneu cantando: 1 sim, 0 nao
+    var somMexido = 0;                 // hora do ultimo comando de som (o estado antigo nao desfaz a tela)
+
+    // pico do PWM, como no display: segura 5 s e desce 4 pontos por segundo
+    var picoV = 0;
+    var picoT = 0;
 
     // ---- comandos para o C3 (toques no painel): fila, uma escrita por vez ----
     var fila = [];                     // [[cmd, arg], ...]
@@ -94,6 +103,16 @@ class RodaBle extends BluetoothLowEnergy.BleDelegate {
     /** O % veio do BMS (pelo C3) ha menos de 15 s? */
     function bateriaBms() {
         return socBms >= 0 && quandoBms != 0 && System.getTimer() - quandoBms < 15000;
+    }
+
+    /** Pico do PWM que aparece agora (nunca abaixo do atual). */
+    function picoPwm() {
+        var v = picoV;
+        var passou = System.getTimer() - picoT;
+        if (passou > 5000) {
+            v -= (passou - 5000) * 4 / 1000;
+        }
+        return (v > pwm) ? v : ((pwm > 0) ? pwm : 0);
     }
 
     /** % da bateria: o do BMS (pelo C3); sem ele, estimativa pela tensao (20 celulas, 3,3 a 4,2 V). */
@@ -313,8 +332,14 @@ class RodaBle extends BluetoothLowEnergy.BleDelegate {
             pisca = v[4];
             freio = v[5] != 0;
             ledModo = v[12];
-        } else if (tipo == 0x03) {                      // som: [3] ligado
-            somLigado = v[3];
+            ledCor = v[14];
+        } else if (tipo == 0x03) {                      // som: [3] ligado [4] motor [5] volume [6] pneu
+            if (somMexido == 0 || System.getTimer() - somMexido > 1500) {
+                somLigado = v[3];
+                somMotor = v[4];
+                somVol = v[5];
+                somPneu = v[6];
+            }
         } else if (tipo == 0x04) {                      // [3] controle [4] bat ctrl [5] radar
             radarEstado = v[5];
         } else if (tipo == 0x09) {                      // BMS: [3] % medio, [6] temp max + 40 (255 = nao tem)
@@ -350,6 +375,10 @@ class RodaBle extends BluetoothLowEnergy.BleDelegate {
             tempMotor = u16(v, 14) / 100.0;
         } else if (tipo == 0xF5) {
             pwm = v[15];
+            if (pwm >= picoPwm()) {
+                picoV = pwm;
+                picoT = System.getTimer();
+            }
         } else if (tipo == 0xF6) {
             limite = u16(v, 2) / 100.0;
         }
