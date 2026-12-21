@@ -121,15 +121,17 @@ class PainelView extends WatchUi.DataField {
     }
 
     // ================= toque =================
-    // Coordenadas do toque -> do campo. Em tela de 1 campo o campo e a tela toda; se o Edge deixar uma
-    // faixa de status em cima, o campo fica embaixo dela (por isso desconta a diferenca de altura).
+    // Coordenadas do toque -> do campo. Medido no Explore 2 (21/12): descontando a altura da barra de
+    // status inteira, o ponto caia uma barra acima do dedo no topo do campo e certo na base. Por isso o
+    // desconto cresce com a altura: 0 no topo, a barra inteira na base (= escala altura / tela).
     function toque(x, y) {
         if (altura < 300) {
             return false;                               // campo pequeno: deixa o toque para o Edge
         }
         var sh = System.getDeviceSettings().screenHeight;
+        System.println("toque x=" + x + " y=" + y + " campo=" + largura + "x" + altura + " tela=" + sh);
         if (sh > altura) {
-            y -= (sh - altura);
+            y = y * altura / sh;
         }
         toqueX = x;
         toqueY = y;
@@ -174,7 +176,7 @@ class PainelView extends WatchUi.DataField {
         } else if (id == 3) {
             b.comando(2, 2);
         } else if (id == 4) {
-            b.comando(15, 0x88);                        // buzina 8 (a mesma do display)
+            b.comando(15, 0x85);                        // buzina 5 do C3 = Fon-fon (a 8 e o cachorro)
             b.comando(15, 0);                           // solta logo depois
         } else if (id == 5) {
             var v = (b.somLigado == 1) ? 0 : 1;
