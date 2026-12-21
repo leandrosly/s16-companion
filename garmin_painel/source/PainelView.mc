@@ -24,6 +24,17 @@ class PainelView extends WatchUi.DataField {
     var tempMotorMax = 0;
     var velMax = 0.0;
 
+    // ---- menu de toque (comandos para o C3) ----
+    var menuAberto = false;
+    var menuQuando = 0;                // System.getTimer() do ultimo toque (fecha sozinho em 10 s)
+    var botoes = [];                   // [[x, y, w, h, id], ...] do ultimo desenho
+    var largura = 0;
+    var altura = 0;
+    var toqueX = -1;                   // ultimo toque (ponto azul no menu: confere se o toque cai no lugar)
+    var toqueY = -1;
+    var apertado = -1;                 // botao que acabou de ser tocado (fica azul um instante)
+    var apertadoQuando = 0;
+
     function initialize() {
         DataField.initialize();
         fVel       = createField("roda_vel",       0, FitContributor.DATA_TYPE_FLOAT,  { :mesgType => FitContributor.MESG_TYPE_RECORD, :units => "km/h" });
@@ -96,10 +107,134 @@ class PainelView extends WatchUi.DataField {
         if (b == null) {
             return;
         }
+        largura = w;
+        altura = h;
         if (h < 300) {
+            menuAberto = false;
             compacto(dc, b, w, h);
+        } else if (menuAberto && System.getTimer() - menuQuando < 10000) {
+            menu(dc, b, w, h);
         } else {
+            menuAberto = false;
             cheio(dc, b, w, h);
+        }
+    }
+
+    // ================= toque =================
+    // Coordenadas do toque -> do campo. Em tela de 1 campo o campo e a tela toda; se o Edge deixar uma
+    // faixa de status em cima, o campo fica embaixo dela (por isso desconta a diferenca de altura).
+    function toque(x, y) {
+        if (altura < 300) {
+            return false;                               // campo pequeno: deixa o toque para o Edge
+        }
+        var sh = System.getDeviceSettings().screenHeight;
+        if (sh > altura) {
+            y -= (sh - altura);
+        }
+        toqueX = x;
+        toqueY = y;
+        menuQuando = System.getTimer();
+        if (!menuAberto) {
+            menuAberto = true;                          // qualquer toque no painel abre o menu
+            WatchUi.requestUpdate();
+            return true;
+        }
+        for (var i = 0; i < botoes.size(); i++) {
+            var bt = botoes[i];
+            if (x >= bt[0] && x < bt[0] + bt[2] && y >= bt[1] && y < bt[1] + bt[3]) {
+                apertado = bt[4];
+                apertadoQuando = menuQuando;
+                acao(bt[4]);
+                break;
+            }
+        }
+        WatchUi.requestUpdate();
+        return true;
+    }
+
+    // comandos do canal (iguais aos do display): 2 pisca, 3 luz base, 6 teste freio, 8 modo fitas,
+    // 12 som liga/desliga, 15 buzina (0x80 | n toca, 0 solta)
+    function acao(id) {
+        var b = getApp().ble;
+        if (id == 7) {
+            menuAberto = false;
+            return;
+        }
+        if (b == null) {
+            return;
+        }
+        if (id == 0) {
+            var n = (b.luzBase < 0) ? 0 : (b.luzBase + 1) % 4;
+            if (b.comando(3, n)) { b.luzBase = n; }
+        } else if (id == 1) {
+            var m = (b.ledModo < 0) ? 0 : (b.ledModo + 1) % 6;
+            if (b.comando(8, m)) { b.ledModo = m; }
+        } else if (id == 2) {
+            b.comando(2, 1);
+        } else if (id == 3) {
+            b.comando(2, 2);
+        } else if (id == 4) {
+            b.comando(15, 0x88);                        // buzina 8 (a mesma do display)
+            b.comando(15, 0);                           // solta logo depois
+        } else if (id == 5) {
+            var v = (b.somLigado == 1) ? 0 : 1;
+            if (b.comando(12, v)) { b.somLigado = v; }
+        } else if (id == 6) {
+            b.comando(6, 0);
+        }
+    }
+
+    // menu: 2 colunas x 4 linhas de botoes grandes
+    function menu(dc, b, w, h) {
+        var c3 = b.temCanal();
+        dc.setColor(Graphics.COLOR_LT_GRAY, Graphics.COLOR_TRANSPARENT);
+        dc.drawText(w / 2, 4, Graphics.FONT_XTINY, c3 ? "MENU S16  (fecha sozinho em 10 s)" : "MENU S16  - sem C3, comandos parados",
+            Graphics.TEXT_JUSTIFY_CENTER);
+        var luzes = ["apagado", "laranja", "vermelho", "piscando"];
+        var fitas = ["apagado", "cor fixa", "respirando", "arco-iris", "auto", "tracejado"];
+        var luz = (b.luzBase >= 0 && b.luzBase < 4) ? luzes[b.luzBase] : "?";
+        var fita = (b.ledModo >= 0 && b.ledModo < 6) ? fitas[b.ledModo] : "?";
+        var som = (b.somLigado == 1) ? "ligado" : ((b.somLigado == 0) ? "desligado" : "?");
+        var itens = [
+            ["LUZ BASE", luz], ["FITAS", fita],
+            ["PISCA", "< esquerda"], ["PISCA", "direita >"],
+            ["BUZINA", "fon-fon"], ["SOM", som],
+            ["FREIO", "testar"], ["", "FECHAR"]
+        ];
+        var y0 = 26;
+        var bw = w / 2;
+        var bh = (h - y0) / 4;
+        var piscaFase = (System.getTimer() / 500) % 2 == 0;
+        var azul = apertado >= 0 && System.getTimer() - apertadoQuando < 1200;
+        botoes = [];
+        for (var i = 0; i < 8; i++) {
+            var x = (i % 2) * bw;
+            var y = y0 + (i / 2) * bh;
+            botoes.add([x, y, bw, bh, i]);
+            var fundo = 0x202020;
+            if (azul && apertado == i) {
+                fundo = 0x0050C0;
+            } else if ((i == 2 && b.pisca == 1) || (i == 3 && b.pisca == 2)) {
+                fundo = piscaFase ? 0x008030 : 0x204020;
+            } else if (i == 7) {
+                fundo = 0x401010;
+            }
+            dc.setColor(fundo, Graphics.COLOR_TRANSPARENT);
+            dc.fillRoundedRectangle(x + 3, y + 3, bw - 6, bh - 6, 8);
+            dc.setColor(0x505050, Graphics.COLOR_TRANSPARENT);
+            dc.drawRoundedRectangle(x + 3, y + 3, bw - 6, bh - 6, 8);
+            var it = itens[i];
+            dc.setColor(Graphics.COLOR_LT_GRAY, Graphics.COLOR_TRANSPARENT);
+            if (!(it[0] as String).equals("")) {
+                dc.drawText(x + 10, y + 6, Graphics.FONT_XTINY, it[0], Graphics.TEXT_JUSTIFY_LEFT);
+            }
+            dc.setColor((c3 || i == 7) ? Graphics.COLOR_WHITE : 0x606060, Graphics.COLOR_TRANSPARENT);
+            dc.drawText(x + bw / 2, y + bh / 2 + 6, Graphics.FONT_SMALL, it[1],
+                Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER);
+        }
+        if (toqueX >= 0) {                              // onde o ultimo toque caiu (para conferir o alinhamento)
+            dc.setColor(0x00A0FF, Graphics.COLOR_TRANSPARENT);
+            dc.fillCircle(toqueX, toqueY, 4);
         }
     }
 
@@ -203,5 +338,20 @@ class PainelView extends WatchUi.DataField {
         dc.setColor(Graphics.COLOR_WHITE, Graphics.COLOR_TRANSPARENT);
         dc.drawText(x + cw / 2, y + ch / 2 + 8, Graphics.FONT_LARGE, valor,
             Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER);
+    }
+}
+
+// Recebe os toques na tela (o Edge manda para o data field que esta na tela)
+class PainelToque extends WatchUi.InputDelegate {
+    var view;
+
+    function initialize(v) {
+        InputDelegate.initialize();
+        view = v;
+    }
+
+    function onTap(evt) {
+        var c = evt.getCoordinates();
+        return view.toque(c[0], c[1]);
     }
 }

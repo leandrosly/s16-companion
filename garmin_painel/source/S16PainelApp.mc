@@ -1,6 +1,6 @@
 // =====================================================================
 // S16 Companion - PAINEL do monociclo no Edge Explore 2 (data field do Connect IQ)
-// versao: garmin-painel-202612202255
+// versao: garmin-painel-202612211208
 //
 // Conecta no C3 (a ponte BLE da roda) pela copia do servico FFE0, assina a FFE1 e:
 //   - mostra um painel de tela cheia: velocidade, arco do PWM, bateria, corrente, temperaturas, trip,
@@ -10,6 +10,9 @@
 //     (so quando o app vem da loja Connect IQ - "beta app" serve -, porque o Garmin Connect busca la
 //     a descricao dos graficos; instalado pelo .prg no USB, os dados ficam no .fit mas sem grafico)
 //   - bateria em %: a do BMS que o C3 manda no quadro 0x09; sem ele, estimada pela tensao ("~")
+//   - MENU DE TOQUE (tela cheia): tocar no painel abre o menu; botoes mandam ao C3 os mesmos comandos
+//     do display (luz base, fitas, piscas, buzina, som, teste do freio). Fecha sozinho em 10 s.
+//     O ponto azul mostra onde o ultimo toque caiu (para conferir o alinhamento no aparelho).
 //
 // Como ele sabe que e o C3 e nao a roda (os dois anunciam com o mesmo nome KSN-...): depois de assinar,
 // manda o "oi" do canal (HELLO); o C3 responde com o quadro de estado marcado (EE 53 31 36). Se em 5 s
@@ -23,7 +26,7 @@ import Toybox.Application;
 import Toybox.Lang;
 import Toybox.WatchUi;
 
-const VERSAO = "garmin-painel-202612202255";
+const VERSAO = "garmin-painel-202612211208";
 
 class S16PainelApp extends Application.AppBase {
     var ble = null;
@@ -44,7 +47,8 @@ class S16PainelApp extends Application.AppBase {
     }
 
     function getInitialView() {
-        return [ new PainelView() ];
+        var v = new PainelView();
+        return [ v, new PainelToque(v) ];
     }
 }
 

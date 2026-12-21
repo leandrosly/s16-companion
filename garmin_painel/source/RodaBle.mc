@@ -40,6 +40,13 @@ class RodaBle extends BluetoothLowEnergy.BleDelegate {
     var socBms = -1;                   // % da bateria pelo BMS (quadro 0x09 do C3; -1 = nao chegou)
     var tempBat = -100;                // C: pack mais quente (-100 = nao chegou)
     var quandoBms = 0;
+    var luzBase = -1;                  // 0 apagado, 1 laranja, 2 vermelho, 3 piscando (-1 = nao chegou)
+    var ledModo = -1;                  // modo das fitas (0..5)
+    var somLigado = -1;                // som do C3: 1 ligado, 0 desligado
+
+    // ---- comandos para o C3 (toques no painel): fila, uma escrita por vez ----
+    var fila = [];                     // [[cmd, arg], ...]
+    var escrevendoDesde = 0;
 
     var svc = null;
     var chr = null;
@@ -104,6 +111,10 @@ class RodaBle extends BluetoothLowEnergy.BleDelegate {
             return;
         }
         var agora = System.getTimer();
+        if (escrevendo && agora - escrevendoDesde > 3000) {
+            escrevendo = false;                         // a confirmacao da escrita nao veio: segue a vida
+        }
+        bombear();
         // ainda nao sabemos se e o C3: insiste no HELLO; em 5 s sem canal, e a roda -> larga
         if (!ehC3) {
             if (helloDesde != 0 && agora - helloDesde > 5000) {
@@ -127,10 +138,42 @@ class RodaBle extends BluetoothLowEnergy.BleDelegate {
         try {
             caracteristica.requestWrite(p, { :writeType => BluetoothLowEnergy.WRITE_TYPE_DEFAULT });
             escrevendo = true;
-            helloUltimo = System.getTimer();
+            escrevendoDesde = System.getTimer();
+            helloUltimo = escrevendoDesde;
             if (helloDesde == 0) {
                 helloDesde = helloUltimo;
             }
+        } catch (e) {
+            escrevendo = false;
+        }
+    }
+
+    /** Poe um comando do canal na fila: AA 55 01 [cmd] [arg] ... EE 53 31 36 (os mesmos do display). */
+    function comando(cmd, arg) {
+        if (!ehC3 || caracteristica == null) {
+            return false;
+        }
+        if (fila.size() < 8) {
+            fila.add([cmd, arg]);
+        }
+        bombear();
+        return true;
+    }
+
+    /** Manda o proximo comando da fila, se o BLE estiver livre. */
+    function bombear() {
+        if (escrevendo || caracteristica == null || fila.size() == 0) {
+            return;
+        }
+        var c = fila[0];
+        fila = fila.slice(1, null);
+        var p = new [20]b;
+        p[0] = 0xAA; p[1] = 0x55; p[2] = 0x01; p[3] = c[0]; p[4] = c[1];
+        p[16] = 0xEE; p[17] = 0x53; p[18] = 0x31; p[19] = 0x36;
+        try {
+            caracteristica.requestWrite(p, { :writeType => BluetoothLowEnergy.WRITE_TYPE_DEFAULT });
+            escrevendo = true;
+            escrevendoDesde = System.getTimer();
         } catch (e) {
             escrevendo = false;
         }
@@ -214,6 +257,7 @@ class RodaBle extends BluetoothLowEnergy.BleDelegate {
                 try {
                     d.requestWrite([0x01, 0x00]b);
                     escrevendo = true;
+                    escrevendoDesde = System.getTimer();
                     estado = "assinando";
                 } catch (e) {
                     estado = "assinar: " + e.getErrorMessage();
@@ -223,6 +267,7 @@ class RodaBle extends BluetoothLowEnergy.BleDelegate {
             conectado = false;
             caracteristica = null;
             escrevendo = false;
+            fila = [];
             estado = "sem conexao (religa sozinho)";
         }
         WatchUi.requestUpdate();
@@ -241,6 +286,7 @@ class RodaBle extends BluetoothLowEnergy.BleDelegate {
 
     function onCharacteristicWrite(characteristic, status) {
         escrevendo = false;
+        bombear();
     }
 
     function onCharacteristicChanged(characteristic, v) {
@@ -262,9 +308,13 @@ class RodaBle extends BluetoothLowEnergy.BleDelegate {
             estado = "ok";
         }
         var tipo = v[2];
-        if (tipo == 0x02) {                             // estado: [3] luz base [4] pisca [5] freio
+        if (tipo == 0x02) {                             // estado: [3] luz base [4] pisca [5] freio [12] modo fitas
+            luzBase = v[3];
             pisca = v[4];
             freio = v[5] != 0;
+            ledModo = v[12];
+        } else if (tipo == 0x03) {                      // som: [3] ligado
+            somLigado = v[3];
         } else if (tipo == 0x04) {                      // [3] controle [4] bat ctrl [5] radar
             radarEstado = v[5];
         } else if (tipo == 0x09) {                      // BMS: [3] % medio, [6] temp max + 40 (255 = nao tem)
