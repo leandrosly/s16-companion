@@ -1,4 +1,4 @@
-// VERSAO: v6-202612121405   (aparece no Serial ao ligar e na cortina de Ajustes)
+// VERSAO: v6-202612212229   (aparece no Serial ao ligar e na cortina de Ajustes)
 /*
   Ponte BLE KingSong KS-S16 <-> ESP32-S3 (ES3C28P 2.8") <-> Celular
   v5 "MIDIA": ate 2 apps + controle de midia (botoes de musica/volume direto no celular)
@@ -142,6 +142,7 @@ static volatile uint8_t c3LedModo = 4, c3LedBrilho = 40, c3LedCor = 6, c3LedFlag
 //   c3Radar: igual ao c3Ctrl (radar Garmin Varia); c3RadarBat 255 = sem leitura
 static volatile uint8_t c3Ctrl = 0, c3CtrlBat = 255, c3Radar = 0, c3RadarBat = 255;
 // veiculos do radar (quadro AA 55 07): n total e ate 6 (distancia m, velocidade km/h), mais perto primeiro
+static volatile int farolModo = -1;               // -1 = desconhecido (veja FAROL_CMD)
 static volatile uint8_t radarN = 0, radarD[6], radarV[6];
 static volatile uint32_t radarT = 0;            // quando chegou o ultimo quadro do radar
 // som do C3 (quadro AA 55 03): ligado, motor (0 VESS 1 Harley 2 Maquina), volume, pneu, tocando, cpu%, km/h
@@ -150,7 +151,7 @@ static volatile bool    c3SomOk = false;       // ja recebemos o estado do som (
 static uint32_t c3BuzSoltaEm = 0;              // buzina tocada pela tela: hora de "soltar"
 
 // Versao deste arquivo (data e hora em que foi gerado: AAAAMMDDHHMM). Mesma da 1a linha.
-static const char* VERSAO = "v6-202612121405";
+static const char* VERSAO = "v6-202612212229";
 
 // ================= Configuracao =================
 // Estes sao os valores PADRAO. Da para mudar pelo Serial sem regravar, por exemplo:
@@ -838,6 +839,7 @@ static void remoteNotifyCB(NimBLERemoteCharacteristic* rc, uint8_t* data, size_t
       c3SomToca = data[7]; c3SomCpu = data[8]; c3SomOk = true;
     } else if (data[2] == 0x04) {
       c3Ctrl = data[3]; c3CtrlBat = data[4]; c3Radar = data[5]; c3RadarBat = data[7];
+      if (data[8] >= 1 && data[8] <= 3) farolModo = data[8] - 1;   // farol pedido por qualquer lado (C3 novo; 0 = nao sabe)
     } else if (data[2] == 0x07) {
       uint8_t n = data[3], m = n > 6 ? 6 : n;
       for (int i = 0; i < m; i++) { radarD[i] = data[4 + i * 2]; radarV[i] = data[5 + i * 2]; }
@@ -1653,7 +1655,7 @@ static int page = 1;
 static uint32_t hornFlashUntil = 0;     // mostra "BUZINA" na barra por um instante
 
 // Barra superior: so icones (todos sempre visiveis; cinza escuro = desligado/inativo)
-//   roda | app | nota (controle de midia) | buzina | mochila | ventoinha | gravacao
+//   roda | app | nota (controle de midia) | buzina | mochila | gravacao
 //   | controle BLE de dedo | radar | bateria | hora
 // (as bolinhas das telas sairam em 10/12/2026: deu lugar ao controle e ao radar)
 // tem veiculo atras agora? (quadro do radar recente e com alguem)
@@ -1724,14 +1726,10 @@ static void drawTopBar() {
     spr.fillCircle(dcx - 4, 14, 2, cg);
     spr.fillCircle(dcx + 4, 14, 2, cb);
   }
-  // ventoinha da roda ("Cooling"): laranja quando ligada
-  uint16_t cv = wd.cooling > 0 ? TFT_ORANGE : COL_FRAME;
-  spr.fillCircle(89, 11, 2, cv);
-  spr.fillCircle(89, 5, 2, cv); spr.fillCircle(84, 14, 2, cv); spr.fillCircle(94, 14, 2, cv);
   // gravacao da viagem no SD: vermelho gravando; laranja = ligada, esperando a roda;
   // contorno = sem cartao
-  if (sdOk) spr.fillCircle(102, 11, 4, rideLogging ? TFT_RED : GRAVAR_VIAGEM ? TFT_ORANGE : COL_FRAME);
-  else      spr.drawCircle(102, 11, 4, COL_FRAME);
+  if (sdOk) spr.fillCircle(91, 11, 4, rideLogging ? TFT_RED : GRAVAR_VIAGEM ? TFT_ORANGE : COL_FRAME);
+  else      spr.drawCircle(91, 11, 4, COL_FRAME);
   // controle BLE de dedo: um anel com o botao em cima.
   //   verde = conectado (amarelo com bateria <= 20%) · vermelho = configurado e desligado/longe
   //   piscando = pareando · cinza = nenhum configurado (ou sem o C3)
@@ -1741,8 +1739,8 @@ static void drawTopBar() {
     uint16_t cc = est == 2 ? (c3CtrlBat <= 20 ? (uint16_t)TFT_YELLOW : (uint16_t)TFT_GREEN)
                 : est == 1 ? (uint16_t)0xA000
                 : est == 3 ? (piscaOn ? (uint16_t)TFT_CYAN : (uint16_t)0x18E3) : (uint16_t)COL_FRAME;
-    spr.drawCircle(117, 13, 5, cc); spr.drawCircle(117, 13, 4, cc);
-    spr.fillRoundRect(114, 2, 7, 5, 1, cc);
+    spr.drawCircle(109, 13, 5, cc); spr.drawCircle(109, 13, 4, cc);
+    spr.fillRoundRect(106, 2, 7, 5, 1, cc);
   }
   // radar traseiro: ponto + 2 arcos. Verde = conectado (amarelo com bateria <= 20%, laranja com veiculo atras)
   //   vermelho escuro = guardado e desligado/longe · piscando = pareando · cinza = nenhum
@@ -1752,9 +1750,9 @@ static void drawTopBar() {
     uint16_t cr = est == 2 ? (radarAtivo() ? (uint16_t)TFT_ORANGE : c3RadarBat <= 20 ? (uint16_t)TFT_YELLOW : (uint16_t)TFT_GREEN)
                 : est == 1 ? (uint16_t)0xA000
                 : est == 3 ? (piscaOn ? (uint16_t)TFT_CYAN : (uint16_t)0x18E3) : (uint16_t)COL_FRAME;
-    spr.fillCircle(134, 16, 2, cr);
-    spr.drawArc(134, 16, 7, 6, 225, 315, cr);
-    spr.drawArc(134, 16, 12, 11, 225, 315, cr);
+    spr.fillCircle(131, 16, 2, cr);
+    spr.drawArc(131, 16, 7, 6, 225, 315, cr);
+    spr.drawArc(131, 16, 12, 11, 225, 315, cr);
   }
   // bateria do display: verde > 40%, amarela > 15%, vermelha abaixo. Contorno so = sem leitura
   {
@@ -2042,7 +2040,7 @@ static uint32_t botaoAcesoAte = 0;
 // em "desconhecido" (-1) e passamos a saber a partir do primeiro toque.
 //   farol: 0 liga -> 1 desliga -> 2 automatico -> 0 ...   (comando 73: 12 / 13 / 14)
 //   LEDs:  1 ligados <-> 0 desligados                      (comando 6C: 00 liga / 01 desliga)
-static int farolModo = -1;
+// (farolModo esta declarado la em cima: o C3 tambem avisa quando o farol muda por outro lado)
 static int ledsLigados = -1;
 static const uint8_t FAROL_CMD[3] = {0x12, 0x13, 0x14};
 static const char* FAROL_NOME[3] = {"liga", "desliga", "auto"};

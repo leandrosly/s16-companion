@@ -1,4 +1,4 @@
-// VERSAO: c3v2-202612202250
+// VERSAO: c3v2-202612212229
 /*
   =====================================================================
    PONTE C3 v2 - S16 Companion: ponte BLE + radio 433 + luz de freio + fitas + SOM
@@ -174,7 +174,7 @@ struct Ev {
   }
 };
 
-static const char* VERSAO = "c3v2-202612202250";
+static const char* VERSAO = "c3v2-202612212229";
 
 // ================= Configuracao (muda pelo Serial: "NOME = valor"; salva na flash) =================
 static String NAME_FILTER = "KS";
@@ -306,6 +306,9 @@ static int canalQtd() {
 static QueueHandle_t canalQ;                     // comandos do display (o callback so enfileira)
 struct CanalCmd { uint8_t cmd, arg; };
 static volatile bool estadoMudou = true;
+// ultimo farol pedido por QUALQUER lado (controle, display, app, Garmin, EUC World): 0 liga, 1 desliga, 2 auto.
+// A roda nao informa como o farol esta; o C3 guarda o ultimo comando e avisa todos (quadro AA 55 04, byte 8).
+static volatile int farolCtrl = -1;              // -1 = ninguem pediu ainda
 static uint8_t evBotao = 0, evSeq = 0;           // ultimo botao do controle 433 (o display mostra)
 static bool ehCanal(const uint8_t* d, size_t len) {
   return len >= 20 && d[0] == 0xAA && d[1] == 0x55 && memcmp(d + 16, C3_MARCA, 4) == 0;
@@ -468,7 +471,12 @@ class LocalChrCB : public NimBLECharacteristicCallbacks {
       return;
     }
     if (m.isMain) { if (DUMP_PHONE) printHex("C> ", v.data(), v.size()); }
-    else if (DUMP_OTHER) { Serial.printf("C[%s]> ", m.chrUuid.toString().c_str()); printHex("", v.data(), v.size()); }
+    if (m.isMain && v.size() >= 20 && v.data()[0] == 0xAA && v.data()[1] == 0x55 && v.data()[16] == 0x73 &&
+        v.data()[2] >= 0x12 && v.data()[2] <= 0x14 && farolCtrl != v.data()[2] - 0x12) {
+      farolCtrl = v.data()[2] - 0x12;               // farol pedido por um app: guarda e avisa os outros
+      estadoMudou = true;
+    }
+    if (!m.isMain && DUMP_OTHER) { Serial.printf("C[%s]> ", m.chrUuid.toString().c_str()); printHex("", v.data(), v.size()); }
     NimBLERemoteCharacteristic* r = m.remote;     // copia local (o ponteiro pode zerar no outro lado)
     if (!r) return;
     if (m.remoteWriteNR) {
@@ -1511,13 +1519,13 @@ static void ctrlGrava(uint32_t ev, uint8_t acao) {
 }
 
 // ---- as acoes ----
-static int farolCtrl = -1;                       // igual ao display: liga -> desliga -> auto
+// farol: igual ao display, liga -> desliga -> auto (farolCtrl fica la em cima, junto do estadoMudou)
 static bool rodaLeds = true;
 static void rodaVol(int d) { if (d > 0) sendKs(0x95, 0xFF, 0, 0, 0); else sendKs(0x95, 0, 0xFF, 0, 0);   // igual ao display (comando 95)
                              Serial.printf("[roda] volume %s\n", d > 0 ? "+" : "-"); }
 static void rodaLedsTroca() { rodaLeds = !rodaLeds; sendKs(0x6C, rodaLeds ? 0x00 : 0x01, 0, 0, 0);
                               Serial.printf("[roda] LEDs da roda %s\n", rodaLeds ? "ligados" : "desligados"); }
-static void rodaFarol() { farolCtrl = (farolCtrl + 1) % 3; sendKs(0x73, 0x12 + farolCtrl, 0, 0, 0);
+static void rodaFarol() { farolCtrl = (farolCtrl + 1) % 3; sendKs(0x73, 0x12 + farolCtrl, 0, 0, 0); estadoMudou = true;
                           Serial.printf("[roda] farol %s\n", farolCtrl == 0 ? "liga" : farolCtrl == 1 ? "desliga" : "auto"); }
 static int  ledModoAntes = LED_AUTO;
 static void ctrlSomTroca(int d) { somMotor = (somMotor + 4 + d) % 4; som::motor(somMotor); somGuardar();
@@ -1902,14 +1910,15 @@ static void canalLoop() {
                     (uint8_t)tx433Teste, evBotao, evSeq, (uint8_t)tx433Ok, (uint8_t)(apps > 0 ? apps : 0),
                     (uint8_t)ledModo, (uint8_t)ledBrilho, corIdx, (uint8_t)((ledPiscas ? 1 : 0) | (ledFreio ? 2 : 0) | (ledTracArco ? 4 : 0) | (ledAutoTrac ? 8 : 0)) };
   if (memcmp(e, ultimo, 13) != 0) estadoMudou = true;
-  // controle BLE e radar: AA 55 04 [ctrl] [bat ctrl] [radar] [controles lembrados] [bat radar] ... EE 53 31 36
+  // controle BLE e radar: AA 55 04 [ctrl] [bat ctrl] [radar] [controles lembrados] [bat radar] [farol] ... EE 53 31 36
   //   ctrl / radar: 0 nenhum configurado, 1 configurado mas desligado/longe, 2 conectado, 3 pareando; bat 255 = sem leitura
   uint8_t ctrlEst = ctrlParear ? 3 : ctrlConectado() ? 2 : ctrlLigado() ? 1 : 0;
   uint8_t radarEst = radarParear ? 3 : radarConectado() ? 2 : radarLigado() ? 1 : 0;
-  uint8_t xAgora[5] = { ctrlEst, (uint8_t)(ctrlConectado() && ctrlBat >= 0 ? ctrlBat : 255), radarEst, (uint8_t)ctrlNL,
-                        (uint8_t)(radarConectado() && radarBat >= 0 ? radarBat : 255) };
-  static uint8_t xUlt[5] = {0xFF};
-  if (memcmp(xAgora, xUlt, 5) != 0) { estadoMudou = true; memcpy(xUlt, xAgora, 5); }
+  //   farol: ultimo pedido, 1 liga, 2 desliga, 3 auto (0 = ninguem pediu ainda)
+  uint8_t xAgora[6] = { ctrlEst, (uint8_t)(ctrlConectado() && ctrlBat >= 0 ? ctrlBat : 255), radarEst, (uint8_t)ctrlNL,
+                        (uint8_t)(radarConectado() && radarBat >= 0 ? radarBat : 255), (uint8_t)(farolCtrl + 1) };
+  static uint8_t xUlt[6] = {0xFF};
+  if (memcmp(xAgora, xUlt, 6) != 0) { estadoMudou = true; memcpy(xUlt, xAgora, 6); }
   static uint8_t somUlt[4] = {0xFF};
   uint8_t somAgora[4] = { (uint8_t)som::estLigado, som::estMotor, som::estVol, som::estPneu };
   if (memcmp(somAgora, somUlt, 4) != 0) { estadoMudou = true; memcpy(somUlt, somAgora, 4); }
@@ -1935,7 +1944,7 @@ static void canalLoop() {
     if (h != BLE_HS_CONN_HANDLE_NONE) lc->notify(q, sizeof(q), h);
   }
   uint8_t x[20] = {0xAA, 0x55, 0x04};
-  memcpy(x + 3, xAgora, 5);
+  memcpy(x + 3, xAgora, 6);
   memcpy(x + 16, C3_MARCA, 4);
   for (int i = 0; i < MAX_CANAL; i++) {
     uint16_t h = canalHandles[i];

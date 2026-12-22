@@ -36,13 +36,24 @@ class RodaBle extends BluetoothLowEnergy.BleDelegate {
     var quandoCanal = 0;               // System.getTimer() do ultimo quadro do canal
     var pisca = 0;                     // 0 nenhum, 1 esquerda, 2 direita
     var freio = false;
-    var radarEstado = 0;               // 0 nenhum, 1 configurado/longe, 2 conectado, 3 pareando
+    var ctrlEstado = 0;                // controle de dedo: 0 nenhum, 1 configurado/longe, 2 conectado, 3 pareando
+    var ctrlBat = 255;                 // % (255 = sem leitura)
+    var radarEstado = 0;               // igual ao ctrlEstado
+    var radarBat = 255;
+    var radarN = 0;                    // veiculos atras
+    var radarQuando = 0;
+    var apps = 0;                      // conexoes de apps no C3, contando este painel
     var socBms = -1;                   // % da bateria pelo BMS (quadro 0x09 do C3; -1 = nao chegou)
     var tempBat = -100;                // C: pack mais quente (-100 = nao chegou)
     var quandoBms = 0;
     var luzBase = -1;                  // 0 apagado, 1 laranja, 2 vermelho, 3 piscando (-1 = nao chegou)
     var ledModo = -1;                  // modo das fitas (0..5)
     var ledCor = -1;                   // cor das fitas (0..7 da paleta, 255 = outra)
+    var ledAntes = 4;                  // ultimo modo aceso (o liga/desliga volta para ele)
+    var ledBrilho = -1;                // 0..80 %
+    var ledFlags = -1;                 // bits: 0 piscas, 1 freio, 2 blocos arco-iris, 3 andando tracejado
+    var ledMexido = 0;                 // hora do ultimo comando das fitas
+    var farol = -1;                    // ultimo farol pedido por qualquer lado (o C3 avisa): 0 liga, 1 desliga, 2 auto
     var somLigado = -1;                // som do C3: 1 ligado, 0 desligado
     var somMotor = -1;                 // 0 VESS, 1 Harley, 2 Maquina, 3 V8
     var somVol = -1;                   // 0..100
@@ -54,7 +65,7 @@ class RodaBle extends BluetoothLowEnergy.BleDelegate {
     var picoT = 0;
 
     // ---- comandos para o C3 (toques no painel): fila, uma escrita por vez ----
-    var fila = [];                     // [[cmd, arg], ...]
+    var fila = [];                     // quadros de 20 bytes prontos
     var escrevendoDesde = 0;
 
     var svc = null;
@@ -103,6 +114,11 @@ class RodaBle extends BluetoothLowEnergy.BleDelegate {
     /** O % veio do BMS (pelo C3) ha menos de 15 s? */
     function bateriaBms() {
         return socBms >= 0 && quandoBms != 0 && System.getTimer() - quandoBms < 15000;
+    }
+
+    /** Radar vendo veiculo agora. */
+    function radarAtivo() {
+        return radarEstado == 2 && radarN > 0 && System.getTimer() - radarQuando < 2500;
     }
 
     /** Pico do PWM que aparece agora (nunca abaixo do atual). */
@@ -167,14 +183,27 @@ class RodaBle extends BluetoothLowEnergy.BleDelegate {
         }
     }
 
-    /** Poe um comando do canal na fila: AA 55 01 [cmd] [arg] ... EE 53 31 36 (os mesmos do display). */
+    /** Comando do canal do C3: AA 55 01 [cmd] [arg] ... EE 53 31 36 (os mesmos do display). */
     function comando(cmd, arg) {
-        if (!ehC3 || caracteristica == null) {
+        var p = new [20]b;
+        p[0] = 0xAA; p[1] = 0x55; p[2] = 0x01; p[3] = cmd; p[4] = arg;
+        p[16] = 0xEE; p[17] = 0x53; p[18] = 0x31; p[19] = 0x36;
+        return enfileirar(p);
+    }
+
+    /** Comando KingSong: AA 55 [b2] [b3] ... [cmd] 14 5A 5A. O C3 repassa para a roda sem mexer. */
+    function comandoRoda(cmd, b2, b3) {
+        var p = new [20]b;
+        p[0] = 0xAA; p[1] = 0x55; p[2] = b2; p[3] = b3;
+        p[16] = cmd; p[17] = 0x14; p[18] = 0x5A; p[19] = 0x5A;
+        return enfileirar(p);
+    }
+
+    function enfileirar(p) {
+        if (!ehC3 || caracteristica == null || fila.size() >= 8) {
             return false;
         }
-        if (fila.size() < 8) {
-            fila.add([cmd, arg]);
-        }
+        fila.add(p);
         bombear();
         return true;
     }
@@ -184,11 +213,8 @@ class RodaBle extends BluetoothLowEnergy.BleDelegate {
         if (escrevendo || caracteristica == null || fila.size() == 0) {
             return;
         }
-        var c = fila[0];
+        var p = fila[0];
         fila = fila.slice(1, null);
-        var p = new [20]b;
-        p[0] = 0xAA; p[1] = 0x55; p[2] = 0x01; p[3] = c[0]; p[4] = c[1];
-        p[16] = 0xEE; p[17] = 0x53; p[18] = 0x31; p[19] = 0x36;
         try {
             caracteristica.requestWrite(p, { :writeType => BluetoothLowEnergy.WRITE_TYPE_DEFAULT });
             escrevendo = true;
@@ -287,6 +313,7 @@ class RodaBle extends BluetoothLowEnergy.BleDelegate {
             caracteristica = null;
             escrevendo = false;
             fila = [];
+            farol = -1;
             estado = "sem conexao (religa sozinho)";
         }
         WatchUi.requestUpdate();
@@ -327,12 +354,20 @@ class RodaBle extends BluetoothLowEnergy.BleDelegate {
             estado = "ok";
         }
         var tipo = v[2];
-        if (tipo == 0x02) {                             // estado: [3] luz base [4] pisca [5] freio [12] modo fitas
+        if (tipo == 0x02) {                             // estado: [3] luz base [4] pisca [5] freio [11] apps [12..15] fitas: modo, brilho, cor, opcoes
             luzBase = v[3];
             pisca = v[4];
             freio = v[5] != 0;
-            ledModo = v[12];
-            ledCor = v[14];
+            apps = v[11];
+            if (ledMexido == 0 || System.getTimer() - ledMexido > 1500) {
+                ledModo = v[12];
+                ledBrilho = v[13];
+                ledCor = v[14];
+                ledFlags = v[15];
+            }
+            if (ledModo > 0) {
+                ledAntes = ledModo;
+            }
         } else if (tipo == 0x03) {                      // som: [3] ligado [4] motor [5] volume [6] pneu
             if (somMexido == 0 || System.getTimer() - somMexido > 1500) {
                 somLigado = v[3];
@@ -340,8 +375,17 @@ class RodaBle extends BluetoothLowEnergy.BleDelegate {
                 somVol = v[5];
                 somPneu = v[6];
             }
-        } else if (tipo == 0x04) {                      // [3] controle [4] bat ctrl [5] radar
+        } else if (tipo == 0x04) {                      // [3] controle [4] bat ctrl [5] radar [7] bat radar
+            ctrlEstado = v[3];
+            ctrlBat = v[4];
             radarEstado = v[5];
+            radarBat = v[7];
+            if (v[8] >= 1 && v[8] <= 3) {               // [8] farol (0 = o C3 nao sabe, ou C3 antigo)
+                farol = v[8] - 1;
+            }
+        } else if (tipo == 0x07) {                      // radar: [3] quantos veiculos
+            radarN = v[3];
+            radarQuando = System.getTimer();
         } else if (tipo == 0x09) {                      // BMS: [3] % medio, [6] temp max + 40 (255 = nao tem)
             if (v[3] != 255) {
                 socBms = v[3];

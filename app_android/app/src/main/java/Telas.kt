@@ -459,10 +459,11 @@ private fun TelaRoda(link: C3Link, direto: Boolean) {
             Botao("Volume +", Modifier.weight(1f)) { link.enviarRoda(0x95, 0xFF, 0) }
         }
         Text("Farol", color = Apagado, fontSize = 13.sp)
+        val farol = link.controle.collectAsState().value.farol     // o C3 avisa o ultimo pedido, de qualquer lado
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            Botao("Liga", Modifier.weight(1f)) { link.enviarRoda(0x73, 0x12) }
-            Botao("Desliga", Modifier.weight(1f)) { link.enviarRoda(0x73, 0x13) }
-            Botao("Auto", Modifier.weight(1f)) { link.enviarRoda(0x73, 0x14) }
+            Botao("Liga", Modifier.weight(1f), selecionado = farol == 0) { link.enviarRoda(0x73, 0x12) }
+            Botao("Desliga", Modifier.weight(1f), selecionado = farol == 1) { link.enviarRoda(0x73, 0x13) }
+            Botao("Auto", Modifier.weight(1f), selecionado = farol == 2) { link.enviarRoda(0x73, 0x14) }
         }
     }
     if (!direto) SecaoRadar(link)

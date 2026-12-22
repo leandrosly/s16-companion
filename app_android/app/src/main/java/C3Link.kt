@@ -83,6 +83,7 @@ data class ControleC3(
     val radar: Int = 0,                 // radar Varia: mesmos codigos do estado acima
     val lembrados: Int = 0,             // controles guardados no C3
     val radarBat: Int = -1,             // % (-1 = sem leitura)
+    val farol: Int = -1,                // ultimo farol pedido por qualquer lado: 0 liga, 1 desliga, 2 auto (-1 = nao sabe)
 )
 
 /** Dados da roda, tirados dos mesmos quadros que o EUC World recebe (repassados pelo C3). */
@@ -452,7 +453,8 @@ class C3Link private constructor(private val ctx: Context) {
             return
         }
         if (v[2] == 0x04.toByte()) {                             // controle BLE de dedo
-            controle.value = ControleC3(true, u(3), if (u(4) == 255) -1 else u(4), u(5), u(6), if (u(7) == 255) -1 else u(7))
+            controle.value = ControleC3(true, u(3), if (u(4) == 255) -1 else u(4), u(5), u(6), if (u(7) == 255) -1 else u(7),
+                if (u(8) in 1..3) u(8) - 1 else -1)
             return
         }
         if (v[2] == 0x06.toByte()) {                             // texto do terminal
