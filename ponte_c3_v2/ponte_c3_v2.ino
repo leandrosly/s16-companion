@@ -1,4 +1,4 @@
-// VERSAO: c3v2-202612221657
+// VERSAO: c3v2-202612221718
 /*
   =====================================================================
    PONTE C3 v2 - S16 Companion: ponte BLE + radio 433 + luz de freio + fitas + SOM
@@ -192,7 +192,7 @@ struct Ev {
   }
 };
 
-static const char* VERSAO = "c3v2-202612221657";
+static const char* VERSAO = "c3v2-202612221718";
 
 // ================= Configuracao (muda pelo Serial: "NOME = valor"; salva na flash) =================
 static String NAME_FILTER = "KS";
@@ -754,9 +754,13 @@ class ScanCB : public NimBLEScanCallbacks {
 } scanCB;
 
 static volatile bool intentionalDisconnect = false;
+// A NimBLE chama o onDisconnect ANTES de marcar o cliente como desconectado: nesse intervalo o isConnected()
+// ainda diz "sim". Quem monta a conexao confere esta marca (zerada no rodaAbre, antes de conectar).
+static volatile bool rodaCaiu = false;
 
 class ClientCB : public NimBLEClientCallbacks {
   void onDisconnect(NimBLEClient*, int reason) override {
+    rodaCaiu = true;                               // primeiro esta, depois o mainRemote (o cxLoop le ao contrario)
     mainRemote = nullptr;
     for (auto& m : maps) { m.remote = nullptr; m.remoteSub = false; }
     if (intentionalDisconnect) { intentionalDisconnect = false; return; }
@@ -791,6 +795,7 @@ static void rodaSolta() {
 }
 // (na tarefa "conexao") conecta e descobre os servicos; se falhar no meio, nao deixa a roda presa.
 static bool rodaAbre() {
+  rodaCaiu = false;
   if (!client->connect(alvoRoda)) return false;
   if (client->discoverAttributes() && client->isConnected()) return true;
   Serial.println("Falha na descoberta");
@@ -863,6 +868,7 @@ static void startScan() {
   if (!scan->start(0, false, true)) Serial.println("[busca] nao comecou; tento de novo");
 }
 static void buscaVigia() {                         // sem a roda: garante que a busca esta viva e com a lista curta
+  if (mainRemote && rodaCaiu) mainRemote = nullptr;   // (rede de seguranca: ponteiro para conexao morta)
   if (mainRemote || doConnect || needScan) return;
   uint32_t t = millis() - buscaDesde;
   if (t > 30000 || (t > 5000 && !NimBLEDevice::getScan()->isScanning())) needScan = true;
@@ -2356,6 +2362,7 @@ static void cxTarefa(void*) {
 }
 static void rodaFalhou() {
   Serial.println("Falha na conexao, procurando de novo"); Ev::add("falha ao conectar na roda");
+  if (rodaCaiu || (client && !client->isConnected())) mainRemote = nullptr;   // nunca aponta para conexao morta
   if (!mainRemote) needScan = true;
 }
 static void cxLoop() {
@@ -2371,7 +2378,7 @@ static void cxLoop() {
       if (ok) {
         xQueueReset(writeQ);                                   // escritas de antes da queda nao valem mais
         mapGatt();
-        if (!client->isConnected()) mainRemote = nullptr;      // caiu entre a tarefa e aqui
+        if (rodaCaiu || !client->isConnected()) mainRemote = nullptr;   // caiu entre a tarefa e aqui
         if (mainRemote) { cxComeca(CX_ASSINA); return; }
         if (client->isConnected()) client->disconnect();
       }
