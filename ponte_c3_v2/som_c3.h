@@ -480,16 +480,20 @@ struct MotorV8 : Motor {
   MotorV8() {
     if (!pul) {
       pul = (int16_t*)malloc(NPUL * 2); pop = (int16_t*)malloc(NPOP * 2);
+      if (!pul || !pop) { free(pul); free(pop); pul = pop = nullptr; }   // sem memoria: fica mudo (tenta na proxima)
+      else {
       gera1(pul, NPUL, 0.1f, 120, 55, 0.02f, 0.5f, 0.15f);
       gera1(pop, NPOP, 0.05f, 200, 90, 0.007f, 1.4f, 0.6f);
       const float tk = tanhf(2.0f);
       for (int k = 0; k <= 256; k++) TANH[k] = (int16_t)(tanhf(2.0f * (k - 128) / 128.0f) / tk * 32767);
+      }
     }
     for (int k = 0; k < NV; k++) v[k].ativa = false;
     res.pico(85, 1, 8); fLp.ja(2000); lp.passaBaixa(2000, 1);
     out.ja(0); out.para(0.6f, 0.08f);
   }
   void dispara(double quando, const Estado& s, bool ehPop) {
+    if (!pul) return;
     for (int k = 0; k < NV; k++) if (!v[k].ativa) {
       Exp& e = v[k];
       float taxa, g;
@@ -724,6 +728,7 @@ struct Mesa {
       if (saindo) { saindo->mistura(acc, k); if (saindo->acabou) { delete saindo; saindo = nullptr; } }
       for (int i = 0; i < NB; i++) buz[i].soma(acc, k);
       seguraT += k;
+      if (segura && seguraT > 10 * (int32_t)SR) soltaBuzina();   // seguranca: ninguem segura a buzina mais de 10 s
       // pneu
       float p0 = gPneu.v, p1 = gPneu.avanca();
       if (p0 > 1e-4f || p1 > 1e-4f) {

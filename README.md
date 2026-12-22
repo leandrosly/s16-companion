@@ -534,7 +534,7 @@ Na bancada tudo funciona; na rua (16/10) falhou às vezes. O que pesa, do mais p
 - `min()`/`max()` exigem os dois argumentos do mesmo tipo.
 - `volatile` não combina com `min`/`max`: copie para uma variável local.
 - **Dois núcleos:** os callbacks da NimBLE rodam num núcleo e o `loop()` no outro. Para tempos, copie o valor escrito pelo callback **antes** de ler o `millis()` (senão a subtração dá a volta) — use `msSemDados()` para "há quanto tempo sem dados da roda".
-- **Conexão BLE bloqueante trava o `loop()`** inteiro (freio, buzina, touch): só fazer parado.
+- **Conexão BLE bloqueante trava o `loop()`** inteiro (freio, buzina, touch): só fazer parado. Na ponte C3 (22/12) isso foi resolvido: conectar na roda, no controle e no radar acontece na tarefa `conexao`; o `loop()` só decide (`cxLoop`) e nunca espera o Bluetooth. `eventos` mostra `LOOP PAROU` se passar de 300 ms.
 
 **NimBLE 2.5.1**
 - Não dá para montar o servidor com conexão aberta (`assert ble_svc_gap_init`).

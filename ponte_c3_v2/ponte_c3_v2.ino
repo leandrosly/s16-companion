@@ -1,4 +1,4 @@
-// VERSAO: c3v2-202612212229
+// VERSAO: c3v2-202612221657
 /*
   =====================================================================
    PONTE C3 v2 - S16 Companion: ponte BLE + radio 433 + luz de freio + fitas + SOM
@@ -26,8 +26,14 @@
 
   CONTROLE BLE DE DEDO (08/12/2026) - configuravel pelo Serial (depois pelo app):
     ctrl parear -> liga o controle (fora do celular) -> ctrl aprende pisca_esq -> aperta o botao.
-    'ctrl' mostra a tabela e as acoes. Com controle configurado, os apps ficam limitados a 2
-    (roda + 2 apps + controle + anuncio cabem no radio).
+    'ctrl' mostra a tabela e as acoes. Com controle configurado, os apps ficam limitados a
+    "apps max" (ate 4: roda + controle + radar + 4 apps cabem no radio com o patch da NimBLE).
+
+  QUEM CONECTA (22/12/2026): conectar na roda, no controle ou no radar pode levar varios segundos, entao
+    isso acontece na tarefa "conexao" (uma coisa por vez), e NUNCA no loop(). O loop() cuida da luz de
+    freio, dos piscas, do 433 e das fitas: nada que espere resposta do Bluetooth pode ficar nele.
+    Quem decide e guarda o resultado e o loop (cxLoop); a tarefa so executa. Se o loop() parar mais de
+    300 ms, isso vai para o diario ("eventos").
 
   O QUE FAZ (igual a ponte da v5 2APPS do display, sem tela e sem cartao):
   - Procura a RODA pelo MAC (TARGET_MAC) e conecta.
@@ -132,15 +138,24 @@ static void digita(const uint8_t* b, size_t n) {        // (chamado na tarefa do
 };
 class ConsoleC3 : public Stream {
  public:
-  void begin(unsigned long baud) { Serial.begin(baud); }
+  bool doBle = false;                                      // o ultimo caractere lido veio do terminal do app?
+  void begin(unsigned long baud) {
+#if ARDUINO_USB_CDC_ON_BOOT && ARDUINO_USB_MODE
+    Serial.setTxBufferSize(2048);                          // cabo no PC com o monitor fechado: sem isto cada
+    Serial.setTxTimeoutMs(10);                             // escrita esperava muito, inclusive na tarefa do BLE
+#endif
+    Serial.begin(baud);
+  }
   int available() override { return Serial.available() + (int)((termEntFim + sizeof(termEnt) - termEntIni) % sizeof(termEnt)); }
   int read() override {
     if (termEntIni != termEntFim) {
       portENTER_CRITICAL(&termMux);
       int c = termEnt[termEntIni]; termEntIni = (termEntIni + 1) % sizeof(termEnt);
       portEXIT_CRITICAL(&termMux);
+      doBle = true;
       return c;
     }
+    doBle = false;
     return Serial.read();
   }
   int peek() override { return termEntIni != termEntFim ? termEnt[termEntIni] : Serial.peek(); }
@@ -163,10 +178,13 @@ struct Ev {
   static int& qtd() { static int q = 0; return q; }
   static void add(const char* fmt, ...) {
     uint32_t s = millis() / 1000;
-    char* l = linhas() + pos() * 96;
+    char l[96];                                              // monta fora e copia protegido (BLE e loop escrevem)
     int n = snprintf(l, 96, "%02lu:%02lu:%02lu ", (unsigned long)(s / 3600), (unsigned long)(s / 60 % 60), (unsigned long)(s % 60));
     va_list ap; va_start(ap, fmt); vsnprintf(l + n, 96 - n, fmt, ap); va_end(ap);
+    portENTER_CRITICAL(&termMux);
+    memcpy(linhas() + pos() * 96, l, 96);
     pos() = (pos() + 1) % N; if (qtd() < N) qtd()++;
+    portEXIT_CRITICAL(&termMux);
   }
   static void mostra() {
     Serial.printf("[eventos] ultimos %d (tempo desde que o C3 ligou):\n", qtd());
@@ -174,7 +192,7 @@ struct Ev {
   }
 };
 
-static const char* VERSAO = "c3v2-202612212229";
+static const char* VERSAO = "c3v2-202612221657";
 
 // ================= Configuracao (muda pelo Serial: "NOME = valor"; salva na flash) =================
 static String NAME_FILTER = "KS";
@@ -235,11 +253,24 @@ static void subRemove(Map& m, uint16_t h) {
 }
 
 // ---- lado roda ----
-static const NimBLEAdvertisedDevice* target = nullptr;
+static NimBLEAddress alvoRoda;                    // a roda achada na busca (copia: a lista da busca e apagada)
+static volatile bool temAlvo = false;
 static NimBLEClient* client = nullptr;
-static NimBLERemoteCharacteristic* mainRemote = nullptr;
+static NimBLERemoteCharacteristic* volatile mainRemote = nullptr;   // a tarefa do BLE zera quando a roda cai
 static volatile bool doConnect = false;
 static volatile bool needScan  = false;
+
+// ---- tarefa que conecta (ver "QUEM CONECTA" no topo) ----
+// cxTipo so muda no loop: enquanto nao for CX_NADA, a tarefa e dona do trabalho e o loop nao mexe na busca,
+// nos clientes BLE nem nas listas de controle/radar.
+enum { CX_NADA = 0, CX_RODA, CX_ASSINA, CX_CTRL, CX_RADAR, CX_ESCRITA };
+static volatile uint8_t cxTipo = CX_NADA;
+static volatile bool cxFim = false, cxOk = false;
+static SemaphoreHandle_t cxVai = nullptr;
+static TaskHandle_t cxTask = nullptr, bleTask = nullptr;
+static uint32_t cxDesde = 0;
+static bool cxOcupada() { return cxTipo != CX_NADA; }
+static void cxComeca(uint8_t tipo) { cxFim = false; cxTipo = tipo; cxDesde = millis(); xSemaphoreGive(cxVai); }
 static std::string wheelAdvName;
 static std::string wheelMfgData;
 static std::vector<NimBLEUUID> wheelAdvUuids;
@@ -264,7 +295,6 @@ static bool serverStarted = false;
 static volatile int appConns = 0;
 static volatile bool advDirty = true;
 static bool advConfigured = false;
-static volatile uint16_t phoneMtu = 247;
 static uint32_t phoneConnT = 0;
 
 struct PendingWrite { uint8_t idx; uint16_t len; uint8_t data[244]; };
@@ -304,6 +334,7 @@ static int canalQtd() {
   return n;
 }
 static QueueHandle_t canalQ;                     // comandos do display (o callback so enfileira)
+static volatile uint16_t buzHandle = BLE_HS_CONN_HANDLE_NONE;   // quem esta segurando a buzina (se cair, solta)
 struct CanalCmd { uint8_t cmd, arg; };
 static volatile bool estadoMudou = true;
 // ultimo farol pedido por QUALQUER lado (controle, display, app, Garmin, EUC World): 0 liga, 1 desliga, 2 auto.
@@ -409,9 +440,15 @@ static void parseFrame(const uint8_t* d, size_t len) {
 // ================= Repasse roda -> apps =================
 static void forwardToPhone(Map* m, const uint8_t* d, size_t len) {
   if (appConns <= 0 || !m->phoneSub || !m->local) return;
-  size_t maxLen = phoneMtu > 3 ? phoneMtu - 3 : 20;
   for (uint16_t h : m->subs) {
     if (h == BLE_HS_CONN_HANDLE_NONE) continue;
+    uint16_t mtu = server->getPeerMTU(h);     // cada app negocia o seu
+    size_t maxLen = mtu > 3 ? mtu - 3 : 20;
+    if (len > maxLen && maxLen <= 20) {       // painel do Garmin (no canal, MTU 23): so usa os quadros de 20
+      bool canal = false;                     // bytes; mandar os do BMS em pedacos so gastaria radio
+      for (int i = 0; i < MAX_CANAL; i++) if (canalHandles[i] == h) canal = true;
+      if (canal) { m->local->notify(d, maxLen, h); continue; }
+    }
     for (size_t off = 0; off < len; off += maxLen) {
       size_t n = min(maxLen, len - off);
       m->local->notify(d + off, n, h);       // so para quem assinou
@@ -466,6 +503,7 @@ class LocalChrCB : public NimBLECharacteristicCallbacks {
           estadoMudou = true;                    // ja manda o estado pra quem chegou
         }
         CanalCmd cc = { v.data()[3], v.data()[4] };
+        if (cc.cmd == C3_SOM_BUZ) buzHandle = (cc.arg & 0x80) ? h : BLE_HS_CONN_HANDLE_NONE;
         xQueueSend(canalQ, &cc, 0);
       }
       return;
@@ -479,7 +517,9 @@ class LocalChrCB : public NimBLECharacteristicCallbacks {
     if (!m.isMain && DUMP_OTHER) { Serial.printf("C[%s]> ", m.chrUuid.toString().c_str()); printHex("", v.data(), v.size()); }
     NimBLERemoteCharacteristic* r = m.remote;     // copia local (o ponteiro pode zerar no outro lado)
     if (!r) return;
-    if (m.remoteWriteNR) {
+    // direto so se couber num pacote: maior que isso a NimBLE faz "escrita longa" e ESPERA a resposta - aqui, na
+    // propria tarefa do BLE, ela nunca chegaria. Esses vao para a fila (a tarefa "conexao" escreve).
+    if (m.remoteWriteNR && v.size() + 3 <= client->getMTU()) {
       r->writeValue(v.data(), v.size(), false);
     } else {
       static PendingWrite pw;
@@ -507,7 +547,7 @@ static const uint16_t APP_INTERVALO_MAX = 40;   // 50 ms
 static const uint16_t APP_TIMEOUT       = 400;  // 4 s
 class ServerCB : public NimBLEServerCallbacks {
   void onConnect(NimBLEServer* s, NimBLEConnInfo& info) override {
-    if (appConns == 0) phoneMtu = 247;
+    bleTask = xTaskGetCurrentTaskHandle();
     appConns++;
     phoneConnT = millis();
     Serial.printf("App conectou: %s (handle %u) - %d conectado(s) | intervalo %.1f ms, latencia %u, timeout %u ms\n",
@@ -530,6 +570,11 @@ class ServerCB : public NimBLEServerCallbacks {
     if (appConns > 0) appConns--;
     if (info.getConnHandle() == displayHandle) { displayHandle = BLE_HS_CONN_HANDLE_NONE; Serial.println("[canal] display saiu"); }
     if (info.getConnHandle() == termHandle) termHandle = 0xFFFF;
+    if (info.getConnHandle() == buzHandle) {       // caiu com a buzina apertada: solta (pela fila, na ordem certa)
+      buzHandle = BLE_HS_CONN_HANDLE_NONE;
+      CanalCmd cc = { C3_SOM_BUZ, 0 };
+      xQueueSend(canalQ, &cc, 0);
+    }
     canalDel(info.getConnHandle());
     for (auto& m : maps) subRemove(m, info.getConnHandle());
     Serial.printf("App desconectou apos %lu ms, motivo 0x%X - restam %d\n",
@@ -537,9 +582,8 @@ class ServerCB : public NimBLEServerCallbacks {
     Ev::add("app saiu %s motivo 0x%X (restam %d)", info.getAddress().toString().c_str(), reason, appConns);
     advDirty = true;
   }
-  void onMTUChange(uint16_t mtu, NimBLEConnInfo&) override {
-    if (mtu < phoneMtu) phoneMtu = mtu;
-    Serial.printf("MTU: %u\n", mtu);
+  void onMTUChange(uint16_t mtu, NimBLEConnInfo& info) override {
+    Serial.printf("MTU: %u (handle %u)\n", mtu, info.getConnHandle());
   }
 } serverCB;
 
@@ -588,8 +632,10 @@ static void recordTemplate() {
   }
 }
 
-static void buildServer() {
+static bool buildServer() {
+  static bool criado = false;                      // os servicos so podem ser criados uma vez
   for (auto& si : gattTemplate) {
+    if (criado) break;
     NimBLEService* ls = server->createService(si.uuid);
     for (auto& ci : si.chrs) {
       NimBLECharacteristic* lc = ls->createCharacteristic(ci.uuid, ci.props);
@@ -601,9 +647,11 @@ static void buildServer() {
       }
     }
   }
-  server->start();
+  criado = true;
+  if (!server->start()) { Serial.println("ERRO: a NimBLE nao montou o servidor"); Ev::add("servidor NAO montou"); return false; }
   serverStarted = true;
   Serial.println("Servidor local montado (copia da roda)");
+  return true;
 }
 
 static void mapGatt() {
@@ -683,15 +731,17 @@ static void ctrlVisto(const NimBLEAdvertisedDevice* d);
 static void radarVisto(const NimBLEAdvertisedDevice* d);
 class ScanCB : public NimBLEScanCallbacks {
   void onResult(const NimBLEAdvertisedDevice* dev) override {
+    bleTask = xTaskGetCurrentTaskHandle();
     ctrlVisto(dev);                            // controle BLE de dedo (se configurado)
     radarVisto(dev);                           // radar traseiro Garmin Varia (se configurado)
-    if (target) return;
+    if (temAlvo || mainRemote) return;         // ja achou, ou ja esta conectado
     std::string name = dev->getName();
     bool porMac = TARGET_MAC.length() && TARGET_MAC != "-";
     bool match = porMac ? dev->getAddress().toString() == std::string(TARGET_MAC.c_str())
                         : (!name.empty() && name.find(NAME_FILTER.c_str()) != std::string::npos);
     if (!match) return;
-    target = dev;
+    alvoRoda = dev->getAddress();
+    temAlvo = true;
     NimBLEDevice::getScan()->stop();
     wheelAdvName = name;
     wheelMfgData = dev->getManufacturerData();
@@ -729,50 +779,106 @@ static void sendKs(uint8_t cmd, uint8_t b2, uint8_t b3, uint8_t b4, uint8_t b5) 
 }
 static void sendCmd(uint8_t cmd) { sendKs(cmd, 0, 0, 0, 0); }
 
-static bool connectToWheel() {
-  if (!client) { client = NimBLEDevice::createClient(); client->setClientCallbacks(&clientCB, false); }
-  if (!client->connect(target)) return false;
-  Serial.println("Conectado na roda, descobrindo servicos...");
-  if (!client->discoverAttributes()) { Serial.println("Falha na descoberta"); client->disconnect(); return false; }
-  if (!serverStarted) {
-    recordTemplate();
-    intentionalDisconnect = true;
-    client->disconnect();
-    uint32_t t0 = millis();
-    while (client->isConnected() && millis() - t0 < 3000) delay(10);
-    delay(300);
-    buildServer();
-    bool ok = false;
-    for (int i = 0; i < 5 && !ok; i++) {
-      delay(500);
-      Serial.printf("Reconectando na roda (tentativa %d)...\n", i + 1);
-      ok = client->connect(target) && client->discoverAttributes();
-    }
-    if (!ok) { Serial.println("Falha ao reconectar"); return false; }
+// Desconecta da roda DE PROPOSITO e espera cair (o onDisconnect nao trata como queda).
+static void rodaSolta() {
+  if (!client->isConnected()) return;
+  intentionalDisconnect = true;
+  client->disconnect();
+  uint32_t t0 = millis();
+  while (client->isConnected() && millis() - t0 < 3000) delay(10);
+  delay(300);
+  intentionalDisconnect = false;                   // nunca sobra ligada: a proxima queda e de verdade
+}
+// (na tarefa "conexao") conecta e descobre os servicos; se falhar no meio, nao deixa a roda presa.
+static bool rodaAbre() {
+  if (!client->connect(alvoRoda)) return false;
+  if (client->discoverAttributes() && client->isConnected()) return true;
+  Serial.println("Falha na descoberta");
+  rodaSolta();
+  return false;
+}
+static bool rodaConecta() {                        // 1a parte (na tarefa)
+  if (!client) {
+    client = NimBLEDevice::createClient();
+    client->setClientCallbacks(&clientCB, false);
+    client->setConnectTimeout(8000);
   }
-  mapGatt();
-  if (!mainRemote || !mainRemote->subscribe(true, remoteNotifyCB)) {
+  rodaSolta();
+  if (!rodaAbre()) return false;
+  Serial.println("Conectado na roda, servicos descobertos");
+  if (serverStarted) return true;
+  // primeira vez: copia a GATT, desconecta, monta o servidor e volta
+  gattTemplate.clear();
+  recordTemplate();
+  bool temMain = false;
+  for (auto& si : gattTemplate) if (si.uuid == MAIN_SVC && !si.chrs.empty()) temMain = true;
+  if (!client->isConnected() || !temMain) {        // caiu no meio da copia: modelo incompleto nao serve
+    Serial.println("A roda caiu durante a copia");
+    gattTemplate.clear();
+    rodaSolta();
+    return false;
+  }
+  rodaSolta();
+  if (!buildServer()) return false;
+  for (int i = 0; i < 5; i++) {
+    delay(500);
+    Serial.printf("Reconectando na roda (tentativa %d)...\n", i + 1);
+    if (rodaAbre()) return true;
+  }
+  Serial.println("Falha ao reconectar");
+  return false;
+}
+static bool rodaAssina() {                         // 2a parte (na tarefa), depois do mapGatt() no loop
+  NimBLERemoteCharacteristic* r = mainRemote;
+  if (!r || !r->subscribe(true, remoteNotifyCB)) {
     Serial.println("Falha ao assinar FFE1");
-    client->disconnect();
+    client->disconnect();                          // queda "de verdade": derruba os apps e busca de novo
     return false;
   }
   for (auto& m : maps) if (m.isMain) m.remoteSub = true;
   Serial.println("Inscrito em FFE1");
   sendCmd(0x9B); delay(100);
   sendCmd(0x63); delay(100);
-  mainRemote->writeValue(PEDE_HORA, sizeof(PEDE_HORA), false);
-  return true;
+  r = mainRemote;                                  // pode ter caido nesse meio-tempo
+  if (!r) return false;
+  r->writeValue(PEDE_HORA, sizeof(PEDE_HORA), false);
+  return client->isConnected();
 }
 
+static uint32_t buscaDesde = 0;
+static void buscaPara() {
+  NimBLEScan* sc = NimBLEDevice::getScan();
+  if (sc->isScanning()) sc->stop();
+}
+// Busca pela roda (radio quase todo). A lista de aparelhos vistos cresce sem limite: por isso toda busca
+// recomeca a cada 30 s (buscaVigia / ctrlLoop), o que esvazia a lista.
 static void startScan() {
+  buscaPara();
+  if (mainRemote || doConnect) return;             // achou a roda enquanto parava
   NimBLEScan* scan = NimBLEDevice::getScan();
-  if (scan->isScanning()) scan->stop();
   scan->setInterval(100); scan->setWindow(99);
   scan->clearResults();
-  target = nullptr;
-  scan->start(0, false, true);
+  temAlvo = false;
+  buscaDesde = millis();
+  if (!scan->start(0, false, true)) Serial.println("[busca] nao comecou; tento de novo");
+}
+static void buscaVigia() {                         // sem a roda: garante que a busca esta viva e com a lista curta
+  if (mainRemote || doConnect || needScan) return;
+  uint32_t t = millis() - buscaDesde;
+  if (t > 30000 || (t > 5000 && !NimBLEDevice::getScan()->isScanning())) needScan = true;
+}
+static void buscaReinicia() {                      // antes de mexer em MACs, ou para rever quem ja foi visto
+  buscaPara();
+  if (!mainRemote) needScan = true;
 }
 
+static bool subsPendente() {                       // alguma assinatura para fazer ou desfazer na roda?
+  for (auto& m : maps) {
+    if (m.isMain || !m.remote) continue;
+    if ((appConns > 0 && m.phoneSub) != m.remoteSub) return true;
+  }
+  return false;
+}
 static void syncSubscriptions() {
   for (auto& m : maps) {
     NimBLERemoteCharacteristic* r = m.remote;
@@ -789,7 +895,7 @@ static void syncSubscriptions() {
 
 static void processWrites() {
   PendingWrite pw;
-  while (xQueueReceive(writeQ, &pw, 0) == pdTRUE) {
+  while (mainRemote && xQueueReceive(writeQ, &pw, 0) == pdTRUE) {
     if (pw.idx >= maps.size()) continue;
     NimBLERemoteCharacteristic* r = maps[pw.idx].remote;
     if (r) r->writeValue(pw.data, pw.len, true);
@@ -1043,7 +1149,7 @@ static const float TR_RAPIDO = 35.0f;                           // km/h em que b
 static const bool  TR_TRAS_PARA_FRENTE = false;
 static int     ledModo = LED_AUTO;
 static uint8_t ledCor[3] = { 0x4E, 0x00, 0x8F };     // R G B (o violeta da roda)
-static int     ledBrilho = 40;                        // % (maximo 60)
+static int     ledBrilho = 40;                        // % (maximo 80)
 static bool    ledPiscas = true, ledFreio = true;
 // paleta da tela do display: 0 vermelho 1 laranja 2 amarelo 3 verde 4 ciano 5 azul 6 violeta 7 branco
 static const uint8_t LED_PAL[8][3] = { {255,0,0}, {255,90,0}, {255,200,0}, {0,255,0}, {0,255,200}, {0,0,255}, {0x4E,0,0x8F}, {200,200,200} };
@@ -1385,7 +1491,10 @@ static String ctrlNome = "";                        // o conectado agora (ou o u
 static bool ctrlParear = false, ctrlLog = true;
 static NimBLEClient* ctrlCli = nullptr;
 static NimBLEAddress ctrlAlvo;
+static char ctrlAlvoNome[32] = "";                  // nome no anuncio (a tarefa do BLE escreve antes do ctrlPendente)
 static volatile bool ctrlPendente = false;
+static volatile uint32_t ctrlEspera = 0;           // sem a roda: nao insiste no controle antes desta hora
+static uint8_t ctrlFalhas = 0;
 static int ctrlBat = -1;
 static uint8_t ctrlAprende = A_NADA; static uint32_t ctrlAprendeAte = 0;
 static QueueHandle_t ctrlQ;
@@ -1418,7 +1527,8 @@ static void ctrlCarregar() {
 }
 static bool ctrlLigado() { return ctrlNL > 0 || ctrlParear; }
 static int ctrlNaLista(const String& mac) { for (int i = 0; i < ctrlNL; i++) if (ctrlMacL[i] == mac) return i; return -1; }
-static void ctrlLembra(const String& mac, const String& nome) {      // vai para o topo da lista
+static void ctrlLembra(const String& mac, String nome) {             // vai para o topo da lista
+  nome.replace(",", " ");                             // a lista e guardada separada por virgulas
   int i = ctrlNaLista(mac);
   if (i < 0) i = ctrlNL < CTRL_MAX_LISTA ? ctrlNL++ : CTRL_MAX_LISTA - 1;
   for (; i > 0; i--) { ctrlMacL[i] = ctrlMacL[i - 1]; ctrlNomeL[i] = ctrlNomeL[i - 1]; }
@@ -1446,19 +1556,19 @@ class CtrlCB : public NimBLEClientCallbacks {
 
 // chamado pelo scan (o mesmo da roda) para cada anuncio
 static void ctrlVisto(const NimBLEAdvertisedDevice* d) {
+  if (!serverStarted) return;                         // a roda primeiro: com outra conexao aberta a NimBLE nao
+                                                      // deixa montar o servidor (e reiniciava o C3)
   if (ctrlPendente || ctrlConectado() || !ctrlLigado()) return;
+  if (!mainRemote && (int32_t)(millis() - ctrlEspera) < 0) return;
   bool meu = ctrlNaLista(String(d->getAddress().toString().c_str())) >= 0;
   bool hid = d->isAdvertisingService(NimBLEUUID((uint16_t)0x1812)) || (d->haveAppearance() && (d->getAppearance() >> 6) == 0x0F);
   if (!meu && !(ctrlParear && hid)) return;
   ctrlAlvo = d->getAddress();
-  int k = ctrlNaLista(String(ctrlAlvo.toString().c_str()));
-  ctrlNome = d->getName().length() ? String(d->getName().c_str()) : (k >= 0 ? ctrlNomeL[k] : String(""));
+  strlcpy(ctrlAlvoNome, d->getName().c_str(), sizeof(ctrlAlvoNome));
   ctrlPendente = true;
 }
 
-static bool ctrlConecta() {
-  NimBLEScan* sc = NimBLEDevice::getScan();
-  if (sc->isScanning()) sc->stop();
+static bool ctrlConecta() {                         // na tarefa "conexao": so BLE; quem guarda e o ctrlPronto
   if (!ctrlCli) {
     ctrlCli = NimBLEDevice::createClient();
     ctrlCli->setClientCallbacks(&ctrlCB, false);
@@ -1466,18 +1576,17 @@ static bool ctrlConecta() {
   }
   // com roda + display + radar no ar, intervalo curto (7,5-15 ms) nao cabia na agenda do radio e o controle
   // nunca conectava. 15-30 ms (igual ao radar) sobra para um botao; se falhar seguido, afrouxa para 30-50 ms.
-  static uint8_t falhas = 0;
-  if (falhas < 2) ctrlCli->setConnectionParams(12, 24, 0, 400);
+  if (ctrlFalhas < 2) ctrlCli->setConnectionParams(12, 24, 0, 400);
   else            ctrlCli->setConnectionParams(24, 40, 0, 500);
   Serial.printf("[ctrl] conectando no controle %s ...\n", ctrlAlvo.toString().c_str());
   if (!ctrlCli->connect(ctrlAlvo)) {
     int e = ctrlCli->getLastError();
-    if (falhas < 255) falhas++;
-    Serial.printf("[ctrl] falhou ao conectar (erro %d, falha %u seguida)\n", e, falhas);
+    if (ctrlFalhas < 255) ctrlFalhas++;
+    Serial.printf("[ctrl] falhou ao conectar (erro %d, falha %u seguida)\n", e, ctrlFalhas);
     Ev::add("controle visto mas falhou ao conectar (erro %d, apps %d)", e, (int)appConns);
     return false;
   }
-  falhas = 0;
+  ctrlFalhas = 0;
   if (!ctrlCli->secureConnection()) { Serial.println("[ctrl] aviso: pareamento falhou (sigo assim mesmo)"); Ev::add("controle: pareamento falhou"); }
   NimBLERemoteService* bat = ctrlCli->getService(NimBLEUUID((uint16_t)0x180F));
   if (bat) {
@@ -1496,16 +1605,19 @@ static bool ctrlConecta() {
     if (ctrlNReps < 16) ctrlReps[ctrlNReps++] = { c->getHandle(), id };
     if (c->subscribe(true, ctrlNotifyCB)) assinados++;
   }
-  {
-    String mac = ctrlAlvo.toString().c_str();
-    bool novo = ctrlNaLista(mac) < 0;
-    ctrlParear = false; ctrlLembra(mac, ctrlNome); ctrlGuardar();
-    if (novo) Serial.printf("[ctrl] controle guardado: %s \"%s\" (%d na lista)\n", mac.c_str(), ctrlNome.c_str(), ctrlNL);
-  }
-  Serial.printf("[ctrl] pronto: %s, %d reports, bateria %d%%\n", ctrlNome.c_str(), assinados, ctrlBat);
+  Serial.printf("[ctrl] %d reports assinados\n", assinados);
+  return ctrlCli->isConnected();
+}
+static void ctrlPronto(bool ok) {                   // no loop, quando a tarefa termina
+  if (!ok) { ctrlEspera = millis() + 10000; return; }
+  String mac = ctrlAlvo.toString().c_str();
+  int k = ctrlNaLista(mac);
+  ctrlNome = ctrlAlvoNome[0] ? String(ctrlAlvoNome) : (k >= 0 ? ctrlNomeL[k] : String(""));
+  ctrlParear = false; ctrlLembra(mac, ctrlNome); ctrlGuardar();
+  if (k < 0) Serial.printf("[ctrl] controle guardado: %s \"%s\" (%d na lista)\n", mac.c_str(), ctrlNome.c_str(), ctrlNL);
+  Serial.printf("[ctrl] pronto: %s, bateria %d%%\n", ctrlNome.c_str(), ctrlBat);
   Ev::add("controle conectado: %s, bateria %d%%", ctrlNome.c_str(), ctrlBat);
   estadoMudou = true;
-  return true;
 }
 
 static int ctrlAcaoDe(uint32_t ev) {
@@ -1583,6 +1695,7 @@ static String radarMac = "", radarNome = "";
 static bool radarParear = false, radarLogTudo = false;
 static NimBLEClient* radarCli = nullptr;
 static NimBLEAddress radarAlvo;
+static char radarAlvoNome[32] = "";
 static volatile bool radarPendente = false;
 static volatile int radarBat = -1;
 static const int RADAR_MAX = 8;
@@ -1633,13 +1746,11 @@ static void radarVisto(const NimBLEAdvertisedDevice* d) {
     if (!d->isAdvertisingService(RADAR_SVC) && !nome.startsWith("RTL") && nome.indexOf("Varia") < 0) return;
   }
   radarAlvo = d->getAddress();
-  if (d->getName().length()) radarNome = d->getName().c_str();
+  strlcpy(radarAlvoNome, d->getName().c_str(), sizeof(radarAlvoNome));
   radarPendente = true;
 }
 
-static bool radarConecta() {
-  NimBLEScan* sc = NimBLEDevice::getScan();
-  if (sc->isScanning()) sc->stop();
+static bool radarConecta() {                        // na tarefa "conexao": so BLE; quem guarda e o radarPronto
   if (!radarCli) {
     radarCli = NimBLEDevice::createClient();
     radarCli->setClientCallbacks(&radarCB, false);
@@ -1661,21 +1772,20 @@ static bool radarConecta() {
     if (b && b->canRead()) { NimBLEAttValue v = b->readValue(); if (v.size()) radarBat = v[0]; }
     if (b && b->canNotify()) b->subscribe(true, radarBatCB);
   }
+  return radarCli->isConnected();
+}
+static void radarPronto(bool ok) {                  // no loop, quando a tarefa termina
+  if (!ok) return;
+  if (radarAlvoNome[0]) radarNome = radarAlvoNome;
   String mac = radarAlvo.toString().c_str();
   if (mac != radarMac) { radarMac = mac; radarGuardar(); Serial.printf("[radar] guardado: %s \"%s\"\n", mac.c_str(), radarNome.c_str()); }
   radarParear = false;
   Serial.printf("[radar] pronto: %s, bateria %d%%\n", radarNome.c_str(), radarBat);
   Ev::add("radar conectado, bateria %d%%", radarBat);
   estadoMudou = true;
-  return true;
 }
 
 static void radarLoop() {
-  if (radarPendente) {
-    radarPendente = false;
-    radarConecta();
-    if (!mainRemote && !doConnect) needScan = true;       // a busca da roda tinha parado
-  }
   static uint32_t seqVisto = 0;
   if (radarSeq == seqVisto) return;
   uint8_t raw[RADAR_MAX * 3], n;
@@ -1710,12 +1820,14 @@ static void radarLoop() {
 static void radarComando(String a) {
   a.trim();
   if (a == "parear") {
+    buscaReinicia();                                      // (a busca le o radarMac na tarefa do BLE)
     radarParear = true; radarMac = ""; radarGuardar();
     if (radarConectado()) radarCli->disconnect();
     Serial.println("[radar] pareando: ligue o radar (e tire ele do celular). O primeiro Varia que aparecer fica guardado.");
     estadoMudou = true; return;
   }
   if (a == "esquecer") {
+    buscaReinicia();
     radarParear = false; radarMac = ""; radarNome = ""; radarGuardar();
     if (radarConectado()) radarCli->disconnect();
     Serial.println("[radar] esquecido"); estadoMudou = true; return;
@@ -1734,18 +1846,18 @@ static void ctrlLoop() {
   static uint8_t ativoAcao = A_NADA, primeiro[14], primN = 0;
   static int rajLen = 0;
   static bool ativo = false;
-  // conexao
-  if (ctrlPendente) {
-    ctrlPendente = false;
-    ctrlConecta();
-    if (!mainRemote && !doConnect) needScan = true;     // a busca da roda tinha parado
-  }
+  // busca leve (quem conecta e a tarefa "conexao")
   bool falta = (ctrlLigado() && !ctrlConectado()) || (radarLigado() && !radarConectado());
-  if (falta && mainRemote) {                            // roda ok: procura o controle / radar (busca leve)
+  if (cxOcupada() || ctrlPendente || radarPendente) {   // conectando: a busca espera
+    if (cxTipo != CX_ESCRITA) scanDesde = millis();
+  }
+  else if (falta && mainRemote) {                       // roda ok: procura o controle / radar (busca leve)
     NimBLEScan* sc = NimBLEDevice::getScan();
-    if (!sc->isScanning() && millis() - scanDesde > 1000) {
+    uint32_t t = millis() - scanDesde;
+    if ((!sc->isScanning() && t > 1000) || t > 30000) { // a cada 30 s recomeca: esvazia a lista de aparelhos vistos
       scanDesde = millis();
-      sc->clearResults(); target = nullptr;
+      buscaPara();
+      sc->clearResults();
       sc->setInterval(160); sc->setWindow(48);
       sc->start(0, false, true);
     }
@@ -1795,12 +1907,14 @@ static int ctrlAcaoPorNome(String s) {
 static void ctrlComando(String a) {
   a.trim(); a.toLowerCase();
   if (a == "parear") {
+    buscaReinicia();                                    // senao um controle ja visto nesta busca nao apareceria
     ctrlParear = true;
     if (ctrlConectado()) ctrlCli->disconnect();
     Serial.println("[ctrl] pareando: ligue o controle (tirado do celular). O primeiro controle HID que aparecer fica guardado.");
     return;
   }
   if (a == "esquecer") {
+    buscaReinicia();                                    // (a busca le esta lista na tarefa do BLE)
     if (ctrlConectado()) ctrlCli->disconnect();
     for (int i = 0; i < ctrlNL; i++) {
       NimBLEDevice::deleteBond(NimBLEAddress(std::string(ctrlMacL[i].c_str()), BLE_ADDR_PUBLIC));
@@ -1922,35 +2036,39 @@ static void canalLoop() {
   static uint8_t somUlt[4] = {0xFF};
   uint8_t somAgora[4] = { (uint8_t)som::estLigado, som::estMotor, som::estVol, som::estPneu };
   if (memcmp(somAgora, somUlt, 4) != 0) { estadoMudou = true; memcpy(somUlt, somAgora, 4); }
+  // os 3 quadros de estado saem um por vez, com 10 ms entre eles: ate 12 avisos de uma vez so podiam
+  // esgotar os buffers do BLE e fazer perder dados da roda
+  static uint8_t quadros[3][20], faltam = 0;
+  static uint32_t tQuadro = 0;
+  if (faltam) {
+    if (millis() - tQuadro < 10) return;
+    NimBLECharacteristic* c = nullptr;
+    for (auto& m : maps) if (m.isMain) c = m.local;
+    if (c) for (int i = 0; i < MAX_CANAL; i++) {
+      uint16_t h = canalHandles[i];
+      if (h != BLE_HS_CONN_HANDLE_NONE) c->notify(quadros[3 - faltam], 20, h);
+    }
+    faltam--; tQuadro = millis();
+    return;
+  }
   static uint32_t tEnvio = 0;
   if (canalQtd() == 0 || (!estadoMudou && millis() - tEnvio < 2000)) return;
-  NimBLECharacteristic* lc = nullptr;
-  for (auto& m : maps) if (m.isMain) lc = m.local;
-  if (!lc) return;
   uint8_t p[20] = {0xAA, 0x55, 0x02};
   memcpy(p + 3, e, 13);                          // bytes 3..15
   memcpy(p + 16, C3_MARCA, 4);
-  for (int i = 0; i < MAX_CANAL; i++) {          // so para quem esta no canal (display, app)
-    uint16_t h = canalHandles[i];
-    if (h != BLE_HS_CONN_HANDLE_NONE) lc->notify(p, sizeof(p), h);
-  }
+  memcpy(quadros[0], p, 20);
   // estado do som: AA 55 03 [ligado] [motor] [vol] [pneu] [tocando] [cpu%] [km/h] ... EE 53 31 36
   uint8_t q[20] = {0xAA, 0x55, 0x03, (uint8_t)som::estLigado, som::estMotor, som::estVol, som::estPneu,
                    (uint8_t)som::estTocando, (uint8_t)min((uint32_t)255, (uint32_t)som::estCarga),
                    (uint8_t)min(255.0f, (float)som::estV)};
   memcpy(q + 16, C3_MARCA, 4);
-  for (int i = 0; i < MAX_CANAL; i++) {
-    uint16_t h = canalHandles[i];
-    if (h != BLE_HS_CONN_HANDLE_NONE) lc->notify(q, sizeof(q), h);
-  }
+  memcpy(quadros[1], q, 20);
   uint8_t x[20] = {0xAA, 0x55, 0x04};
   memcpy(x + 3, xAgora, 6);
   memcpy(x + 16, C3_MARCA, 4);
-  for (int i = 0; i < MAX_CANAL; i++) {
-    uint16_t h = canalHandles[i];
-    if (h != BLE_HS_CONN_HANDLE_NONE) lc->notify(x, sizeof(x), h);
-  }
+  memcpy(quadros[2], x, 20);
   memcpy(ultimo, e, 13);
+  faltam = 3;
   estadoMudou = false;
   tEnvio = millis();
 }
@@ -1977,14 +2095,16 @@ static void mostrarConfig() {
   for (auto& o : OPCOES_BOOL)  Serial.printf("  %-16s = %s\n", o.nome, *o.valor ? "true" : "false");
   for (auto& o : OPCOES_TEXTO) Serial.printf("  %-16s = \"%s\"\n", o.nome, o.valor->c_str());
 }
-static bool comandoConfig(String linha) {
+static bool comandoConfig(String linha, bool peloBle) {
   linha.trim();
   if (linha == "config") { mostrarConfig(); return true; }
   if (linha == "config padrao") {
+    if (peloBle) { Serial.println("config padrao: so pelo cabo USB"); return true; }
+    buscaReinicia();
     prefs.begin("c3cfg", false); prefs.clear(); prefs.end();
     for (auto& o : OPCOES_BOOL)  *o.valor = o.padrao;
     for (auto& o : OPCOES_TEXTO) *o.valor = o.padrao;
-    Serial.println("Configuracao de fabrica restaurada");
+    Serial.println("Configuracao de fabrica restaurada (luz base, fitas e vagas de app: ao reiniciar)");
     mostrarConfig();
     return true;
   }
@@ -2007,7 +2127,11 @@ static bool comandoConfig(String linha) {
   }
   for (auto& o : OPCOES_TEXTO) {
     if (nome != o.nome) continue;
+    if (!valor.length()) { Serial.printf("%s = \"%s\"\n", o.nome, o.valor->c_str()); return true; }
+    // o terminal pelo BLE nao tem senha: qualquer um por perto poderia trocar a roda do C3
+    if (peloBle) { Serial.printf("%s: por seguranca, so muda pelo cabo USB\n", o.nome); return true; }
     valor.replace("\"", "");
+    buscaReinicia();                                        // (a busca le este texto na tarefa do BLE)
     *o.valor = valor;
     prefs.begin("c3cfg", false); prefs.putString(o.nome, valor); prefs.end();
     Serial.printf("%s = \"%s\" (salvo; vale na proxima busca pela roda)\n", o.nome, valor.c_str());
@@ -2016,16 +2140,39 @@ static bool comandoConfig(String linha) {
   return false;
 }
 
+// comandos que mexem no controle, no radar ou na roda esperam a tarefa "conexao" terminar o que esta fazendo
+static String cmdAdiado = "";
+static bool cmdPrecisaEsperar(const String& s) {
+  if (!cxOcupada()) return false;
+  if (s.startsWith("ctrl parear") || s.startsWith("ctrl esquecer") || s.startsWith("ctrl limpa") || s.startsWith("ctrl apaga")) return true;
+  if (s.startsWith("radar parear") || s.startsWith("radar esquecer") || s.startsWith("radar desc")) return true;
+  String u = s; u.toUpperCase();
+  return u.startsWith("CONFIG PADRAO") || u.startsWith("TARGET_MAC") || u.startsWith("NAME_FILTER");
+}
 static void handleSerialConsole() {
   static char line[160];
   static int n = 0;
-  while (Serial.available()) {
-    char c = Serial.read();
-    if (c == '\r') continue;
-    if (c != '\n') { if (n < (int)sizeof(line) - 1) line[n++] = c; continue; }
-    line[n] = 0; n = 0;
-    if (comandoConfig(String(line))) continue;
+  static bool linhaBle = false, adiadoBle = false;
+  while (Serial.available() || (cmdAdiado.length() && !cxOcupada())) {
+    bool peloBle;
+    if (cmdAdiado.length() && !cxOcupada()) {
+      strlcpy(line, cmdAdiado.c_str(), sizeof(line));
+      cmdAdiado = ""; n = 0; peloBle = adiadoBle;
+    } else {
+      char c = Serial.read();
+      if (Serial.doBle) linhaBle = true;
+      if (c == '\r') continue;
+      if (c != '\n') { if (n < (int)sizeof(line) - 1) line[n++] = c; continue; }
+      line[n] = 0; n = 0;
+      peloBle = linhaBle; linhaBle = false;
+    }
     String orig = String(line); orig.trim();
+    if (cmdPrecisaEsperar(orig)) {
+      cmdAdiado = orig; adiadoBle = peloBle;
+      Serial.println("(conectando em outro aparelho agora; faco isso assim que terminar)");
+      continue;
+    }
+    if (comandoConfig(String(line), peloBle)) continue;
     if (orig == "freio") { freioTesteAte = millis() + 2500; Serial.println("[freio] teste: 2,5 s"); continue; }
     if (orig.startsWith("433 raw ")) {           // 433 raw <hexa> [curto longo]
       String resto = orig.substring(8); resto.trim();
@@ -2085,6 +2232,10 @@ static void handleSerialConsole() {
       Serial.printf("%s | roda: %s | apps: %d/%d | dados: %s | %.1f km/h %.2f A %.1f V pwm %d\n", VERSAO,
                     mainRemote ? "conectada" : "nao", appConns, appsMax(),
                     msSemDados() < 2000 ? "chegando" : "parados", wd.speed, wd.current, wd.voltage, wd.pwm);
+      Serial.printf("memoria livre: %lu (menor ate agora %lu) | sobra de pilha: loop %u, BLE %u, conexao %u | conexao: %s\n",
+                    (unsigned long)ESP.getFreeHeap(), (unsigned long)ESP.getMinFreeHeap(),
+                    (unsigned)uxTaskGetStackHighWaterMark(nullptr), bleTask ? (unsigned)uxTaskGetStackHighWaterMark(bleTask) : 0,
+                    cxTask ? (unsigned)uxTaskGetStackHighWaterMark(cxTask) : 0, cxOcupada() ? "trabalhando" : "livre");
       continue;
     }
     char* save;
@@ -2128,9 +2279,6 @@ static void ledLoop() {
   digitalWrite(PIN_LED, aceso ? LOW : HIGH);              // LED aceso em LOW
 }
 
-// radar -> display/app: AA 55 07 [n] [dist m][vel km/h] x ate 6 (mais perto primeiro) ... EE 53 31 36
-//                  e   AA 55 08 [n] [id][dist m][vel km/h] x ate 4 (com o id: o app usa para o bipe "falta X s")
-// manda a cada pacote novo do radar (ate ~7/s com veiculo) e uma vez quando fica livre
 // BMS -> app/Garmin (o Garmin so le quadros de 20 bytes, entao nao ve o BMS da roda direto):
 //   AA 55 09 [3] % medio [4] % pack1 [5] % pack2 [6] temp max+40 [7] temp pack1+40 [8] temp pack2+40
 //   (255 = nao chegou) ... EE 53 31 36 - a cada 3 s, para quem esta no canal (menos o display, que le o BMS)
@@ -2160,6 +2308,9 @@ static void bmsCanal() {
   }
 }
 
+// radar -> display/app: AA 55 07 [n] [dist m][vel km/h] x ate 6 (mais perto primeiro) ... EE 53 31 36
+//                  e   AA 55 08 [n] [id][dist m][vel km/h] x ate 4 (com o id: o app usa para o bipe "falta X s")
+// manda a cada pacote novo do radar (ate ~7/s com veiculo) e uma vez quando fica livre
 static void radarCanal() {
   static uint8_t ultN = 0xFF, ultD[6], ultV[6];
   uint8_t n = radarConectado() ? radarN : 0;
@@ -2187,6 +2338,85 @@ static void radarCanal() {
   ultN = n; tUlt = millis();
 }
 
+// ================= Tarefa "conexao" =================
+static void cxTarefa(void*) {
+  for (;;) {
+    xSemaphoreTake(cxVai, portMAX_DELAY);
+    bool ok = false;
+    switch (cxTipo) {
+      case CX_RODA:    ok = rodaConecta(); break;
+      case CX_ASSINA:  ok = rodaAssina(); break;
+      case CX_CTRL:    ok = ctrlConecta(); break;
+      case CX_RADAR:   ok = radarConecta(); break;
+      case CX_ESCRITA: processWrites(); syncSubscriptions(); ok = true; break;
+    }
+    cxOk = ok;
+    cxFim = true;                                  // daqui em diante e com o loop (cxLoop)
+  }
+}
+static void rodaFalhou() {
+  Serial.println("Falha na conexao, procurando de novo"); Ev::add("falha ao conectar na roda");
+  if (!mainRemote) needScan = true;
+}
+static void cxLoop() {
+  if (cxTipo != CX_NADA) {
+    if (!cxFim) return;
+    cxFim = false;
+    uint8_t era = cxTipo; bool ok = cxOk;
+    if (millis() - cxDesde > 1000 && era != CX_ASSINA)
+      Serial.printf("[conexao] %s levou %lu ms (o loop seguiu rodando)\n", era == CX_RODA ? "roda" : era == CX_CTRL ? "controle" : era == CX_RADAR ? "radar" : "escrita",
+                    (unsigned long)(millis() - cxDesde));
+    cxTipo = CX_NADA;
+    if (era == CX_RODA) {
+      if (ok) {
+        xQueueReset(writeQ);                                   // escritas de antes da queda nao valem mais
+        mapGatt();
+        if (!client->isConnected()) mainRemote = nullptr;      // caiu entre a tarefa e aqui
+        if (mainRemote) { cxComeca(CX_ASSINA); return; }
+        if (client->isConnected()) client->disconnect();
+      }
+      rodaFalhou();
+    } else if (era == CX_ASSINA) {
+      if (ok && mainRemote) {
+        needScan = false;                                      // sobra de uma queda no meio da conexao
+        if (!mainRemote) needScan = true;                      // (e se caiu exatamente agora)
+        startAdvertisingAsWheel(); Serial.println("Ponte pronta"); Ev::add("roda conectada - ponte pronta");
+      } else rodaFalhou();
+    } else if (era == CX_CTRL) {
+      ctrlPronto(ok);
+      if (!mainRemote) needScan = true;                        // a busca da roda tinha parado
+    } else if (era == CX_RADAR) {
+      radarPronto(ok);
+      if (!mainRemote) needScan = true;
+    }
+    return;                                                    // o proximo trabalho fica para a proxima volta
+  }
+  // livre: a roda sempre primeiro
+  if (doConnect) { doConnect = false; buscaPara(); cxComeca(CX_RODA); return; }
+  if (needScan) { needScan = false; startScan(); return; }
+  buscaVigia();
+  static uint32_t tSub = 0;
+  if (mainRemote && (uxQueueMessagesWaiting(writeQ) || (subsPendente() && millis() - tSub > 2000))) {
+    tSub = millis(); cxComeca(CX_ESCRITA); return;
+  }
+  if (ctrlPendente)  { ctrlPendente = false;  buscaPara(); if (!doConnect) cxComeca(CX_CTRL); return; }
+  if (radarPendente) { radarPendente = false; buscaPara(); if (!doConnect) cxComeca(CX_RADAR); return; }
+}
+
+// O loop() nao pode parar (luz de freio!). Se parar, o diario conta quanto. E avisa se a memoria estiver acabando.
+static void loopVigia() {
+  static uint32_t ult = 0, tEv = 0, pior = 0;
+  uint32_t agora = millis();
+  if (ult && agora - ult > 300 && agora - ult > pior) pior = agora - ult;
+  ult = agora;
+  if (pior && agora - tEv > 5000) { Ev::add("LOOP PAROU por %lu ms", (unsigned long)pior); Serial.printf("[loop] parou por %lu ms\n", (unsigned long)pior); pior = 0; tEv = agora; }
+  static uint32_t tMem = 0; static bool avisou = false;
+  if (!avisou && agora - tMem > 10000) {
+    tMem = agora;
+    if (ESP.getFreeHeap() < 15000) { avisou = true; Ev::add("MEMORIA BAIXA: %lu bytes livres", (unsigned long)ESP.getFreeHeap()); }
+  }
+}
+
 void setup() {
   Serial.begin(115200);
   pinMode(PIN_LED, OUTPUT);
@@ -2197,7 +2427,7 @@ void setup() {
   carregarConfig();
   Serial.printf("Procurando a roda: %s\n", (TARGET_MAC.length() && TARGET_MAC != "-") ? TARGET_MAC.c_str() : NAME_FILTER.c_str());
   writeQ = xQueueCreate(16, sizeof(PendingWrite));
-  canalQ = xQueueCreate(8, sizeof(CanalCmd));
+  canalQ = xQueueCreate(24, sizeof(CanalCmd));
   NimBLEDevice::init("");
   Serial.printf("MAC deste C3: %s  (no display: TARGET_MAC = este MAC)\n", NimBLEDevice::getAddress().toString().c_str());
   NimBLEDevice::setMTU(247);
@@ -2217,18 +2447,14 @@ void setup() {
   radio433Setup();
   fitasSetup();                // depois do 433: ele fica com um canal RMT, as fitas com o outro
   somSetup();                  // I2S + tarefa do som (v2)
+  cxVai = xSemaphoreCreateBinary();
+  if (xTaskCreate(cxTarefa, "conexao", 7168, nullptr, 1, &cxTask) != pdPASS) Serial.println("ERRO: sem memoria para a tarefa de conexao");
   startScan();
 }
 
 void loop() {
-  if (doConnect) {
-    doConnect = false;
-    if (connectToWheel()) { startAdvertisingAsWheel(); Serial.println("Ponte pronta"); Ev::add("roda conectada - ponte pronta"); }
-    else { Serial.println("Falha na conexao, procurando de novo"); Ev::add("falha ao conectar na roda"); needScan = true; }
-  }
-  if (needScan) { needScan = false; startScan(); }
-  processWrites();
-  syncSubscriptions();
+  loopVigia();
+  cxLoop();                    // conexoes: roda, controle, radar (a tarefa "conexao" faz, aqui so decide)
   handleSerialConsole();
   updateAdvertising();
   rx433Loop();                 // controle 433
