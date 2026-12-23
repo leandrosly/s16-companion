@@ -54,6 +54,17 @@ class RodaBle extends BluetoothLowEnergy.BleDelegate {
     var ledFlags = -1;                 // bits: 0 piscas, 1 freio, 2 blocos arco-iris, 3 andando tracejado
     var ledMexido = 0;                 // hora do ultimo comando das fitas
     var farol = -1;                    // ultimo farol pedido por qualquer lado (o C3 avisa): 0 liga, 1 desliga, 2 auto
+    const MO_RGB = [255,0,0, 0,255,0, 0,0,255, 255,180,0, 0,255,255, 255,255,255];
+    // mochila de LEDs (quem conecta e o C3): -1 = C3 sem suporte, 0 solta, 1 procurando, 2 conectando, 3 conectada
+    var moEstado = -1;
+    var moLigada = false;
+    var moModo = 0;                    // 0 cor fixa, 1 efeito
+    var moCor = -1;                    // 0..5 da tela, -1 = outra
+    var moBrilho = 0;                  // %
+    var moEfeito = 0;
+    var moVel = 0;                     // %
+    var moDemo = false;
+    var moMexido = 0;
     var somLigado = -1;                // som do C3: 1 ligado, 0 desligado
     var somMotor = -1;                 // 0 VESS, 1 Harley, 2 Maquina, 3 V8
     var somVol = -1;                   // 0..100
@@ -382,6 +393,20 @@ class RodaBle extends BluetoothLowEnergy.BleDelegate {
             radarBat = v[7];
             if (v[8] >= 1 && v[8] <= 3) {               // [8] farol (0 = o C3 nao sabe, ou C3 antigo)
                 farol = v[8] - 1;
+            }
+        } else if (tipo == 0x0A) {                      // mochila: [3] conexao [4] ligada [5] modo [6..8] RGB
+            if (moMexido == 0 || System.getTimer() - moMexido > 1500) {   // [9] brilho [10] efeito [11] veloc [12] demo
+                moEstado = v[3];
+                moLigada = v[4] != 0;
+                moModo = v[5];
+                moCor = -1;
+                for (var i = 0; i < 6; i++) {
+                    if (v[6] == MO_RGB[i * 3] && v[7] == MO_RGB[i * 3 + 1] && v[8] == MO_RGB[i * 3 + 2]) { moCor = i; }
+                }
+                moBrilho = (v[9] * 100 + 127) / 255;
+                moEfeito = v[10];
+                moVel = (v[11] * 100 + 127) / 255;
+                moDemo = v[12] != 0;
             }
         } else if (tipo == 0x07) {                      // radar: [3] quantos veiculos
             radarN = v[3];

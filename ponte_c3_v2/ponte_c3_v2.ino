@@ -1,4 +1,4 @@
-// VERSAO: c3v2-202612221718
+// VERSAO: c3v2-202612222253
 /*
   =====================================================================
    PONTE C3 v2 - S16 Companion: ponte BLE + radio 433 + luz de freio + fitas + SOM
@@ -28,6 +28,11 @@
     ctrl parear -> liga o controle (fora do celular) -> ctrl aprende pisca_esq -> aperta o botao.
     'ctrl' mostra a tabela e as acoes. Com controle configurado, os apps ficam limitados a
     "apps max" (ate 4: roda + controle + radar + 4 apps cabem no radio com o patch da NimBLE).
+
+  MOCHILA de LEDs (modulo Dream / Happy Lighting): so o C3 conecta nela. Display e Garmin mandam comandos
+    (C3_MO_* 20..26) e leem o estado no quadro AA 55 0A. So conecta quando mandam ("conectar"); procura por
+    ate 2 min e desiste. Ao ligar o C3 ela comeca solta. No freio fica vermelha no brilho maximo e depois volta
+    como estava. Ocupa uma vaga de app (com ela, ate 3 apps). Serial: mochila
 
   QUEM CONECTA (22/12/2026): conectar na roda, no controle ou no radar pode levar varios segundos, entao
     isso acontece na tarefa "conexao" (uma coisa por vez), e NUNCA no loop(). O loop() cuida da luz de
@@ -192,7 +197,7 @@ struct Ev {
   }
 };
 
-static const char* VERSAO = "c3v2-202612221718";
+static const char* VERSAO = "c3v2-202612222253";
 
 // ================= Configuracao (muda pelo Serial: "NOME = valor"; salva na flash) =================
 static String NAME_FILTER = "KS";
@@ -263,7 +268,7 @@ static volatile bool needScan  = false;
 // ---- tarefa que conecta (ver "QUEM CONECTA" no topo) ----
 // cxTipo so muda no loop: enquanto nao for CX_NADA, a tarefa e dona do trabalho e o loop nao mexe na busca,
 // nos clientes BLE nem nas listas de controle/radar.
-enum { CX_NADA = 0, CX_RODA, CX_ASSINA, CX_CTRL, CX_RADAR, CX_ESCRITA };
+enum { CX_NADA = 0, CX_RODA, CX_ASSINA, CX_CTRL, CX_RADAR, CX_MOCHILA, CX_ESCRITA };
 static volatile uint8_t cxTipo = CX_NADA;
 static volatile bool cxFim = false, cxOk = false;
 static SemaphoreHandle_t cxVai = nullptr;
@@ -313,6 +318,10 @@ static const uint8_t C3_MARCA[4] = { 0xEE, 0x53, 0x31, 0x36 };
 enum { C3_HELLO = 1, C3_PISCA = 2, C3_LUZBASE = 3, C3_BUZEXT = 4, C3_FREIOAUTO = 5, C3_FREIOTESTE = 6, C3_TESTE433 = 7,
        C3_LED_MODO = 8, C3_LED_BRILHO = 9, C3_LED_COR = 10, C3_LED_FLAGS = 11,
        C3_SOM = 12, C3_SOM_MOTOR = 13, C3_SOM_VOL = 14, C3_SOM_BUZ = 15, C3_SOM_PNEU = 16 };
+// Mochila: comandos 20..26 do canal; estado no quadro
+//   AA 55 0A [conexao] [ligada] [modo] [R] [G] [B] [brilho] [efeito] [velocidade] [demo] ... EE 53 31 36
+//   conexao: 0 solta, 1 procurando, 2 conectando, 3 conectada | modo: 0 cor fixa, 1 efeito
+enum { C3_MO_CON = 20, C3_MO_LIGA = 21, C3_MO_COR = 22, C3_MO_BRILHO = 23, C3_MO_EF = 24, C3_MO_VEL = 25, C3_MO_DEMO = 26 };
 static volatile uint16_t displayHandle = BLE_HS_CONN_HANDLE_NONE;   // conexao do display (quem mandou o "oi")
 // Quem recebe o estado: toda conexao que ja mandou algum comando do canal (display, app Android...).
 // Obs.: no celular, o app e o EUC World dividem a MESMA conexao BLE; o EUC World tambem recebe estes
@@ -1963,7 +1972,168 @@ static void ctrlComando(String a) {
   Serial.println("\n[ctrl] use: ctrl parear | ctrl aprende <acao> | ctrl apaga <acao> | ctrl limpa | ctrl esquecer | ctrl eventos on/off");
 }
 
-static int appsMax() { return ctrlLigado() ? appsMaxCtrl : MAX_APPS; }
+// ================= MOCHILA (modulo Dream / Happy Lighting) =================
+// Escrita na FFD9 (servico FFD5), sem resposta. O modulo aceita UMA conexao: feche o Happy Lighting.
+static const char* MO_MAC = "2b:80:04:13:0e:4d";
+static const uint8_t MO_RGB[6][3] = { {255,0,0}, {0,255,0}, {0,0,255}, {255,180,0}, {0,255,255}, {255,255,255} };
+static const uint32_t MO_DESISTE = 120000;           // procura por 2 min
+static NimBLEClient* moCli = nullptr;
+static NimBLERemoteCharacteristic* volatile moWr = nullptr;
+static volatile bool moConectada = false, moCaiu = false;
+static bool moQuer = false, moPendente = false;      // querem a mochila | hora de tentar (o cxLoop leva)
+static uint32_t moDesde = 0, moProx = 0;
+// o que ela deve mostrar (guardado na flash)
+static bool    moLigada = true, moDemo = false;
+static uint8_t moModo = 0, moR = 255, moG = 60, moB = 0, moBrilho = 255, moEf = 0, moVel = 0x40;
+static uint8_t moPasso = 0;                          // proximo pacote a mandar (4 = nada pendente)
+static int8_t  moMandou = -1;                        // ultimo liga/desliga mandado (-1 = nao sei)
+
+static void moMuda() { moPasso = 0; estadoMudou = true; }
+class MochilaCB : public NimBLEClientCallbacks {
+  void onDisconnect(NimBLEClient*, int reason) override {
+    moCaiu = true; moConectada = false; moWr = nullptr; estadoMudou = true;
+    Serial.printf("[mochila] desconectou (0x%x)\n", reason);
+  }
+} mochilaCB;
+static bool moConecta() {                            // na tarefa "conexao"
+  if (!moCli) { moCli = NimBLEDevice::createClient(); moCli->setClientCallbacks(&mochilaCB, false); }
+  moCli->setConnectTimeout(3000);
+  moCli->setConnectionParams(24, 48, 0, 400, 160, 80);   // procura com metade do radio: a roda e os apps continuam
+  moCaiu = false;
+  if (!moCli->connect(NimBLEAddress(std::string(MO_MAC), BLE_ADDR_PUBLIC))) return false;
+  NimBLERemoteService* sv = moCli->getService(NimBLEUUID((uint16_t)0xFFD5));
+  NimBLERemoteCharacteristic* c = sv ? sv->getCharacteristic(NimBLEUUID((uint16_t)0xFFD9)) : nullptr;
+  if (!c) { Serial.println("[mochila] sem a FFD9"); moCli->disconnect(); return false; }
+  moWr = c;
+  return !moCaiu;
+}
+static void moSolta() {                              // para de querer (e desconecta)
+  moQuer = false; moPendente = false; moDemo = false; estadoMudou = true;
+  if (moCli && moCli->isConnected()) moCli->disconnect();
+}
+static void moPronto(bool ok) {                      // no loop, quando a tarefa termina
+  estadoMudou = true;
+  if (ok && !moQuer) { moSolta(); return; }          // desistiram enquanto conectava
+  if (ok) {
+    moMandou = -1; moPasso = 0;
+    moConectada = true;
+    if (moCaiu) moConectada = false;                 // caiu exatamente agora
+    else { Serial.println("[mochila] conectada"); Ev::add("mochila conectada"); return; }
+  }
+  moProx = millis() + 8000;
+}
+static void moPede(bool quer) {
+  if (!quer) { moSolta(); Serial.println("[mochila] solta"); return; }
+  if (moQuer) return;
+  if (appConns > 3) { Serial.println("[mochila] sem vaga: desconecte um dos 4 apps"); return; }
+  moQuer = true; estadoMudou = true;
+  moDesde = millis(); moProx = moDesde + 1500;       // da tempo do anuncio parar, se as vagas acabaram
+  Serial.println("[mochila] procurando (por ate 2 min)...");
+}
+static void moComando(uint8_t cmd, uint8_t arg) {
+  switch (cmd) {
+    case C3_MO_CON:    moPede(arg != 0); return;
+    case C3_MO_LIGA:   moLigada = arg != 0; if (!moLigada) moDemo = false; break;
+    case C3_MO_COR:    if (arg < 6) { moR = MO_RGB[arg][0]; moG = MO_RGB[arg][1]; moB = MO_RGB[arg][2]; moModo = 0; moLigada = true; moDemo = false; } break;
+    case C3_MO_BRILHO: moBrilho = arg; break;
+    case C3_MO_EF:     moEf = arg; moModo = 1; moLigada = true; moDemo = false; break;
+    case C3_MO_VEL:    moVel = arg ? arg : 1; break;
+    case C3_MO_DEMO:   moDemo = arg != 0; if (moDemo) { moModo = 1; moLigada = true; } break;
+  }
+  moMuda();
+}
+static void moEstado(uint8_t* a) {
+  a[0] = moLigada; a[1] = moModo; a[2] = moR; a[3] = moG; a[4] = moB; a[5] = moBrilho; a[6] = moEf; a[7] = moVel;
+}
+static uint8_t moSalvo[8];
+static bool moEstava = false;                        // estava conectada na volta anterior do loop
+static void moCarregar() {
+  uint8_t a[8];
+  prefs.begin("c3cfg", true);
+  size_t n = prefs.isKey("mochila") ? prefs.getBytes("mochila", a, 8) : 0;
+  prefs.end();
+  if (n == 8) { moLigada = a[0]; moModo = a[1]; moR = a[2]; moG = a[3]; moB = a[4]; moBrilho = a[5]; moEf = a[6]; moVel = a[7]; }
+  moEstado(moSalvo);
+}
+static void moLoop() {
+  // guarda na flash 3 s depois da ultima mudanca (o demo muda o efeito toda hora: so ao parar)
+  static uint8_t ult[8]; static uint32_t tMudou = 0;
+  uint8_t a[8]; moEstado(a);
+  if (memcmp(a, ult, 8)) { memcpy(ult, a, 8); tMudou = millis(); }
+  if (!moDemo && memcmp(a, moSalvo, 8) && millis() - tMudou > 3000) {
+    prefs.begin("c3cfg", false); prefs.putBytes("mochila", a, 8); prefs.end();
+    memcpy(moSalvo, a, 8);
+  }
+  if (!moConectada) {
+    if (moEstava) {
+      moEstava = false;
+      if (moQuer) { moDesde = millis(); moProx = moDesde + 3000; Ev::add("mochila caiu"); }
+    }
+    if (moPendente || cxTipo == CX_MOCHILA) return;
+    if (!moQuer) return;
+    if (!mainRemote) { moDesde = millis(); return; }  // a roda primeiro
+    if (millis() - moDesde > MO_DESISTE) {
+      moQuer = false; estadoMudou = true;
+      Serial.println("[mochila] nao encontrei; parei de procurar"); Ev::add("mochila nao encontrada");
+      return;
+    }
+    if ((int32_t)(millis() - moProx) >= 0) { moPendente = true; estadoMudou = true; }
+    return;
+  }
+  moEstava = true;
+  static bool ultFreio = false;
+  bool freio = freioAtivo;
+  if (freio != ultFreio) { ultFreio = freio; moPasso = 0; }
+  static uint32_t tDemo = 0;
+  if (moDemo && !freio && millis() - tDemo > 1500) { tDemo = millis(); moEf++; moMuda(); }
+  // manda o estado em pacotes espacados (2x cada, como o app do fabricante), sem esperar resposta
+  static uint32_t tP = 0;
+  if (moPasso >= 4 || millis() - tP < 15) return;
+  bool on = freio || moLigada;
+  if (moPasso < 2 && moMandou == (on ? 1 : 0)) moPasso = 2;
+  if (moPasso >= 2 && !on) { moPasso = 4; return; }
+  uint8_t c[7]; size_t n = 7;
+  if (moPasso < 2) { c[0] = 0xCC; c[1] = on ? 0x23 : 0x24; c[2] = 0x33; n = 3; }
+  else if (freio)  { const uint8_t v[7] = { 0x56, 0xFF, 0, 0, 0, 0xF0, 0xAA }; memcpy(c, v, 7); }
+  else if (moModo == 0) {
+    const uint8_t v[7] = { 0x56, (uint8_t)(moR * moBrilho / 255), (uint8_t)(moG * moBrilho / 255), (uint8_t)(moB * moBrilho / 255), 0, 0xF0, 0xAA };
+    memcpy(c, v, 7);
+  } else {
+    const uint8_t v[7] = { 0x9E, 0x00, moEf, moVel, (uint8_t)(moBrilho < 0x19 ? 0x19 : moBrilho), 0x00, 0xE9 };
+    memcpy(c, v, 7);
+  }
+  tP = millis();
+  NimBLERemoteCharacteristic* w = moWr;
+  if (!w || !w->writeValue(c, n, false)) return;      // radio cheio: tenta o mesmo daqui a 15 ms
+  if (moPasso == 1) moMandou = on ? 1 : 0;
+  moPasso++;
+}
+static uint8_t moSituacao() { return moConectada ? 3 : cxTipo == CX_MOCHILA ? 2 : moQuer ? 1 : 0; }
+static void moConsole(String a) {
+  a.trim();
+  int i = a.indexOf(' ');
+  String sub = i < 0 ? a : a.substring(0, i);
+  int v = i < 0 ? -1 : a.substring(i + 1).toInt();
+  if (sub == "conecta") moPede(true);
+  else if (sub == "solta") moPede(false);
+  else if (sub == "liga") moComando(C3_MO_LIGA, 1);
+  else if (sub == "desliga") moComando(C3_MO_LIGA, 0);
+  else if (sub == "cor" && v >= 0 && v < 6) moComando(C3_MO_COR, v);
+  else if (sub == "brilho" && v >= 0 && v < 256) moComando(C3_MO_BRILHO, v);
+  else if (sub == "ef" && v >= 0 && v < 256) moComando(C3_MO_EF, v);
+  else if (sub == "vel" && v > 0 && v < 256) moComando(C3_MO_VEL, v);
+  else if (sub == "demo") moComando(C3_MO_DEMO, moDemo ? 0 : 1);
+  else if (a.length()) Serial.println("use: mochila conecta|solta|liga|desliga|cor 0-5|brilho 0-255|ef 0-255|vel 1-255|demo");
+  static const char* SIT[4] = { "solta", "procurando", "conectando", "conectada" };
+  Serial.printf("[mochila] %s | %s | %s | cor %u,%u,%u | brilho %u | efeito %u vel %u%s\n", SIT[moSituacao()], moLigada ? "ligada" : "desligada",
+                moModo ? "efeito" : "cor fixa", moR, moG, moB, moBrilho, moEf, moVel, moDemo ? " | DEMO" : "");
+}
+
+// com a mochila, no maximo 3 apps: roda + controle + radar + mochila + 3 apps = as 7 conexoes que cabem no radio
+static int appsMax() {
+  int n = ctrlLigado() ? appsMaxCtrl : MAX_APPS;
+  return ((moQuer || moConectada) && n > 3) ? 3 : n;
+}
 
 // ---- terminal: manda o que o Serial escreveu para o app, em pedacos de 12 bytes (sem lotar o BLE) ----
 static void termLoop() {
@@ -2018,6 +2188,8 @@ static void canalLoop() {
       case C3_SOM_VOL:    somVol = min((int)cc.arg, 100); som::volume(somVol); somGuardar(); break;
       case C3_SOM_BUZ:    if (cc.arg & 0x80) som::buzina(cc.arg & 0x7F, true); else som::buzina(0, false); break;
       case C3_SOM_PNEU:   somPneu = cc.arg != 0; som::pneu(somPneu); somGuardar(); break;
+      case C3_MO_CON: case C3_MO_LIGA: case C3_MO_COR: case C3_MO_BRILHO: case C3_MO_EF: case C3_MO_VEL: case C3_MO_DEMO:
+                          moComando(cc.cmd, cc.arg); break;
     }
     estadoMudou = true;
   }
@@ -2042,9 +2214,9 @@ static void canalLoop() {
   static uint8_t somUlt[4] = {0xFF};
   uint8_t somAgora[4] = { (uint8_t)som::estLigado, som::estMotor, som::estVol, som::estPneu };
   if (memcmp(somAgora, somUlt, 4) != 0) { estadoMudou = true; memcpy(somUlt, somAgora, 4); }
-  // os 3 quadros de estado saem um por vez, com 10 ms entre eles: ate 12 avisos de uma vez so podiam
+  // os 4 quadros de estado saem um por vez, com 10 ms entre eles: ate 16 avisos de uma vez so podiam
   // esgotar os buffers do BLE e fazer perder dados da roda
-  static uint8_t quadros[3][20], faltam = 0;
+  static uint8_t quadros[4][20], faltam = 0;
   static uint32_t tQuadro = 0;
   if (faltam) {
     if (millis() - tQuadro < 10) return;
@@ -2052,7 +2224,7 @@ static void canalLoop() {
     for (auto& m : maps) if (m.isMain) c = m.local;
     if (c) for (int i = 0; i < MAX_CANAL; i++) {
       uint16_t h = canalHandles[i];
-      if (h != BLE_HS_CONN_HANDLE_NONE) c->notify(quadros[3 - faltam], 20, h);
+      if (h != BLE_HS_CONN_HANDLE_NONE) c->notify(quadros[4 - faltam], 20, h);
     }
     faltam--; tQuadro = millis();
     return;
@@ -2073,8 +2245,11 @@ static void canalLoop() {
   memcpy(x + 3, xAgora, 6);
   memcpy(x + 16, C3_MARCA, 4);
   memcpy(quadros[2], x, 20);
+  uint8_t mo[20] = {0xAA, 0x55, 0x0A, moSituacao(), (uint8_t)moLigada, moModo, moR, moG, moB, moBrilho, moEf, moVel, (uint8_t)moDemo};
+  memcpy(mo + 16, C3_MARCA, 4);
+  memcpy(quadros[3], mo, 20);
   memcpy(ultimo, e, 13);
-  faltam = 3;
+  faltam = 4;
   estadoMudou = false;
   tEnvio = millis();
 }
@@ -2216,6 +2391,7 @@ static void handleSerialConsole() {
     if (orig == "som" || orig.startsWith("som ")) { somComando(orig.substring(3)); continue; }
     if (orig == "ctrl" || orig.startsWith("ctrl ")) { ctrlComando(orig.substring(4)); continue; }
     if (orig == "radar" || orig.startsWith("radar ")) { radarComando(orig.substring(5)); continue; }
+    if (orig == "mochila" || orig.startsWith("mochila ")) { moConsole(orig.substring(7)); continue; }
     if (orig == "eventos") { Ev::mostra(); continue; }
     if (orig.startsWith("roda ")) {                       // comandos para a propria roda (iguais aos do display)
       String a = orig.substring(5); a.trim();
@@ -2264,6 +2440,7 @@ static void handleSerialConsole() {
       Serial.println("          roda vol+ | roda vol- | roda farol | roda leds | roda buz   (volume/luzes da propria roda)");
       Serial.println("          ctrl (controle BLE de dedo: parear, aprende, apaga, limpa, esquecer)");
       Serial.println("          radar | radar parear | radar esquecer | radar log on/off | radar desc   (radar Garmin Varia)");
+      Serial.println("          mochila | mochila conecta|solta|liga|desliga|cor 0-5|brilho N|ef N|vel N|demo   (LEDs da mochila)");
       Serial.println("          eventos   (diario: roda/apps/controle/radar caindo e voltando)");
       Serial.println("          apps max 1-4 (vagas de app com controle BLE; o display conta como app; 4 precisa do patch com 8 conexoes)");
       Serial.println("          t <cmd> <pos 2-15> <valor> (hexa, ex.: t 88 2 0 = buzina) | raw <20 bytes hexa>");
@@ -2354,6 +2531,7 @@ static void cxTarefa(void*) {
       case CX_ASSINA:  ok = rodaAssina(); break;
       case CX_CTRL:    ok = ctrlConecta(); break;
       case CX_RADAR:   ok = radarConecta(); break;
+      case CX_MOCHILA: ok = moConecta(); break;
       case CX_ESCRITA: processWrites(); syncSubscriptions(); ok = true; break;
     }
     cxOk = ok;
@@ -2371,7 +2549,7 @@ static void cxLoop() {
     cxFim = false;
     uint8_t era = cxTipo; bool ok = cxOk;
     if (millis() - cxDesde > 1000 && era != CX_ASSINA)
-      Serial.printf("[conexao] %s levou %lu ms (o loop seguiu rodando)\n", era == CX_RODA ? "roda" : era == CX_CTRL ? "controle" : era == CX_RADAR ? "radar" : "escrita",
+      Serial.printf("[conexao] %s levou %lu ms (o loop seguiu rodando)\n", era == CX_RODA ? "roda" : era == CX_CTRL ? "controle" : era == CX_RADAR ? "radar" : era == CX_MOCHILA ? "mochila" : "escrita",
                     (unsigned long)(millis() - cxDesde));
     cxTipo = CX_NADA;
     if (era == CX_RODA) {
@@ -2395,6 +2573,9 @@ static void cxLoop() {
     } else if (era == CX_RADAR) {
       radarPronto(ok);
       if (!mainRemote) needScan = true;
+    } else if (era == CX_MOCHILA) {
+      moPronto(ok);
+      if (!mainRemote) needScan = true;
     }
     return;                                                    // o proximo trabalho fica para a proxima volta
   }
@@ -2408,6 +2589,7 @@ static void cxLoop() {
   }
   if (ctrlPendente)  { ctrlPendente = false;  buscaPara(); if (!doConnect) cxComeca(CX_CTRL); return; }
   if (radarPendente) { radarPendente = false; buscaPara(); if (!doConnect) cxComeca(CX_RADAR); return; }
+  if (moPendente && mainRemote) { moPendente = false; buscaPara(); cxComeca(CX_MOCHILA); estadoMudou = true; return; }
 }
 
 // O loop() nao pode parar (luz de freio!). Se parar, o diario conta quanto. E avisa se a memoria estiver acabando.
@@ -2443,6 +2625,7 @@ void setup() {
   ctrlQ = xQueueCreate(24, sizeof(CtrlPkt));
   ctrlCarregar();
   radarCarregar();
+  moCarregar();
   if (ctrlNL) Serial.printf("Controles BLE lembrados: %d, %d comandos na tabela\n", ctrlNL, ctrlNMapa);
   server = NimBLEDevice::createServer();
   server->setCallbacks(&serverCB, false);
@@ -2475,6 +2658,7 @@ void loop() {
   somLoop();                   // (o som roda na tarefa dele; aqui so o "som buz" do Serial)
   ctrlLoop();                  // controle BLE de dedo
   radarLoop();                 // radar traseiro
+  moLoop();                    // mochila de LEDs
   radarCanal();                // veiculos do radar -> display/app
   bmsCanal();                  // % e temperatura dos packs -> app/Garmin
   ledLoop();

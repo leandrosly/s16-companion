@@ -26,7 +26,7 @@ class PainelView extends WatchUi.DataField {
     var velMax = 0.0;
 
     // ---- menu de toque (comandos para o C3) ----
-    var pagina = 0;                    // 0 = painel, 1 a 3 = paginas do menu, 9 = calibrar o toque
+    var pagina = 0;                    // 0 = painel, 1 a 4 = paginas do menu, 9 = calibrar o toque
     var gravando = 0;                  // estado do cronometro da atividade (Activity.TIMER_STATE_*)
     var menuQuando = 0;                // System.getTimer() do ultimo toque (o menu fecha sozinho em 10 s)
     var botoes = [];                   // [[x, y, w, h, id], ...] do ultimo desenho do menu
@@ -59,12 +59,16 @@ class PainelView extends WatchUi.DataField {
         B_MOTOR, B_PNEU, B_QUAL_BUZ, B_FREIO, B_CALIBRAR,
         B_VOL_MENOS, B_VOL_MAIS, B_VOL_BARRA,
         B_RODA_MENOS, B_RODA_MAIS,
-        B_BRI_MENOS, B_BRI_MAIS, B_BRI_BARRA
+        B_BRI_MENOS, B_BRI_MAIS, B_BRI_BARRA,
+        B_MO_CON, B_MO_LIGA, B_MO_DESLIGA, B_MO_EF_MENOS, B_MO_EF_MAIS, B_MO_DEMO,
+        B_MO_BRI_MENOS, B_MO_BRI_MAIS, B_MO_BRI_BARRA, B_MO_VEL_MENOS, B_MO_VEL_MAIS, B_MO_VEL_BARRA
     }
-    const B_FAROL = 30;                                 // + 0..2
+    const B_FAROL = 36;                                 // + 0..2
     const B_MODO = 40;                                  // + modo das fitas
     const B_COR = 50;                                   // + cor
     const B_OPCAO = 60;                                 // + bit das opcoes das fitas
+    const B_MO_COR = 70;                                // + cor da mochila (0..5)
+    const MO_COR_RGB = [0xFF0000, 0x00FF00, 0x0000FF, 0xFFB400, 0x00FFFF, 0xFFFFFF];
 
     function initialize() {
         DataField.initialize();
@@ -220,7 +224,7 @@ class PainelView extends WatchUi.DataField {
             return;
         }
         if (id == B_ANTES || id == B_DEPOIS) {
-            pagina = (id == B_DEPOIS) ? (pagina % 3 + 1) : ((pagina == 1) ? 3 : pagina - 1);
+            pagina = (id == B_DEPOIS) ? (pagina % 4 + 1) : ((pagina == 1) ? 4 : pagina - 1);
             return;
         }
         if (id == B_CALIBRAR) {
@@ -238,7 +242,9 @@ class PainelView extends WatchUi.DataField {
             return;
         }
         var n;
-        if (id >= B_OPCAO) {
+        if (id >= B_MO_COR || (id >= B_MO_CON && id <= B_MO_VEL_BARRA)) {
+            acaoMochila(b, id, x);
+        } else if (id >= B_OPCAO) {
             if (b.ledFlags >= 0) {
                 n = b.ledFlags ^ (1 << (id - B_OPCAO));
                 if (b.comando(11, n)) { b.ledFlags = n; b.ledMexido = menuQuando; }
@@ -297,6 +303,50 @@ class PainelView extends WatchUi.DataField {
             v = (v < 0) ? 0 : ((v > 100) ? 100 : v);
             if (b.comando(14, v)) { b.somVol = v; b.somMexido = menuQuando; }
         }
+    }
+
+    // mochila (so o C3 conecta nela): 20 conecta/solta, 21 liga, 22 cor, 23 brilho, 24 efeito, 25 veloc, 26 demo
+    function acaoMochila(b, id, x) {
+        var n;
+        var ok = false;
+        if (b.moEstado < 0) {
+            return;                                     // C3 antigo, sem a mochila
+        }
+        if (id >= B_MO_COR) {
+            n = id - B_MO_COR;
+            ok = b.comando(22, n);
+            if (ok) { b.moCor = n; b.moModo = 0; b.moLigada = true; b.moDemo = false; }
+        } else if (id == B_MO_CON) {
+            n = (b.moEstado == 0) ? 1 : 0;
+            ok = b.comando(20, n);
+            if (ok) { b.moEstado = n; }
+        } else if (id == B_MO_LIGA || id == B_MO_DESLIGA) {
+            n = (id == B_MO_LIGA) ? 1 : 0;
+            ok = b.comando(21, n);
+            if (ok) { b.moLigada = n == 1; if (n == 0) { b.moDemo = false; } }
+        } else if (id == B_MO_EF_MENOS || id == B_MO_EF_MAIS) {
+            n = b.moEfeito;
+            if (b.moModo == 1) { n += (id == B_MO_EF_MAIS) ? 1 : -1; }   // vindo da cor fixa: volta no mesmo efeito
+            n = (n < 0) ? 0 : ((n > 255) ? 255 : n);
+            ok = b.comando(24, n);
+            if (ok) { b.moEfeito = n; b.moModo = 1; b.moLigada = true; b.moDemo = false; }
+        } else if (id == B_MO_DEMO) {
+            ok = b.comando(26, b.moDemo ? 0 : 1);
+            if (ok) { b.moDemo = !b.moDemo; if (b.moDemo) { b.moModo = 1; b.moLigada = true; } }
+        } else if (id >= B_MO_VEL_MENOS) {
+            n = b.moVel;
+            n = (id == B_MO_VEL_MENOS) ? n - 5 : ((id == B_MO_VEL_MAIS) ? n + 5 : noTrilho(x, 100));
+            n = (n < 1) ? 1 : ((n > 100) ? 100 : n);
+            ok = b.comando(25, n * 255 / 100);
+            if (ok) { b.moVel = n; }
+        } else {
+            n = b.moBrilho;
+            n = (id == B_MO_BRI_MENOS) ? n - 5 : ((id == B_MO_BRI_MAIS) ? n + 5 : noTrilho(x, 100));
+            n = (n < 0) ? 0 : ((n > 100) ? 100 : n);
+            ok = b.comando(23, n * 255 / 100);
+            if (ok) { b.moBrilho = n; }
+        }
+        if (ok) { b.moMexido = menuQuando; }
     }
 
     function modoFitas(b, m) {
@@ -365,7 +415,8 @@ class PainelView extends WatchUi.DataField {
     // ================= menu =================
     function menu(dc, b, w, h) {
         var c3 = b.temCanal();
-        var titulo = (pagina == 1) ? "MENU S16   1/3" : ((pagina == 2) ? "SOM E AJUSTES   2/3" : "FITAS DA RODA   3/3");
+        var titulo = (pagina == 1) ? "MENU S16   1/4" : ((pagina == 2) ? "SOM E AJUSTES   2/4"
+            : ((pagina == 3) ? "FITAS DA RODA   3/4" : "MOCHILA   4/4"));
         dc.setColor(Graphics.COLOR_LT_GRAY, Graphics.COLOR_TRANSPARENT);
         dc.drawText(w / 2, 3, Graphics.FONT_XTINY, c3 ? titulo : "sem C3: comandos parados", Graphics.TEXT_JUSTIFY_CENTER);
         botoes = [];
@@ -413,6 +464,33 @@ class PainelView extends WatchUi.DataField {
             y += bh2;
             botao(dc, 0, y, w, bh2, B_CALIBRAR, "TOQUE", "calibrar", true, cinza);
             y += bh2;
+        } else if (pagina == 4) {
+            var e = b.moEstado;
+            var tem4 = c3 && e >= 0;
+            botao(dc, 0, y, w, 48, B_MO_CON, e == 3 ? "conectada" : (e == 2 ? "conectando" : (e == 1 ? "procurando" : (e == 0 ? "solta" : "precisa do C3 novo"))),
+                e == 0 || e < 0 ? "CONECTAR" : (e == 3 ? "DESCONECTAR" : "CANCELAR"), tem4, e == 3 ? verde : (e > 0 ? 0x505000 : cinza));
+            y += 48;
+            botao(dc, 0, y, m, 42, B_MO_LIGA, "", "LIGA", tem4, b.moLigada ? verde : cinza);
+            botao(dc, m, y, m, 42, B_MO_DESLIGA, "", "DESLIGA", tem4, b.moLigada ? cinza : 0x501010);
+            y += 42;
+            for (i = 0; i < 6; i++) {
+                corBotao(dc, (i % 3) * t, y + (i / 3) * 38, t, 38, B_MO_COR + i, MO_COR_RGB[i], tem4,
+                    b.moLigada && b.moModo == 0 && b.moCor == i);
+            }
+            y += 76;
+            deslizante(dc, tem4, y, 56, "BRILHO", b.moBrilho, 100, B_MO_BRI_MENOS, B_MO_BRI_MAIS, B_MO_BRI_BARRA);
+            y += 56;
+            maisMenos(dc, tem4, 4, y + 3, 50, 42, B_MO_EF_MENOS, false);
+            maisMenos(dc, tem4, 58, y + 3, 50, 42, B_MO_EF_MAIS, true);
+            botoes.add([0, y, 56, 48, B_MO_EF_MENOS]);
+            botoes.add([56, y, 54, 48, B_MO_EF_MAIS]);
+            dc.setColor(b.moLigada && b.moModo == 1 ? 0xFFD000 : 0x909090, Graphics.COLOR_TRANSPARENT);
+            dc.drawText(139, y + 15, Graphics.FONT_TINY, "efeito", Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER);
+            dc.drawText(139, y + 33, Graphics.FONT_MEDIUM, b.moEfeito.toString(), Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER);
+            botao(dc, 170, y, w - 170, 48, B_MO_DEMO, "", b.moDemo ? "PARAR" : "DEMO", tem4, b.moDemo ? 0x801010 : 0x502060);
+            y += 48;
+            deslizante(dc, tem4, y, 56, "VELOC", b.moVel, 100, B_MO_VEL_MENOS, B_MO_VEL_MAIS, B_MO_VEL_BARRA);
+            y += 56;
         } else {
             for (i = 0; i < 6; i++) {                   // modos
                 var md = FITA_ORDEM[i];
@@ -421,17 +499,7 @@ class PainelView extends WatchUi.DataField {
             }
             y += 96;
             for (i = 0; i < 8; i++) {                   // cores
-                var cx = (i % 4) * 60;
-                var cy = y + (i / 4) * 38;
-                botoes.add([cx, cy, 60, 38, B_COR + i]);
-                if (b.ledCor == i) {                    // escolhida: moldura branca
-                    dc.setColor(Graphics.COLOR_WHITE, Graphics.COLOR_TRANSPARENT);
-                    dc.fillRoundedRectangle(cx + 1, cy + 1, 58, 36, 8);
-                    dc.setColor(Graphics.COLOR_BLACK, Graphics.COLOR_TRANSPARENT);
-                    dc.fillRoundedRectangle(cx + 4, cy + 4, 52, 30, 6);
-                }
-                dc.setColor(c3 ? COR_RGB[i] : 0x404040, Graphics.COLOR_TRANSPARENT);
-                dc.fillRoundedRectangle(cx + 6, cy + 6, 48, 26, 5);
+                corBotao(dc, (i % 4) * 60, y + (i / 4) * 38, 60, 38, B_COR + i, COR_RGB[i], c3, b.ledCor == i);
             }
             y += 76;
             deslizante(dc, c3, y, 58, "BRILHO", b.ledBrilho, 80, B_BRI_MENOS, B_BRI_MAIS, B_BRI_BARRA);
@@ -483,6 +551,19 @@ class PainelView extends WatchUi.DataField {
             Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER);
     }
 
+    // botao de cor; a escolhida ganha moldura branca
+    function corBotao(dc, x, y, bw, bh, id, rgb, ativo, escolhida) {
+        botoes.add([x, y, bw, bh, id]);
+        if (escolhida) {
+            dc.setColor(Graphics.COLOR_WHITE, Graphics.COLOR_TRANSPARENT);
+            dc.fillRoundedRectangle(x + 1, y + 1, bw - 2, bh - 2, 8);
+            dc.setColor(Graphics.COLOR_BLACK, Graphics.COLOR_TRANSPARENT);
+            dc.fillRoundedRectangle(x + 4, y + 4, bw - 8, bh - 8, 6);
+        }
+        dc.setColor(ativo ? rgb : 0x404040, Graphics.COLOR_TRANSPARENT);
+        dc.fillRoundedRectangle(x + 6, y + 6, bw - 12, bh - 12, 5);
+    }
+
     // [-] ou [+] desenhado (fica igual em qualquer fonte)
     function maisMenos(dc, c3, x, y, bw, bh, id, mais) {
         dc.setColor(tocado(id) ? 0x0050C0 : 0x303030, Graphics.COLOR_TRANSPARENT);
@@ -529,7 +610,7 @@ class PainelView extends WatchUi.DataField {
     }
 
     // ================= barra de cima: icones, como no display =================
-    // roda | C3 | celular | gravando | controle | radar | bateria do Edge | hora
+    // roda | C3 | celular | gravando | controle | radar | mochila | bateria do Edge | hora
     // (cinza escuro = desligado / nao tem)
     function barraTopo(dc, b, w, ok, c3) {
         var off = 0x484848;
@@ -567,6 +648,15 @@ class PainelView extends WatchUi.DataField {
         dc.drawArc(120, 16, 7, Graphics.ARC_COUNTER_CLOCKWISE, 45, 135);
         dc.drawArc(120, 16, 12, Graphics.ARC_COUNTER_CLOCKWISE, 45, 135);
         dc.setPenWidth(1);
+        // mochila: 3 bolinhas. RGB conectada, amarelo piscando procurando, cinza solta
+        var mo = c3 ? b.moEstado : 0;
+        var am = (mo == 1 || mo == 2) ? (fase ? 0xFFD000 : 0x504000) : off;
+        cor(dc, mo == 3 ? 0xFF0000 : am);
+        dc.fillCircle(142, 7, 3);
+        cor(dc, mo == 3 ? 0x00E040 : am);
+        dc.fillCircle(138, 14, 3);
+        cor(dc, mo == 3 ? 0x3060FF : am);
+        dc.fillCircle(146, 14, 3);
         // bateria do Edge
         var bat = System.getSystemStats().battery.toNumber();
         cor(dc, bat > 40 ? 0x00E040 : (bat > 15 ? 0xFFD000 : 0xFF0000));

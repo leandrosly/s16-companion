@@ -1,4 +1,4 @@
-// VERSAO: v6-202612212229   (aparece no Serial ao ligar e na cortina de Ajustes)
+// VERSAO: v6-202612222253   (aparece no Serial ao ligar e na cortina de Ajustes)
 /*
   Ponte BLE KingSong KS-S16 <-> ESP32-S3 (ES3C28P 2.8") <-> Celular
   v5 "MIDIA": ate 2 apps + controle de midia (botoes de musica/volume direto no celular)
@@ -130,6 +130,12 @@ static const uint8_t C3_MARCA[4] = { 0xEE, 0x53, 0x31, 0x36 };
 enum { C3_HELLO = 1, C3_PISCA = 2, C3_LUZBASE = 3, C3_BUZEXT = 4, C3_FREIOAUTO = 5, C3_FREIOTESTE = 6, C3_TESTE433 = 7,
        C3_LED_MODO = 8, C3_LED_BRILHO = 9, C3_LED_COR = 10, C3_LED_FLAGS = 11,
        C3_SOM = 12, C3_SOM_MOTOR = 13, C3_SOM_VOL = 14, C3_SOM_BUZ = 15, C3_SOM_PNEU = 16 };
+// Mochila: comandos 20..26 do canal; estado no quadro
+//   AA 55 0A [conexao] [ligada] [modo] [R] [G] [B] [brilho] [efeito] [velocidade] [demo] ... EE 53 31 36
+//   conexao: 0 solta, 1 procurando, 2 conectando, 3 conectada | modo: 0 cor fixa, 1 efeito
+enum { C3_MO_CON = 20, C3_MO_LIGA = 21, C3_MO_COR = 22, C3_MO_BRILHO = 23, C3_MO_EF = 24, C3_MO_VEL = 25, C3_MO_DEMO = 26 };
+static volatile uint8_t c3Mo[10] = { 0 };       // estado da mochila que o C3 mandou
+static volatile bool    c3MoNovo = false;
 static volatile bool    c3Ok = false;          // o C3 respondeu (recebemos estado dele)
 static volatile uint32_t c3EstadoEm = 0;       // millis do ultimo estado
 static volatile uint8_t c3Luz = 0, c3Pisca = 0, c3Freio = 0, c3FreioAuto = 1, c3Teste = 0, c3Radio = 0;
@@ -151,7 +157,7 @@ static volatile bool    c3SomOk = false;       // ja recebemos o estado do som (
 static uint32_t c3BuzSoltaEm = 0;              // buzina tocada pela tela: hora de "soltar"
 
 // Versao deste arquivo (data e hora em que foi gerado: AAAAMMDDHHMM). Mesma da 1a linha.
-static const char* VERSAO = "v6-202612212229";
+static const char* VERSAO = "v6-202612222253";
 
 // ================= Configuracao =================
 // Estes sao os valores PADRAO. Da para mudar pelo Serial sem regravar, por exemplo:
@@ -226,6 +232,7 @@ static uint8_t dreamR = 255, dreamG = 60, dreamB = 0;
 static uint8_t dreamBrilho = 255;
 static uint8_t dreamEf = 0, dreamVel = 0x40;
 static bool    dreamDemo = false;
+static uint32_t dreamMexido = 0;           // com o C3: hora do ultimo toque (o estado antigo dele nao desfaz a tela)
 static bool    dreamAplicarPend = false;   // aplicar o estado assim que (re)conectar
 
 // 433 MHz (piscas): constantes/estado aqui no topo porque o console usa.
@@ -840,6 +847,9 @@ static void remoteNotifyCB(NimBLERemoteCharacteristic* rc, uint8_t* data, size_t
     } else if (data[2] == 0x04) {
       c3Ctrl = data[3]; c3CtrlBat = data[4]; c3Radar = data[5]; c3RadarBat = data[7];
       if (data[8] >= 1 && data[8] <= 3) farolModo = data[8] - 1;   // farol pedido por qualquer lado (C3 novo; 0 = nao sabe)
+    } else if (data[2] == 0x0A) {                 // mochila (o C3 e quem conecta nela)
+      for (int i = 0; i < 10; i++) c3Mo[i] = data[3 + i];
+      c3MoNovo = true;
     } else if (data[2] == 0x07) {
       uint8_t n = data[3], m = n > 6 ? 6 : n;
       for (int i = 0; i < m; i++) { radarD[i] = data[4 + i * 2]; radarV[i] = data[5 + i * 2]; }
@@ -2448,13 +2458,13 @@ static void tocarDream(int x, int y) {
   }
   if (y >= DVEL_Y && y < DVEL_Y + DBAR_H && x >= DTR_X1 - 8) {
     dreamVel = constrain((x - DTR_X1) * 255 / (DTR_X2 - DTR_X1), 1, 255);
-    if (dreamModo == 1) dreamEnviarEfeito();
+    dreamMandaVel();
     return;
   }
   if (y >= DEF_Y && y < DEF_Y + DBAR_H) {
     if (x >= 6 && x < 46) dreamSetEfeito(dreamEf == 0 ? 0 : dreamEf - 1);
     else if (x >= 50 && x < 90) dreamSetEfeito(dreamEf + 1);
-    else if (x >= 180) dreamDemo = !dreamDemo;
+    else if (x >= 180) dreamTrocaDemo();
     return;
   }
 }
@@ -2474,7 +2484,7 @@ static void dreamArrastaSlider(int which, int x) {
   static uint32_t ult = 0;
   if (millis() - ult < 80) return;
   ult = millis();
-  if (which == 1) dreamReaplicar(); else if (dreamModo == 1) dreamEnviarEfeito();
+  if (which == 1) dreamReaplicar(); else dreamMandaVel();
 }
 
 
@@ -2892,7 +2902,7 @@ static void handleTouch() {
   dedo = false;                                   // o dedo acabou de soltar
   if (acordouComToque) { acordouComToque = false; arrastaSlider = 0; arrastaMpu = -1; return; }
   if (arrastaSlider) {                                 // era arrasto de slider: manda o valor final e sai
-    if (arrastaSlider == 1) dreamReaplicar(); else if (dreamModo == 1) dreamEnviarEfeito();
+    if (arrastaSlider == 1) dreamReaplicar(); else dreamMandaVel();
     arrastaSlider = 0; return;                         // nem swipe nem toque
   }
   if (arrastaMpu >= 0) { mpuCfgSalvar(); arrastaMpu = -1; return; }   // salva ao soltar
@@ -2973,12 +2983,34 @@ static void dreamAplicar() {
   else dreamEnviarEfeito();
 }
 // --- API de alto nivel (mexem no estado local E mandam, se conectado) ---
-static void dreamSetLiga(bool on) { dreamLigado = on; if (!on) dreamDemo = false; dreamEnviarLiga(on); if (on) dreamAplicar(); }
+// Com o C3 (PONTE_C3) quem conecta na mochila e ele: aqui so muda a tela e manda o comando.
+static void dreamPeloC3(uint8_t cmd, uint8_t arg) { dreamMexido = millis(); c3Enviar(cmd, arg); }
+static void dreamTrocaDemo() {
+  dreamDemo = !dreamDemo;
+  if (PONTE_C3) { if (dreamDemo) { dreamModo = 1; dreamLigado = true; } dreamPeloC3(C3_MO_DEMO, dreamDemo ? 1 : 0); }
+}
+static void dreamMandaVel() {
+  if (PONTE_C3) dreamPeloC3(C3_MO_VEL, dreamVel);
+  else if (dreamModo == 1) dreamEnviarEfeito();
+}
+static void dreamSetLiga(bool on) {
+  if (PONTE_C3) { dreamLigado = on; if (!on) dreamDemo = false; dreamPeloC3(C3_MO_LIGA, on ? 1 : 0); return; }
+  dreamLigado = on; if (!on) dreamDemo = false; dreamEnviarLiga(on); if (on) dreamAplicar();
+}
 static void dreamSetCor(uint8_t r, uint8_t g, uint8_t b) {
   dreamModo = 0; dreamR = r; dreamG = g; dreamB = b; dreamLigado = true;
+  if (PONTE_C3) {                                 // o C3 conhece as 6 cores da tela
+    dreamDemo = false;
+    for (int i = 0; i < 6; i++)
+      if (r == DREAM_RGB[i][0] && g == DREAM_RGB[i][1] && b == DREAM_RGB[i][2]) { dreamPeloC3(C3_MO_COR, i); return; }
+    Serial.println("[dream] com o C3, so as 6 cores da tela"); return;
+  }
   dreamEnviarLiga(true); dreamEnviarCor(r, g, b);
 }
-static void dreamSetEfeito(uint8_t ef) { dreamModo = 1; dreamEf = ef; dreamLigado = true; dreamEnviarLiga(true); dreamEnviarEfeito(); }
+static void dreamSetEfeito(uint8_t ef) {
+  dreamModo = 1; dreamEf = ef; dreamLigado = true;
+  if (PONTE_C3) { dreamDemo = false; dreamPeloC3(C3_MO_EF, ef); return; }
+  dreamEnviarLiga(true); dreamEnviarEfeito(); }
 
 // --- Conexao ASSINCRONA (nao bloqueia a ponte) ---
 // So precisamos saber quando a mochila CAI (a conexao em si e feita, bloqueante,
@@ -2992,13 +3024,15 @@ class DreamCB : public NimBLEClientCallbacks {
 
 // Liga/desliga o "manter conectado" e SALVA (botao da tela e 'dream on/off').
 static void dreamSetAuto(bool on) {
+  if (PONTE_C3) { dreamQuer = on; dreamPeloC3(C3_MO_CON, on ? 1 : 0); return; }   // vale so para agora: nao fica salvo
   DREAM_AUTO = on; dreamQuer = on;
   prefs.begin("s16cfg", false); prefs.putBool("DREAM_AUTO", on); prefs.end();
   if (!on) { if (dreamCli && dreamCli->isConnected()) dreamCli->disconnect(); dreamConectado = false; }
   else { dreamProxTentativa = 0; dreamFalhas = 0; }
   Serial.printf("[dream] manter conectado: %s\n", on ? "SIM" : "NAO");
 }
-static void dreamReaplicar() {   // re-manda o modo atual (apos mexer brilho/cor/vel)
+static void dreamReaplicar() {   // re-manda o modo atual (apos mexer brilho/cor)
+  if (PONTE_C3) { dreamPeloC3(C3_MO_BRILHO, dreamBrilho); return; }
   if (!dreamLigado) return;
   if (dreamModo == 0) dreamEnviarCor(dreamR, dreamG, dreamB); else dreamEnviarEfeito();
 }
@@ -3034,6 +3068,16 @@ static void dreamSalvarSeMudou(bool agora) {     // agora = true: grava ja (ante
 }
 
 static void dreamLoop() {
+  if (PONTE_C3) {                                 // a tela espelha o que o C3 esta fazendo
+    if (!c3Ok) { dreamConectado = dreamConectando = false; return; }
+    if (c3MoNovo && millis() - dreamMexido > 1200) {
+      c3MoNovo = false;
+      dreamConectado = c3Mo[0] == 3; dreamConectando = c3Mo[0] == 2; dreamQuer = c3Mo[0] != 0;
+      dreamLigado = c3Mo[1]; dreamModo = c3Mo[2]; dreamR = c3Mo[3]; dreamG = c3Mo[4]; dreamB = c3Mo[5];
+      dreamBrilho = c3Mo[6]; dreamEf = c3Mo[7]; dreamVel = c3Mo[8]; dreamDemo = c3Mo[9];
+    }
+    return;
+  }
   dreamSalvarSeMudou(false);
   // aplica o estado desejado uma vez, ja no contexto do loop (nao no callback do NimBLE)
   if (dreamConectado && dreamAplicarPend) { dreamAplicarPend = false; dreamAplicar(); }
@@ -3206,7 +3250,7 @@ static void piscaToggle(int lado) {         // 1 esquerda, 2 direita
 // dreamAplicar devolve exatamente o que estava).
 static void freioAplicar(bool on) {
   luzAplicarAtual();
-  if (!dreamConectado) return;
+  if (PONTE_C3 || !dreamConectado) return;       // com o C3, ele mesmo deixa a mochila vermelha
   if (on) {
     dreamEnviarLiga(true);
     uint8_t c[7] = { 0x56, 0xFF, 0x00, 0x00, 0x00, 0xF0, 0xAA };   // vermelho puro, brilho maximo
@@ -3232,7 +3276,7 @@ static void c3Loop() {
   piscaAtivo = c3Pisca;
   FREIO_AUTO = c3FreioAuto != 0;
   tx433Teste = c3Teste != 0;
-  if ((bool)c3Freio != freioAtivo) {             // freio decidido no C3; a mochila continua aqui
+  if ((bool)c3Freio != freioAtivo) {             // freio decidido no C3 (que tambem cuida da mochila)
     freioAtivo = c3Freio;
     Serial.printf("[freio] %s (pelo C3)\n", freioAtivo ? "ACENDE" : "apaga");
     freioAplicar(freioAtivo);
@@ -3713,8 +3757,8 @@ static void dormir(const char* motivo, bool podeMexer) {
   stopRideLog();
   writeEvents();                                    // grava os eventos pendentes no cartao
   // Dormir apaga tudo; acordar devolve tudo como estava (piscas no tx433Setup, mochila ao reconectar)
-  dreamSalvarSeMudou(true);                         // guarda o estado da mochila antes
-  if (dreamConectado && dreamLigado) dreamEnviarLiga(false);   // apaga a mochila (sem mexer no estado salvo)
+  if (!PONTE_C3) dreamSalvarSeMudou(true);          // guarda o estado da mochila antes
+  if (!PONTE_C3 && dreamConectado && dreamLigado) dreamEnviarLiga(false);   // apaga a mochila (sem mexer no estado salvo)
   if (tx433Ok && (piscaAtivo || luzBase != LUZ_OFF)) {   // apaga as lanternas (as outras pilhas agradecem)
     while (millis() < tx433LivreEm) delay(10);
     tx433Enviar(CMD_LUZ_OFF); tx433Loop();
@@ -3837,14 +3881,14 @@ void setup() {
                                    : "energia/reset");
   }
   carregarConfig();
-  dreamCarregar();             // estado das luzes da mochila (volta como estava ao reconectar)
+  if (!PONTE_C3) dreamCarregar();   // estado das luzes da mochila (volta como estava ao reconectar)
   tft.init();
   tft.setRotation(TELA_GIRADA ? 2 : 0);   // retrato 240x320; 2 = girada 180 (TELA_GIRADA). O touch gira junto (LovyanGFX)
   tft.setBrightness(200);
   mpuSetup();                  // depois do tft.init(): a porta I2C 0 ja esta aberta
   somSetup();                  // codec ES8311 (I2C) + I2S + tarefa de som
   tx433Setup();                // transmissor 433 MHz (RMT no IO21)
-  dreamQuer = DREAM_AUTO;      // manter a mochila conectada automaticamente
+  dreamQuer = !PONTE_C3 && DREAM_AUTO;   // manter a mochila conectada automaticamente
   spr.setPsram(true);
   spr.setColorDepth(16);
   if (!spr.createSprite(240, 320)) Serial.println("ERRO: sem memoria para o sprite (PSRAM ligada?)");
