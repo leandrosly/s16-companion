@@ -1,6 +1,6 @@
 // =====================================================================
 // S16 Companion - PAINEL do monociclo no Edge Explore 2 (data field do Connect IQ)
-// versao: garmin-painel-202612222334
+// versao: garmin-painel-202612222335
 //
 // Conecta no C3 (a ponte BLE da roda) pela copia do servico FFE0, assina a FFE1 e:
 //   - mostra um painel de tela cheia: velocidade, barra do PWM com pico, bateria, corrente, temperaturas, trip,
@@ -30,7 +30,7 @@ import Toybox.Application;
 import Toybox.Lang;
 import Toybox.WatchUi;
 
-const VERSAO = "garmin-painel-202612222334";
+const VERSAO = "garmin-painel-202612222335";
 
 class S16PainelApp extends Application.AppBase {
     var ble = null;
