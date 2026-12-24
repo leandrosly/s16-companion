@@ -416,7 +416,7 @@ class PainelView extends WatchUi.DataField {
     function menu(dc, b, w, h) {
         var c3 = b.temCanal();
         var titulo = (pagina == 1) ? "MENU S16   1/4" : ((pagina == 2) ? "SOM E AJUSTES   2/4"
-            : ((pagina == 3) ? "FITAS DA RODA   3/4" : "MOCHILA   4/4"));
+            : ((pagina == 3) ? "MOCHILA   3/4" : "FITAS DA RODA   4/4"));
         dc.setColor(Graphics.COLOR_LT_GRAY, Graphics.COLOR_TRANSPARENT);
         dc.drawText(w / 2, 3, Graphics.FONT_XTINY, c3 ? titulo : "sem C3: comandos parados", Graphics.TEXT_JUSTIFY_CENTER);
         botoes = [];
@@ -464,7 +464,7 @@ class PainelView extends WatchUi.DataField {
             y += bh2;
             botao(dc, 0, y, w, bh2, B_CALIBRAR, "TOQUE", "calibrar", true, cinza);
             y += bh2;
-        } else if (pagina == 4) {
+        } else if (pagina == 3) {
             var e = b.moEstado;
             var tem4 = c3 && e >= 0;
             botao(dc, 0, y, w, 48, B_MO_CON, e == 3 ? "conectada" : (e == 2 ? "conectando" : (e == 1 ? "procurando" : (e == 0 ? "solta" : "precisa do C3 novo"))),
