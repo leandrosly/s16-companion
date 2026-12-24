@@ -30,7 +30,7 @@ import Toybox.Application;
 import Toybox.Lang;
 import Toybox.WatchUi;
 
-const VERSAO = "garmin-painel-202612222333";
+const VERSAO = "garmin-painel-202612222334";
 
 class S16PainelApp extends Application.AppBase {
     var ble = null;
