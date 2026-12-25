@@ -10,6 +10,7 @@ package systems.leandro.s16
 //   C3 -> app:  AA 55 02 [luz] [pisca] [freio] [freioAuto] [teste433] [botao] [seq]
 //               [radioOk] [apps] [ledModo] [ledBrilho] [ledCor] [ledFlags] EE 53 31 36
 //               AA 55 03 ... estado do som;  AA 55 04 [ctrl] [bateria] [radar] [controles] ... controle BLE
+//               AA 55 0B [bpm] ... batimentos que o painel do Garmin mandou (0 = sem sensor)
 //   terminal:   app -> C3  AA 55 05 [n] [ate 12 bytes de texto] ... EE 53 31 36   (n = FF: fecha)
 //               C3 -> app  AA 55 06 [n] [ate 12 bytes de texto] ... EE 53 31 36   (o Serial do C3)
 //
@@ -110,6 +111,12 @@ data class DadosRoda(
     val bateriaPeloBms: Boolean get() = soc >= 0
 }
 
+/** Batimentos do sensor pareado no Garmin, repassados pelo C3 (quadro AA 55 0B). */
+data class Batimentos(val bpm: Int = 0, val quando: Long = 0) {
+    /** bpm se a leitura e recente (o Garmin repete a cada 3 s); null = sem sensor ou parou de chegar */
+    fun agora(ms: Long): Int? = if (bpm > 0 && ms - quando < 10_000) bpm else null
+}
+
 enum class Conexao { DESCONECTADO, PROCURANDO, CONECTANDO, CONECTADO, DEMO }   // DEMO = sem C3, so para ver as telas
 
 data class Achado(val nome: String, val mac: String, val rssi: Int)
@@ -173,6 +180,8 @@ class C3Link private constructor(private val ctx: Context) {
     val estado = MutableStateFlow(EstadoC3())
     val som = MutableStateFlow(SomC3())
     val controle = MutableStateFlow(ControleC3())
+    /** batimentos do sensor pareado no Garmin (o painel manda ao C3, que repassa) */
+    val batimentos = MutableStateFlow(Batimentos())
     /** veiculos atras (mais perto primeiro) e quando chegou o ultimo quadro do radar */
     val radar = MutableStateFlow<List<VeiculoRadar>>(emptyList())
     val radarTotal = MutableStateFlow(0)
@@ -455,6 +464,10 @@ class C3Link private constructor(private val ctx: Context) {
         if (v[2] == 0x04.toByte()) {                             // controle BLE de dedo
             controle.value = ControleC3(true, u(3), if (u(4) == 255) -1 else u(4), u(5), u(6), if (u(7) == 255) -1 else u(7),
                 if (u(8) in 1..3) u(8) - 1 else -1)
+            return
+        }
+        if (v[2] == 0x0B.toByte()) {                             // batimentos do Garmin
+            batimentos.value = Batimentos(u(3), System.currentTimeMillis())
             return
         }
         if (v[2] == 0x06.toByte()) {                             // texto do terminal

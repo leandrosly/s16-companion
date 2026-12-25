@@ -17,12 +17,19 @@ package systems.leandro.s16
 // Enquanto grava, os arquivos ficam na pasta do app; ao fechar vao para Downloads/S16/Passeios.
 // Se o app morrer no meio, o que ficou e levado para la na proxima vez que o servico subir.
 //
+// Economia de energia: com ela ligada o Android costuma cortar o GPS quando a tela apaga. Se estiver ligada ao
+// comecar (ou for ligada no meio), o app mostra uma notificacao com som; tocar nela abre a tela para desligar.
+//
 // Tudo de arquivo e GPS roda numa thread propria ("passeio"); quem chama de fora so faz post.
 
 import android.Manifest
 import android.annotation.SuppressLint
+import android.app.NotificationChannel
+import android.app.NotificationManager
+import android.app.PendingIntent
 import android.content.ContentValues
 import android.content.Context
+import android.content.Intent
 import android.content.pm.PackageManager
 import android.location.Location
 import android.location.LocationListener
@@ -32,8 +39,11 @@ import android.os.Bundle
 import android.os.Environment
 import android.os.Handler
 import android.os.HandlerThread
+import android.os.PowerManager
 import android.provider.MediaStore
+import android.provider.Settings
 import android.util.Log
+import androidx.core.app.NotificationCompat
 import androidx.core.content.ContextCompat
 import kotlinx.coroutines.flow.MutableStateFlow
 import java.io.BufferedWriter
@@ -50,6 +60,7 @@ data class EstadoPasseio(
     val linhas: Int = 0,
     val km: Float = 0f,
     val gps: Boolean = false,          // GPS com posicao recente
+    val economia: Boolean = false,     // gravando com a economia de energia do celular ligada
     val semDadosDesde: Long = 0,       // >0: gravando, mas a roda nao manda dados desde esta hora (pausa)
 )
 
@@ -63,6 +74,9 @@ object Passeio {
     private const val REARMA_APOS = 120_000L          // depois de "Parar": so volta a gravar sozinho quando a roda
                                                       // ficar 2 min sem dados (desligou) e voltar
     private const val R_BATERIA = 0.09f               // ohm, para a "battery_corrected_voltage" (igual ao EUC World)
+
+    private const val CANAL_AVISOS = "avisos"
+    private const val ID_ECONOMIA = 17                // (16 e a notificacao fixa do ConexaoService)
 
     val estado = MutableStateFlow(EstadoPasseio())
     /** Pedido manual de gravar (com o automatico desligado): abre o passeio quando a roda mandar dados. */
@@ -100,6 +114,8 @@ object Passeio {
     private var piscaAnt = 0
     private var freioAnt = false
     private var c3Ant = false
+    private var economiaVista = 0L                    // hora da ultima conferida na economia de energia
+    private var eventoEconomia: String? = null        // vai na proxima linha do CSV
     private var idsAnt = emptyMap<Int, VeiculoRadar>()
 
     // ---- GPS ----
@@ -201,6 +217,7 @@ object Passeio {
             return
         }
         l.terminalGravar(prefs.getBoolean(PREF_TERMINAL, true))
+        conferirEconomia(c, agora)
         if (!fresco) {
             val st = estado.value
             if (st.semDadosDesde == 0L && agora - ultimoDado > 3_000) estado.value = st.copy(semDadosDesde = ultimoDado)
@@ -210,6 +227,49 @@ object Passeio {
         if (estado.value.semDadosDesde != 0L) estado.value = estado.value.copy(semDadosDesde = 0)
         ultimoDado = agora
         escreverLinha(agora, r, l)
+    }
+
+    // ================= economia de energia =================
+
+    /** A cada 2 s, gravando: avisa quando a economia de energia esta ligada (uma vez por vez que ela liga). */
+    private fun conferirEconomia(c: Context, agora: Long) {
+        if (agora - economiaVista < 2_000) return
+        economiaVista = agora
+        val ligada = c.getSystemService(PowerManager::class.java)?.isPowerSaveMode == true
+        if (ligada == estado.value.economia) return
+        estado.value = estado.value.copy(economia = ligada)
+        eventoEconomia = if (ligada) "economia de energia=on" else "economia de energia=off"
+        if (ligada) avisarEconomia(c) else tirarAviso(c)
+    }
+
+    @SuppressLint("MissingPermission")                // sem a permissao de notificacao o Android so ignora
+    private fun avisarEconomia(c: Context) {
+        try {
+            val nm = c.getSystemService(NotificationManager::class.java) ?: return
+            nm.createNotificationChannel(
+                NotificationChannel(CANAL_AVISOS, "Avisos do passeio", NotificationManager.IMPORTANCE_HIGH).apply {
+                    description = "Economia de energia ligada durante a gravação"
+                    enableVibration(true)
+                })
+            var tela = Intent(Settings.ACTION_BATTERY_SAVER_SETTINGS)
+            if (tela.resolveActivity(c.packageManager) == null) tela = Intent(Settings.ACTION_SETTINGS)
+            tela.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+            val abrir = PendingIntent.getActivity(c, ID_ECONOMIA, tela,
+                PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
+            nm.notify(ID_ECONOMIA, NotificationCompat.Builder(c, CANAL_AVISOS)
+                .setSmallIcon(R.drawable.ic_notificacao)
+                .setContentTitle("Economia de energia ligada")
+                .setContentText("O GPS do passeio pode falhar. Toque para desligar.")
+                .setContentIntent(abrir)
+                .setCategory(NotificationCompat.CATEGORY_REMINDER)
+                .setPriority(NotificationCompat.PRIORITY_HIGH)
+                .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
+                .build())
+        } catch (e: Exception) { Log.w(TAG, "aviso da economia: $e") }
+    }
+
+    private fun tirarAviso(c: Context) {
+        try { c.getSystemService(NotificationManager::class.java)?.cancel(ID_ECONOMIA) } catch (_: Exception) {}
     }
 
     // ================= abrir / fechar =================
@@ -236,6 +296,7 @@ object Passeio {
         loc = null; locAnt = null; gps0 = 0; gpsAndando = 0.0; gpsDistKm = 0.0; gpsMax = 0f
         piscaAnt = 0; freioAnt = false; c3Ant = false; idsAnt = emptyMap()
         extras.clear(); nomeAnotado = false
+        economiaVista = 0; eventoEconomia = null
         extras += "app=S16 Companion"
         extras += "euc.make=King Song"
         extras += "euc.type=KINGSONG"
@@ -251,6 +312,7 @@ object Passeio {
         try { txt?.flush(); txt?.close() } catch (_: Exception) {}
         csv = null; txt = null
         desligarGps()
+        ctx?.let { tirarAviso(it) }
         link?.terminalGravar(false)
         val linhas = estado.value.linhas
         listOfNotNull(arqCsv, arqTxt).forEach { f ->
@@ -364,6 +426,7 @@ object Passeio {
         val c3 = e.recebido && agora - e.quando < 5_000
         val evs = mutableListOf<String>()
         if (dtReal > 3.0) evs += "roda voltou (%d min sem dados)".format(Math.round(dtReal / 60))
+        eventoEconomia?.let { evs += it; eventoEconomia = null }
         if (c3 != c3Ant) evs += if (c3) "c3=ok" else "c3=sem resposta"
         if (c3 && e.pisca != piscaAnt) evs += "pisca=" + when (e.pisca) { 1 -> "esquerda"; 2 -> "direita"; else -> "off" }
         if (c3 && e.freio != freioAnt) evs += if (e.freio) "freio=on" else "freio=off"
@@ -418,7 +481,7 @@ object Passeio {
             c(if (g.hasBearing()) Math.round(g.bearing) else null)     // gps_bearing
             c(if (g.hasAccuracy()) Math.round(g.accuracy) else null)   // gps_acc
         } else repeat(13) { c(null) }
-        c(null)                                                        // hr
+        c(l.batimentos.value.agora(agora))                             // hr (sensor do Garmin, pelo C3)
         c(extras.removeFirstOrNull())                                  // extra (uma informacao por linha, como o EUC World)
         // ---- nossas ----
         c(if (r.pwm >= 0) r.pwm else null)                             // PWM

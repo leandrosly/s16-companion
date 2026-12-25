@@ -1,4 +1,4 @@
-// VERSAO: c3v2-202612222253
+// VERSAO: c3v2-202612241938
 /*
   =====================================================================
    PONTE C3 v2 - S16 Companion: ponte BLE + radio 433 + luz de freio + fitas + SOM
@@ -33,6 +33,9 @@
     (C3_MO_* 20..26) e leem o estado no quadro AA 55 0A. So conecta quando mandam ("conectar"); procura por
     ate 2 min e desiste. Ao ligar o C3 ela comeca solta. No freio fica vermelha no brilho maximo e depois volta
     como estava. Ocupa uma vaga de app (com ela, ate 3 apps). Serial: mochila
+
+  BATIMENTOS (24/12/2026): o painel do Garmin manda os batimentos do sensor pareado nele (comando 30) e o C3
+    repassa aos apps no quadro AA 55 0B [bpm] (o app grava na coluna "hr" do passeio). Aparece no 'status'.
 
   QUEM CONECTA (22/12/2026): conectar na roda, no controle ou no radar pode levar varios segundos, entao
     isso acontece na tarefa "conexao" (uma coisa por vez), e NUNCA no loop(). O loop() cuida da luz de
@@ -197,7 +200,7 @@ struct Ev {
   }
 };
 
-static const char* VERSAO = "c3v2-202612222253";
+static const char* VERSAO = "c3v2-202612241938";
 
 // ================= Configuracao (muda pelo Serial: "NOME = valor"; salva na flash) =================
 static String NAME_FILTER = "KS";
@@ -322,6 +325,14 @@ enum { C3_HELLO = 1, C3_PISCA = 2, C3_LUZBASE = 3, C3_BUZEXT = 4, C3_FREIOAUTO =
 //   AA 55 0A [conexao] [ligada] [modo] [R] [G] [B] [brilho] [efeito] [velocidade] [demo] ... EE 53 31 36
 //   conexao: 0 solta, 1 procurando, 2 conectando, 3 conectada | modo: 0 cor fixa, 1 efeito
 enum { C3_MO_CON = 20, C3_MO_LIGA = 21, C3_MO_COR = 22, C3_MO_BRILHO = 23, C3_MO_EF = 24, C3_MO_VEL = 25, C3_MO_DEMO = 26 };
+// Batimentos: o painel do Garmin manda o comando 30 [bpm] (0 = sem sensor) ~1x por segundo, so quando muda ou a
+// cada 3 s. Nao passa pela canalQ: ali cada comando escreve no terminal e reenvia os 4 quadros de estado.
+//   C3 -> apps: AA 55 0B [bpm] ... EE 53 31 36
+enum { C3_HR = 30 };
+static volatile uint8_t  hrBpm = 0;
+static volatile uint32_t hrQuando = 0;           // millis() do ultimo recebido (0 = nunca)
+static volatile uint16_t hrDe = BLE_HS_CONN_HANDLE_NONE;   // quem mandou (nao recebe de volta)
+static volatile bool     hrNovo = false;
 static volatile uint16_t displayHandle = BLE_HS_CONN_HANDLE_NONE;   // conexao do display (quem mandou o "oi")
 // Quem recebe o estado: toda conexao que ja mandou algum comando do canal (display, app Android...).
 // Obs.: no celular, o app e o EUC World dividem a MESMA conexao BLE; o EUC World tambem recebe estes
@@ -510,6 +521,10 @@ class LocalChrCB : public NimBLECharacteristicCallbacks {
         if (canalAdd(h)) {
           Serial.printf("[canal] %s entrou no canal (handle %u)\n", h == displayHandle ? "display" : "app", h);
           estadoMudou = true;                    // ja manda o estado pra quem chegou
+        }
+        if (v.data()[3] == C3_HR) {              // batimentos do Garmin: so guarda; o loop repassa (hrCanal)
+          hrBpm = v.data()[4]; hrDe = h; hrQuando = millis(); hrNovo = true;
+          return;
         }
         CanalCmd cc = { v.data()[3], v.data()[4] };
         if (cc.cmd == C3_SOM_BUZ) buzHandle = (cc.arg & 0x80) ? h : BLE_HS_CONN_HANDLE_NONE;
@@ -2418,6 +2433,8 @@ static void handleSerialConsole() {
                     (unsigned long)ESP.getFreeHeap(), (unsigned long)ESP.getMinFreeHeap(),
                     (unsigned)uxTaskGetStackHighWaterMark(nullptr), bleTask ? (unsigned)uxTaskGetStackHighWaterMark(bleTask) : 0,
                     cxTask ? (unsigned)uxTaskGetStackHighWaterMark(cxTask) : 0, cxOcupada() ? "trabalhando" : "livre");
+      if (hrQuando && millis() - hrQuando < 10000 && hrBpm) Serial.printf("batimentos (do Garmin): %u bpm\n", hrBpm);
+      else Serial.println("batimentos (do Garmin): nao chegam");
       continue;
     }
     char* save;
@@ -2487,6 +2504,22 @@ static void bmsCanal() {
   for (int i = 0; i < MAX_CANAL; i++) {
     uint16_t h = canalHandles[i];
     if (h == BLE_HS_CONN_HANDLE_NONE || h == displayHandle) continue;
+    lc->notify(p, sizeof(p), h);
+  }
+}
+
+// batimentos do Garmin -> apps (menos o display e quem mandou)
+static void hrCanal() {
+  if (!hrNovo) return;
+  hrNovo = false;
+  NimBLECharacteristic* lc = nullptr;
+  for (auto& mp : maps) if (mp.isMain) lc = mp.local;
+  if (!lc) return;
+  uint8_t p[20] = {0xAA, 0x55, 0x0B, hrBpm};
+  memcpy(p + 16, C3_MARCA, 4);
+  for (int i = 0; i < MAX_CANAL; i++) {
+    uint16_t h = canalHandles[i];
+    if (h == BLE_HS_CONN_HANDLE_NONE || h == displayHandle || h == hrDe) continue;
     lc->notify(p, sizeof(p), h);
   }
 }
@@ -2660,6 +2693,7 @@ void loop() {
   radarLoop();                 // radar traseiro
   moLoop();                    // mochila de LEDs
   radarCanal();                // veiculos do radar -> display/app
+  hrCanal();                   // batimentos do Garmin -> app
   bmsCanal();                  // % e temperatura dos packs -> app/Garmin
   ledLoop();
   delay(1);

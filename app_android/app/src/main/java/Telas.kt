@@ -250,8 +250,8 @@ private fun BarraTopo(link: C3Link, macSalvo: String?, salvarMac: (String) -> Un
                 Text(estado, fontSize = 13.sp, color = corEstado, maxLines = 1, modifier = Modifier.weight(1f, fill = false))
                 if (passeio.gravando) {
                     val pausa = passeio.semDadosDesde > 0
-                    Text(if (pausa) "  ● gravação em pausa" else "  ● gravando", fontSize = 13.sp,
-                        color = if (pausa) Laranja else Vermelho, maxLines = 1)
+                    Text(if (pausa) "  ● gravação em pausa" else if (passeio.economia) "  ● gravando · economia ligada" else "  ● gravando",
+                        fontSize = 13.sp, color = if (pausa || passeio.economia) Laranja else Vermelho, maxLines = 1)
                 }
             }
         }
@@ -1132,6 +1132,8 @@ private fun JanelaPasseios(fechar: () -> Unit) {
                         Text(p.nome, color = Texto, fontFamily = FontFamily.Monospace, fontSize = 12.sp)
                         Text("%d:%02d:%02d · %.2f km · %d linhas · %s".format(
                             s / 3600, s / 60 % 60, s % 60, p.km, p.linhas, if (p.gps) "GPS ok" else "sem GPS"), color = Texto)
+                        if (p.economia) Text("Economia de energia ligada: o GPS pode falhar com a tela apagada.",
+                            color = Laranja, fontSize = 13.sp)
                         if (p.semDadosDesde > 0) {
                             val m = (agora - p.semDadosDesde) / 60_000
                             Text("Pausado: sem dados da roda há $m min. Continua neste arquivo quando ela voltar.",

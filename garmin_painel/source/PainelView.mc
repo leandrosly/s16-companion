@@ -101,6 +101,8 @@ class PainelView extends WatchUi.DataField {
         if (b == null) {
             return null;
         }
+        var bpm = (info != null) ? info.currentHeartRate : null;
+        b.hr = (bpm != null && bpm > 0 && bpm < 255) ? bpm : 0;
         b.tick();
         if (info != null && info.timerState != null) {
             gravando = info.timerState;
@@ -745,7 +747,7 @@ class PainelView extends WatchUi.DataField {
             dc.fillRectangle(6, by + bh + 5, w - 12, 7);
         }
 
-        // ---- grade: bateria | corrente,  placa | motor | bateria (temperaturas),  trip | max ----
+        // ---- grade: bateria | corrente,  placa | motor | bateria (temperaturas),  trip | batimentos | max ----
         var y0 = by + bh + 17;
         var lh = (h - y0 - 1) / 3;
         var cw = w / 2;
@@ -761,8 +763,15 @@ class PainelView extends WatchUi.DataField {
             corTemp(b.tempMotor, 80, 100));
         caixa(dc, 2 * c3, y0 + lh, c3, lh, "BATERIA", (ok && b.tempBat > -100) ? (b.tempBat + "°") : "--", "",
             corTemp(b.tempBat, 45, 55));
-        caixa(dc, 0,  y0 + 2 * lh, cw, lh, "TRIP",     b.tripKm.format("%.2f"), "km", branco);
-        caixa(dc, cw, y0 + 2 * lh, cw, lh, "MAX",      b.maxRoda.format("%.1f"), "km/h", branco);
+        var y2 = y0 + 2 * lh;
+        caixa(dc, 0,      y2, c3, lh, "TRIP", b.tripKm.format(b.tripKm < 10 ? "%.2f" : "%.1f"), "km", branco);
+        caixa(dc, c3,     y2, c3, lh, "",     b.hr > 0 ? b.hr.toString() : "--", "bpm", branco);
+        caixa(dc, 2 * c3, y2, c3, lh, "MAX",  b.maxRoda.format("%.1f"), "km/h", branco);
+        // coracao no lugar do rotulo (cinza sem sensor)
+        cor(dc, b.hr > 0 ? 0xFF2020 : 0x484848);
+        dc.fillCircle(c3 + 12, y2 + 10, 3);
+        dc.fillCircle(c3 + 18, y2 + 10, 3);
+        dc.fillPolygon([[c3 + 9, y2 + 11], [c3 + 21, y2 + 11], [c3 + 15, y2 + 18]]);
     }
 
     // seta do pisca encostada em xp (ponta), lado 1 = esquerda, 2 = direita

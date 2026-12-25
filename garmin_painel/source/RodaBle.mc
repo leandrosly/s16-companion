@@ -71,6 +71,11 @@ class RodaBle extends BluetoothLowEnergy.BleDelegate {
     var somPneu = -1;                  // pneu cantando: 1 sim, 0 nao
     var somMexido = 0;                 // hora do ultimo comando de som (o estado antigo nao desfaz a tela)
 
+    // batimentos do sensor pareado no Edge (0 = sem leitura); vao para o C3, que repassa ao app
+    var hr = 0;
+    var hrMandado = -1;
+    var hrQuando = 0;
+
     // pico do PWM, como no display: segura 5 s e desce 4 pontos por segundo
     var picoV = 0;
     var picoT = 0;
@@ -172,6 +177,21 @@ class RodaBle extends BluetoothLowEnergy.BleDelegate {
             }
         } else if (!temCanal() && agora - helloUltimo > 5000) {
             hello();                                    // o C3 reiniciou: avisa de novo
+        }
+        mandarHr(agora);
+    }
+
+    /** Batimentos para o C3: quando mudam, ou a cada 3 s. So com a fila vazia: os toques passam na frente. */
+    function mandarHr(agora) {
+        if (!ehC3 || escrevendo || fila.size() != 0) {
+            return;
+        }
+        if (hr == hrMandado && (hr == 0 || agora - hrQuando < 3000)) {
+            return;
+        }
+        if (comando(30, hr)) {
+            hrMandado = hr;
+            hrQuando = agora;
         }
     }
 
@@ -325,6 +345,7 @@ class RodaBle extends BluetoothLowEnergy.BleDelegate {
             escrevendo = false;
             fila = [];
             farol = -1;
+            hrMandado = -1;
             estado = "sem conexao (religa sozinho)";
         }
         WatchUi.requestUpdate();
