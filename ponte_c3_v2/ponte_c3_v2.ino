@@ -1,4 +1,4 @@
-// VERSAO: c3v2-202612241938
+// VERSAO: c3v2-202612242209
 /*
   =====================================================================
    PONTE C3 v2 - S16 Companion: ponte BLE + radio 433 + luz de freio + fitas + SOM
@@ -200,7 +200,7 @@ struct Ev {
   }
 };
 
-static const char* VERSAO = "c3v2-202612241938";
+static const char* VERSAO = "c3v2-202612242209";
 
 // ================= Configuracao (muda pelo Serial: "NOME = valor"; salva na flash) =================
 static String NAME_FILTER = "KS";
@@ -885,6 +885,7 @@ static void startScan() {
   buscaPara();
   if (mainRemote || doConnect) return;             // achou a roda enquanto parava
   NimBLEScan* scan = NimBLEDevice::getScan();
+  scan->setActiveScan(true);                       // (a busca do controle/radar usa a passiva)
   scan->setInterval(100); scan->setWindow(99);
   scan->clearResults();
   temAlvo = false;
@@ -1877,18 +1878,29 @@ static void ctrlLoop() {
   static int rajLen = 0;
   static bool ativo = false;
   // busca leve (quem conecta e a tarefa "conexao")
+  static bool logo = true;                              // proxima busca sem a pausa longa
+  static int appsAnt = 0; static uint32_t tApps = 0;
+  if (appConns != appsAnt) { appsAnt = appConns; tApps = millis(); }
   bool falta = (ctrlLigado() && !ctrlConectado()) || (radarLigado() && !radarConectado());
   if (cxOcupada() || ctrlPendente || radarPendente) {   // conectando: a busca espera
-    if (cxTipo != CX_ESCRITA) scanDesde = millis();
+    if (cxTipo != CX_ESCRITA) { scanDesde = millis(); logo = true; }   // terminou (ou falhou): busca de novo logo
   }
   else if (falta && mainRemote) {                       // roda ok: procura o controle / radar (busca leve)
+    // Busca em pedacos curtos: buscar com apps conectados as vezes derruba o radio do ESP32-C3 ("BLE assert
+    // sch_arb.c 517", falha conhecida da Espressif, esp-idf #18063) e o C3 reinicia. Quanto menos busca, menos chance.
+    // Parado: 2 s a cada 8 s. Andando: 2 s a cada 30 s. Pareando: direto. Um app chegando ou saindo: espera 3 s.
     NimBLEScan* sc = NimBLEDevice::getScan();
     uint32_t t = millis() - scanDesde;
-    if ((!sc->isScanning() && t > 1000) || t > 30000) { // a cada 30 s recomeca: esvazia a lista de aparelhos vistos
+    bool pareia = ctrlParear || radarParear;
+    bool mexeu = millis() - tApps < 3000;
+    if (sc->isScanning()) {
+      if (mexeu || t > (pareia ? 30000UL : 2000UL)) { buscaPara(); scanDesde = millis(); }
+    } else if (!mexeu && t > ((pareia || logo) ? 1500UL : wd.speed < 3 ? 6000UL : 28000UL)) {
+      logo = false;
       scanDesde = millis();
-      buscaPara();
-      sc->clearResults();
-      sc->setInterval(160); sc->setWindow(48);
+      sc->clearResults();                               // a lista de aparelhos vistos cresce sem limite
+      sc->setActiveScan(pareia);                        // ja pareados: so escuta (o MAC basta), menos trabalho para o radio
+      sc->setInterval(160); sc->setWindow(80);
       sc->start(0, false, true);
     }
   } else if (mainRemote && !falta && (ctrlLigado() || radarLigado()) && NimBLEDevice::getScan()->isScanning()) NimBLEDevice::getScan()->stop();
