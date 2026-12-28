@@ -18,7 +18,10 @@ package systems.leandro.s16
 // Se o app morrer no meio, o que ficou e levado para la na proxima vez que o servico subir.
 //
 // Economia de energia: com ela ligada o Android costuma cortar o GPS quando a tela apaga. Se estiver ligada ao
-// comecar (ou for ligada no meio), o app mostra uma notificacao com som; tocar nela abre a tela para desligar.
+// comecar (ou for ligada no meio), o app mostra uma notificacao com som e, com o app
+// aberto, um aviso no meio da tela (Telas.kt); os dois levam a tela do Android para desligar.
+// Tambem toca 3 bipes no fone/comunicador, na hora e a cada 2 min, ate desligar a economia ou tocar em "Ignorar"
+// (que cala tudo). Com carro no radar os bipes esperam, para nao confundir com o bipe do radar.
 //
 // Tudo de arquivo e GPS roda numa thread propria ("passeio"); quem chama de fora so faz post.
 
@@ -34,6 +37,8 @@ import android.content.pm.PackageManager
 import android.location.Location
 import android.location.LocationListener
 import android.location.LocationManager
+import android.media.AudioManager
+import android.media.ToneGenerator
 import android.os.Build
 import android.os.Bundle
 import android.os.Environment
@@ -61,6 +66,7 @@ data class EstadoPasseio(
     val km: Float = 0f,
     val gps: Boolean = false,          // GPS com posicao recente
     val economia: Boolean = false,     // gravando com a economia de energia do celular ligada
+    val economiaIgnorada: Boolean = false,   // o usuario tocou em "Ignorar" (vale ate ela desligar, ou o proximo passeio)
     val semDadosDesde: Long = 0,       // >0: gravando, mas a roda nao manda dados desde esta hora (pausa)
 )
 
@@ -115,6 +121,8 @@ object Passeio {
     private var freioAnt = false
     private var c3Ant = false
     private var economiaVista = 0L                    // hora da ultima conferida na economia de energia
+    private var economiaBipe = 0L                     // hora dos ultimos 3 bipes (0 = ainda nao tocou)
+    private const val ECONOMIA_REPETE = 120_000L      // repete os bipes a cada 2 min
     private var eventoEconomia: String? = null        // vai na proxima linha do CSV
     private var idsAnt = emptyMap<Int, VeiculoRadar>()
 
@@ -218,6 +226,7 @@ object Passeio {
         }
         l.terminalGravar(prefs.getBoolean(PREF_TERMINAL, true))
         conferirEconomia(c, agora)
+        if (fresco) lembrarEconomia(l, agora)
         if (!fresco) {
             val st = estado.value
             if (st.semDadosDesde == 0L && agora - ultimoDado > 3_000) estado.value = st.copy(semDadosDesde = ultimoDado)
@@ -237,9 +246,36 @@ object Passeio {
         economiaVista = agora
         val ligada = c.getSystemService(PowerManager::class.java)?.isPowerSaveMode == true
         if (ligada == estado.value.economia) return
-        estado.value = estado.value.copy(economia = ligada)
+        estado.value = estado.value.copy(economia = ligada, economiaIgnorada = false)
+        economiaBipe = 0
         eventoEconomia = if (ligada) "economia de energia=on" else "economia de energia=off"
         if (ligada) avisarEconomia(c) else tirarAviso(c)
+    }
+
+    /** 3 bipes na hora e depois a cada 2 min, ate desligar a economia ou ignorar. Carro no radar: espera. */
+    private fun lembrarEconomia(l: C3Link, agora: Long) {
+        val st = estado.value
+        if (!st.economia || st.economiaIgnorada) return
+        if (economiaBipe != 0L && agora - economiaBipe < ECONOMIA_REPETE) return
+        if (l.radar.value.isNotEmpty()) return
+        economiaBipe = agora
+        l.bipesAviso()
+    }
+
+    /** Botao "Ignorar" do aviso: cala os bipes e tira a notificacao. */
+    fun ignorarEconomia() {
+        h.post {
+            estado.value = estado.value.copy(economiaIgnorada = true)
+            link?.bipesAvisoPara()
+            ctx?.let { tirarAviso(it) }
+        }
+    }
+
+    /** Tela do Android onde se desliga a economia de energia (ou as configuracoes, se o celular nao tiver essa). */
+    fun telaEconomia(c: Context): Intent {
+        var tela = Intent(Settings.ACTION_BATTERY_SAVER_SETTINGS)
+        if (tela.resolveActivity(c.packageManager) == null) tela = Intent(Settings.ACTION_SETTINGS)
+        return tela.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
     }
 
     @SuppressLint("MissingPermission")                // sem a permissao de notificacao o Android so ignora
@@ -251,10 +287,7 @@ object Passeio {
                     description = "Economia de energia ligada durante a gravação"
                     enableVibration(true)
                 })
-            var tela = Intent(Settings.ACTION_BATTERY_SAVER_SETTINGS)
-            if (tela.resolveActivity(c.packageManager) == null) tela = Intent(Settings.ACTION_SETTINGS)
-            tela.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-            val abrir = PendingIntent.getActivity(c, ID_ECONOMIA, tela,
+            val abrir = PendingIntent.getActivity(c, ID_ECONOMIA, telaEconomia(c),
                 PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
             nm.notify(ID_ECONOMIA, NotificationCompat.Builder(c, CANAL_AVISOS)
                 .setSmallIcon(R.drawable.ic_notificacao)
@@ -296,7 +329,7 @@ object Passeio {
         loc = null; locAnt = null; gps0 = 0; gpsAndando = 0.0; gpsDistKm = 0.0; gpsMax = 0f
         piscaAnt = 0; freioAnt = false; c3Ant = false; idsAnt = emptyMap()
         extras.clear(); nomeAnotado = false
-        economiaVista = 0; eventoEconomia = null
+        economiaVista = 0; economiaBipe = 0; eventoEconomia = null
         extras += "app=S16 Companion"
         extras += "euc.make=King Song"
         extras += "euc.type=KINGSONG"

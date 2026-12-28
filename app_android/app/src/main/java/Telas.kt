@@ -164,8 +164,30 @@ fun App(
                     }
                 }
             }
+            AvisoEconomia()
         }
     }
+}
+
+/** Balao no meio da tela: gravando com a economia de energia ligada. Fecha sozinho quando ela e desligada;
+ *  "Ignorar" cala tambem os bipes e a notificacao, e vale ate ela ser desligada e ligada de novo, ou ate o proximo passeio. */
+@Composable
+private fun AvisoEconomia() {
+    val p by Passeio.estado.collectAsState()
+    val ctx = LocalContext.current
+    if (!p.economia || p.economiaIgnorada) return
+    AlertDialog(
+        onDismissRequest = {},                                   // toque fora nao fecha: precisa escolher
+        title = { Text("Economia de energia ligada", color = Laranja, fontWeight = FontWeight.Bold) },
+        text = { Text("O GPS do passeio pode parar quando a tela apagar. Desligue antes de sair.", fontSize = 16.sp) },
+        confirmButton = {
+            Button(onClick = {
+                try { ctx.startActivity(Passeio.telaEconomia(ctx)) }
+                catch (e: Exception) { Toast.makeText(ctx, "Desligue pelos atalhos do Android", Toast.LENGTH_LONG).show() }
+            }) { Text("Desligar") }
+        },
+        dismissButton = { TextButton(onClick = { Passeio.ignorarEconomia() }) { Text("Ignorar") } },
+    )
 }
 
 @Composable

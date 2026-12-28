@@ -574,6 +574,30 @@ class C3Link private constructor(private val ctx: Context) {
         } catch (e: Exception) { Log.w("C3Link", "bipe: ${e.message}") }
     }
 
+    // 3 bipes seguidos (aviso da economia de energia, Passeio.kt). Gerador separado: nao corta o bipe do radar.
+    private var bipAviso: ToneGenerator? = null
+    private val tocaAviso = Runnable {
+        try { bipAviso?.startTone(ToneGenerator.TONE_PROP_BEEP, 200) } catch (e: Exception) { Log.w("C3Link", "aviso: ${e.message}") }
+    }
+    private val soltaAviso = Runnable { bipAviso?.release(); bipAviso = null }
+
+    fun bipesAviso() {
+        main.post {
+            main.removeCallbacks(tocaAviso); main.removeCallbacks(soltaAviso)
+            soltaAviso.run()
+            try {
+                val vol = prefs().getInt(RadarPrefs.PREF_BIPE_VOL, 60).coerceIn(10, 100)
+                bipAviso = ToneGenerator(AudioManager.STREAM_MUSIC, vol)
+                for (i in 0L..2L) main.postDelayed(tocaAviso, i * 450)
+                main.postDelayed(soltaAviso, 1_800)
+            } catch (e: Exception) { Log.w("C3Link", "aviso: ${e.message}") }
+        }
+    }
+
+    fun bipesAvisoPara() {
+        main.post { main.removeCallbacks(tocaAviso); main.removeCallbacks(soltaAviso); soltaAviso.run() }
+    }
+
     // ---------------- terminal ----------------
     /** Abre o terminal: o C3 passa a mandar o que escreve no Serial para este app. */
     fun terminalAbrir() {
