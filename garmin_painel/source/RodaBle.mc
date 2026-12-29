@@ -73,6 +73,7 @@ class RodaBle extends BluetoothLowEnergy.BleDelegate {
 
     // batimentos do sensor pareado no Edge (0 = sem leitura); vao para o C3, que repassa ao app
     var hr = 0;
+    var hrMax = 0;                   // maximo da atividade, contado pelo Edge (0 = ainda nao tem); so para a tela
     var hrMandado = -1;
     var hrQuando = 0;
 

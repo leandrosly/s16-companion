@@ -103,6 +103,8 @@ class PainelView extends WatchUi.DataField {
         }
         var bpm = (info != null) ? info.currentHeartRate : null;
         b.hr = (bpm != null && bpm > 0 && bpm < 255) ? bpm : 0;
+        bpm = (info != null) ? info.maxHeartRate : null;
+        b.hrMax = (bpm != null && bpm > 0 && bpm < 255) ? bpm : 0;
         b.tick();
         if (info != null && info.timerState != null) {
             gravando = info.timerState;
@@ -765,7 +767,8 @@ class PainelView extends WatchUi.DataField {
             corTemp(b.tempBat, 45, 55));
         var y2 = y0 + 2 * lh;
         caixa(dc, 0,      y2, c3, lh, "TRIP", b.tripKm.format(b.tripKm < 10 ? "%.2f" : "%.1f"), "km", branco);
-        caixa(dc, c3,     y2, c3, lh, "",     b.hr > 0 ? b.hr.toString() : "--", "bpm", branco);
+        caixa(dc, c3,     y2, c3, lh, "",     b.hr > 0 ? b.hr.toString() : "--",
+            b.hrMax > 0 ? ("max " + b.hrMax) : "bpm", branco);   // sem maximo ainda (antes do play): "bpm"
         caixa(dc, 2 * c3, y2, c3, lh, "MAX",  b.maxRoda.format("%.1f"), "km/h", branco);
         // coracao no lugar do rotulo (cinza sem sensor)
         cor(dc, b.hr > 0 ? 0xFF2020 : 0x484848);
